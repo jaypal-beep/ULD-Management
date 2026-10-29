@@ -1,0 +1,110 @@
+/* ── Camera & Model Health ───────────────────────────────────────────
+   Two steps — overview, then one camera (shared pattern in worklist.css).
+   Overview: six tiles · Cameras | By zone | Models. One camera: frame +
+   figures · reads per hour · zone coverage grid (left) · fixes (right). */
+#ov .iov-k{grid-template-columns:repeat(6,minmax(0,1fr))}
+.iov-bar .sp{flex:1}
+.iov-bar .wsrch input{width:200px}
+.ihint{font-size:11px;color:var(--ink-3)} .ihint b{font-family:var(--f-mono);color:var(--ink)}
+.p1{color:var(--ink-p1)} .p2{color:var(--ink-p2)} .ok{color:var(--ink-ok)} .mute{color:var(--ink-3)}
+
+/* camera cards */
+.cvq .cvm3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 10px;border-radius:var(--r-chip);background:var(--panel)}
+.cvq .cvm3 span{display:grid;gap:1px}
+.cvq .cvm3 i{font-style:normal;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-3)}
+.cvq .cvm3 b{font:700 13px var(--f-mono)}
+
+/* by zone */
+.cvz{width:100%} .cvz tbody tr{cursor:pointer} .cvz tbody tr:hover td{background:var(--hover)}
+.cvz td{vertical-align:middle} .cvz td.m{color:var(--ink)} .cvz .r{text-align:right} .cvz tr.clean td{color:var(--ink-3)}
+.cvz td.m b.p1{color:var(--ink-p1)} .cvz td.m b.p2{color:var(--ink-p2)} .cvz td.m .mute{color:var(--ink-3)}
+.zacc{display:inline-block;width:80px;height:6px;border-radius:3px;background:var(--edge);overflow:hidden;vertical-align:middle;margin-right:8px}
+.zacc i{display:block;height:100%;background:var(--ok)} .zacc i.p2{background:var(--p2)} .zacc i.p1{background:var(--p1)}
+.cvz .go{text-align:right;white-space:nowrap} .cvz .go span{font-size:11.5px;font-weight:700;color:var(--accent)}
+
+/* models */
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.mcard{display:grid;gap:10px;padding:14px;border-radius:var(--r-card);background:var(--card)}
+.mh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.mh > div:first-child{display:grid;gap:2px} .mh b{font-size:15px} .ms{font-size:11px;color:var(--ink-3)}
+.mv{display:grid;justify-items:end;gap:2px} .mv b{font:700 24px/1 var(--f-mono)} .mv span{font-size:11.5px;color:var(--ink-3)}
+.mv.ok b{color:var(--ink-ok)} .mv.p2 b{color:var(--ink-p2)}
+.mchart{height:190px}
+.drift{display:grid;gap:5px}
+.drift > div{display:grid;grid-template-columns:minmax(160px,auto) auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 12px;border-radius:var(--r-chip);background:var(--card);font-size:12px}
+.drift span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asec .anote a{color:var(--accent);font-weight:700;text-decoration:none}
+
+/* one camera */
+.cv{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;height:calc(var(--vh) - var(--top-h) - 24px)}
+.cv[hidden]{display:none}
+.cv > .panel{min-height:0}
+.cvm-b{flex:1;min-height:0;overflow-y:auto;padding:0 16px 16px;display:grid;gap:16px;align-content:start;grid-auto-rows:max-content}
+.cvm-b .iwhy a{color:var(--accent);font-weight:700;text-decoration:none}
+.cvtop{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.cvframe{margin:0;display:grid;gap:6px}
+.cvframe .stillsvg{width:100%;display:block;border-radius:var(--r-card)}
+.cvframe figcaption{font-size:11px;color:var(--ink-3)}
+.nosig{aspect-ratio:16 / 9;display:grid;place-content:center;justify-items:center;gap:4px;border-radius:var(--r-card);
+  background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--p1) 10%,var(--card)) 0 10px,var(--card) 10px 20px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p1) 35%,transparent)}
+.nosig b{font-size:16px;color:var(--ink-p1)} .nosig span{font-size:11.5px;color:var(--ink-3)}
+.cvfig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+.cvfig > div{display:grid;gap:2px;padding:10px 12px;border-radius:var(--r-card);background:var(--card)}
+.cvfig span{font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-3)}
+.cvfig b{font:700 18px/1.1 var(--f-mono)} .cvfig i{font-style:normal;font-size:11.5px;color:var(--ink-3)}
+.cvfig b.ok{color:var(--ink-ok)} .cvfig b.p2{color:var(--ink-p2)} .cvfig b.p1{color:var(--ink-p1)}
+.cvbars{height:150px;padding:6px 8px;border-radius:var(--r-card);background:var(--card)}
+.cvcov{display:grid;gap:10px;padding:12px 14px;border-radius:var(--r-card);background:var(--card)}
+.covl{font-size:12px;color:var(--ink-2)} .covl b{font-family:var(--f-mono);color:var(--ink)}
+.covg{display:flex;flex-wrap:wrap;gap:5px}
+.cvdot{width:34px;height:26px;border-radius:6px;font:700 11.5px var(--f-mono);color:var(--on-solid);background:var(--ok)}
+.cvdot.s-degraded{background:var(--p2)} .cvdot.s-offline{background:var(--p1)}
+.cvdot.me{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+.cvdot:hover{filter:brightness(1.1)}
+.cvm-b .whist li{grid-template-columns:90px minmax(0,1fr) auto}
+.cvd-b{display:grid;gap:14px;align-content:start;grid-auto-rows:max-content;overflow-y:auto;padding:0 16px 16px}
+.aown{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--r-card);background:var(--card);font-size:12px}
+.aown .dot{flex:none;width:10px;height:10px;margin-top:3px;border-radius:50%;background:var(--p2)}
+.aown span{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+
+@media (max-width:1400px){ .cv{grid-template-columns:minmax(0,1fr) 320px} .cvtop{grid-template-columns:1fr} .cvfig{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media (max-width:1280px){ #ov .iov-k{grid-template-columns:repeat(3,minmax(0,1fr))} .mgrid{grid-template-columns:1fr} }
+@media (max-width:1180px){ .cv{grid-template-columns:1fr;height:auto} .cv > .panel{min-height:auto} .iov-bar{flex-wrap:wrap} }
+@media (max-width:820px){
+  #ov .iov-k{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .iov-bar .wsrch,.iov-bar .wsrch input{width:100%} .ihint{display:none}
+  .cvfig{grid-template-columns:repeat(2,minmax(0,1fr))} .drift > div{grid-template-columns:1fr auto} .drift > div > span{display:none}
+  .cvz th:nth-child(n+3):nth-child(-n+5),.cvz td:nth-child(n+3):nth-child(-n+5){display:none}
+}
+.mcard .aoth a.abtn{display:inline-flex;align-items:center;justify-content:center}
+.iq-empty b.none{color:var(--ink)}   /* "no match" is not good news, so not green */
+
+/* ── Camera & Model Health v2 (27 Oct 2026): shared queue card with a camera tile and three figures; zone rows with a problem get a left edge;
+      white model / drift cards; one camera: tile + one-line header, facts strip, white figure and chart cards ── */
+.cvst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 16px 0;padding-top:12px;border-top:1px solid var(--rule)}
+.cvst > span{display:grid;gap:2px;min-width:0}
+.cvst > span + span{padding-left:10px;border-left:1px solid var(--rule)}
+.cvst b{font-size:15px;font-weight:800;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.cvst b.p1{color:var(--ink-p1)} .cvst b.p2{color:var(--ink-p2)}
+.cvst em{font-style:normal;font-size:12px;color:var(--ink-3);white-space:nowrap}
+.wtags{display:flex;flex-wrap:wrap;gap:4px;margin:10px 16px 0}
+.cvq .vrc-foot .vtag{margin:0}
+/* by zone */
+.cvz tr.z-off td:first-child{box-shadow:inset 3px 0 0 var(--p1)}
+.cvz tr.z-dg td:first-child{box-shadow:inset 3px 0 0 var(--p2)}
+.cvz .zacc{background:var(--track)}
+/* models */
+.mcard{padding:16px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.mv b{font:800 26px/1 var(--f-ui);font-variant-numeric:tabular-nums}
+.drift > div{padding:11px 14px;border-radius:10px;background:var(--panel);box-shadow:inset 3px 0 0 var(--p2),inset 0 0 0 1px var(--edge-2)}
+/* one camera */
+.cv > .cvm > .cvm-b{padding-top:14px}
+.cvfig > div{border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.cvfig b{font:800 20px/1.1 var(--f-ui);font-variant-numeric:tabular-nums}
+.cvfig span{font-weight:600}
+.cvbars,.cvcov{border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.cvframe .stillsvg,.nosig{border-radius:12px}
+.vr-facts b.p1{color:var(--ink-p1)} .vr-facts b.p2{color:var(--ink-p2)} .vr-facts b.ok{color:var(--ink-ok)}
+.cvd > header{display:flex;align-items:center}
+.cvd > header .whotag{margin-left:auto;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;color:var(--accent);background:var(--accent-dim)}
+.aown{border-radius:12px;background:var(--tint-p2)}

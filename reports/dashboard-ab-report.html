@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Dashboard A/B Report</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500;700&display=swap">
+<style>
+  :root{--bg:#f3f5f8;--panel:#fff;--card:#f6f8fb;--ink:#14202b;--ink2:#46525e;--ink3:#7a8590;--edge:#e3e7ec;--acc:#2f8a3e;--accbg:#eaf5ec;--red:#c62f45;--amber:#b7791f;--blue:#2b6cb0}
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){--bg:#0f141a;--panel:#171e26;--card:#1d2530;--ink:#e8edf2;--ink2:#b8c2cc;--ink3:#8b96a1;--edge:#2a3440;--acc:#5cc46e;--accbg:#1c2e22;--red:#f0677c;--amber:#e3a94a;--blue:#6aa8ec} }
+  :root[data-theme="dark"]{--bg:#0f141a;--panel:#171e26;--card:#1d2530;--ink:#e8edf2;--ink2:#b8c2cc;--ink3:#8b96a1;--edge:#2a3440;--acc:#5cc46e;--accbg:#1c2e22;--red:#f0677c;--amber:#e3a94a;--blue:#6aa8ec}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Roboto,system-ui,sans-serif}
+  main{max-width:1080px;margin:0 auto;padding:32px 20px 60px}
+  h1{font-size:26px;margin:0 0 4px} h2{font-size:18px;margin:36px 0 10px} h3{font-size:14px;margin:18px 0 6px}
+  .sub{color:var(--ink3);font-size:13px}
+  .card{background:var(--panel);border-radius:12px;padding:18px 20px;box-shadow:0 1px 2px rgba(0,0,0,.06);margin:12px 0}
+  .verdict{border-left:4px solid var(--acc)}
+  .warn{border-left:4px solid var(--amber)}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+  .kpi{background:var(--card);border-radius:10px;padding:12px 14px}
+  .kpi .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+  .kpi .v{font:700 22px 'Roboto Mono',monospace;margin-top:4px}
+  .kpi .s{font-size:12px;color:var(--ink2)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--edge);vertical-align:top}
+  th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+  td.m{font-family:'Roboto Mono',monospace;white-space:nowrap}
+  .win{color:var(--acc);font-weight:700} .lose{color:var(--red);font-weight:700} .eq{color:var(--ink3)}
+  .tbl-wrap{overflow-x:auto}
+  figure{margin:12px 0} figure img{width:100%;border-radius:10px;border:1px solid var(--edge);display:block} figcaption{font-size:12px;color:var(--ink3);margin-top:6px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  ul{padding-left:20px} li{margin:4px 0}
+  code{font-family:'Roboto Mono',monospace;font-size:12.5px;background:var(--card);padding:1px 5px;border-radius:4px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--accbg);color:var(--acc)}
+  .tag.r{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+  .tag.a{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}
+  @media (max-width:760px){ .kpis{grid-template-columns:1fr 1fr} .two{grid-template-columns:1fr} main{padding:20px 16px 40px} }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dashboard A/B test — report</h1>
+  <div class="sub">ULD Tracking, Inventory &amp; Maintenance · static prototype · re-measured 21 Oct 2026 on the current dashboard (first run 16 Oct) · prepared for the design and product team</div>
+
+  <div class="card verdict">
+    <h3 style="margin-top:0">Verdict</h3>
+    <p><b>B (with “This shift”) answers every question; A (with “Ownership &amp; custody”) cannot answer the shift question.</b> At the target screen (1440 × 900) B puts 8 of the 9 answers on the first screen against 5 for A, and needs 107 px of scrolling in total against 293 px. The owner question costs one click in B (<i>By party</i> in the ULD by zone panel); the shift question has no answer at all in A, and its look-alike number invites a wrong one.</p>
+    <p style="margin-bottom:0"><b>Recommendation:</b> make B the default, keep A behind <code>?v=a</code>, and confirm with 5–8 real users per variant using the test kit (section 7) — watching the owner question, where B needs a click.</p>
+  </div>
+
+  <div class="card warn">
+    <b>Important — what kind of test this is.</b> This is a <b>simulated, pre-launch A/B comparison</b>. No real users took part, so there are no success rates or user times yet. The numbers below are measured from the two built variants (layout, scrolling, clicks, whether the answer is shown), plus an estimated task time from the keystroke-level model (KLM). They show where each design makes people work harder. Real user results come from the test kit in section 7.
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k">Answers on first screen · 1440</div><div class="v">5 → 8 <span style="font-size:13px">/ 9</span></div><div class="s">A → B, no scrolling</div></div>
+    <div class="kpi"><div class="k">Questions answered at all</div><div class="v">8 → 9 <span style="font-size:13px">/ 9</span></div><div class="s">A has no shift figure</div></div>
+    <div class="kpi"><div class="k">Scrolling to answer all · 1440</div><div class="v">293 → 107 px</div><div class="s">sum across the tasks</div></div>
+    <div class="kpi"><div class="k">Clicks, all tasks</div><div class="v">1 → 2</div><div class="s">B: <i>By party</i> for the owner question</div></div>
+  </div>
+
+  <h2>1 · The two variants today</h2>
+  <p>Both variants were redesigned together after the first run (full-width live inventory tiles, zone-type dropdown, category chips on alerts, plain-language reconciliation and maintenance). They now differ in one place.</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Area</th><th>A · current (live default)</th><th>B · <code>dashboard.html?v=b</code></th></tr></thead>
+    <tbody>
+      <tr><td>Live inventory</td><td colspan="2">Identical — Total, Serviceable, Assigned, Unassigned, In flight, Missing, Under repair (count + %)</td></tr>
+      <tr><td>Middle row (⅓ each)</td><td>ULD by zone · Idle stock ageing · <b>Ownership &amp; custody</b> (by owner / custodian / type)</td><td>ULD by zone · Idle stock ageing · <b>This shift</b> (arrived, allocated, found damaged, released, new alerts, overdue + hand-over line)</td></tr>
+      <tr><td>Reconciliation · Maintenance · Needs attention</td><td colspan="2">Identical — record accuracy and the open discrepancies with their oldest age; the repair flow with SLA; alerts and tasks with category chips</td></tr>
+    </tbody>
+  </table></div>
+  <div class="two">
+    <figure><img src="ab/a-1440.png" alt="Variant A at 1440 by 900"><figcaption>A at 1440 × 900 — Ownership &amp; custody in the middle row; maintenance and part of reconciliation below the fold.</figcaption></figure>
+    <figure><img src="ab/b-1440.png" alt="Variant B at 1440 by 900"><figcaption>B at 1440 × 900 — This shift in the middle row; the shorter row lifts reconciliation and the alert actions onto the first screen.</figcaption></figure>
+  </div>
+  <figure><img src="ab/b-1440-night.png" alt="Variant B at 1440 by 900 in night mode"><figcaption>B in night mode — same layout and numbers.</figcaption></figure>
+
+  <h2>2 · Method</h2>
+  <ul>
+    <li><b>Tasks:</b> 9 questions a ULD Controller or Duty Manager asks the dashboard, from the FRD dashboard requirements (inventory, location, ownership, maintenance, reconciliation, alerts) plus the shift handover. Task 2 was updated (Critical → the “Missing” category) and task 3 now asks for the zone with the most ULDs, because alerts are grouped by category and the zone chart shows all units; the test kit asks the same questions.</li>
+    <li><b>Screens:</b> 1366 × 768 (smallest supported), 1440 × 900 (the target), 1920 × 1080 (control room).</li>
+    <li><b>Measured per task, per variant:</b> whether the answer is shown at all, whether it is on the first screen, pixels of scrolling before it is readable, and clicks — by script in Chrome on the built pages.</li>
+    <li><b>Estimated time (KLM):</b> think 1.35 s + read a number 1.0 s, or compare bars 2.5 s + 1.3 s per click + 1.5 s per screen of scrolling. Good for ranking designs, not a prediction of real times. A task a variant cannot answer is left out of its total.</li>
+    <li><b>Data check:</b> the answers match the mock data in both variants — missing 2, Missing alerts 3, work orders over SLA 10, idle &gt; 48 h 28, unresolved discrepancies 10, released this shift 2.</li>
+  </ul>
+
+  <h2>3 · Results by task (1440 × 900)</h2>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>#</th><th>Task</th><th>A</th><th>B</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>How many ULDs are missing?</td><td class="m">on screen · 2.4 s</td><td class="m">on screen · 2.4 s</td><td class="eq">same</td></tr>
+      <tr><td>2</td><td>How many “Missing” alerts are open?</td><td class="m">on screen · 2.4 s</td><td class="m">on screen · 2.4 s</td><td class="eq">same</td></tr>
+      <tr><td>3</td><td>Which zone holds the most ULDs?</td><td class="m">on screen · 3.9 s</td><td class="m">on screen · 3.9 s</td><td class="eq">same</td></tr>
+      <tr><td>4</td><td>Which owner has the most ULDs here?</td><td class="m">on screen · 3.9 s</td><td class="m">1 click (<i>By party</i>) · 5.2 s</td><td class="lose">A better</td></tr>
+      <tr><td>5</td><td>Work orders over the 48 h repair SLA?</td><td class="m">scroll 209 px · 3.9 s</td><td class="m">scroll 107 px · 3.9 s</td><td class="win">B better (less scrolling)</td></tr>
+      <tr><td>6</td><td>Available ULDs idle &gt; 48 h?</td><td class="m">on screen · 2.4 s</td><td class="m">on screen · 2.4 s</td><td class="eq">same</td></tr>
+      <tr><td>7</td><td>Released to service this shift?</td><td class="m"><b>not shown</b> · “Released 7 · 24 h” is a look-alike</td><td class="m">on screen · 2.4 s</td><td class="win">B better</td></tr>
+      <tr><td>8</td><td>Unresolved reconciliation discrepancies?</td><td class="m">scroll 24 px · 3.9 s</td><td class="m">on screen · 2.4 s</td><td class="win">B better</td></tr>
+      <tr><td>9</td><td>Acknowledge the “Unserviceable allocation” alert</td><td class="m">scroll 60 px · 1 click · 5.2 s</td><td class="m">on screen · 1 click · 3.7 s</td><td class="win">B better</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Two findings matter most.</b> Task 7: A has no shift figure, and the nearest number (“Released 7 · back in service · 24 h” in Maintenance) is a different time window, so a hurried user is likely to answer wrongly with confidence. Task 4: B shows owners behind the <i>By location / By party</i> switch in the ULD by zone panel — one click, about 1.3 s more than A.</p>
+  <figure><img src="ab/b-1440-party.png" alt="Variant B ULD by zone switched to By party"><figcaption>B with <i>By party</i> selected — the same chart by owner, custodian or type, in the panel that shows zones.</figcaption></figure>
+
+  <h2>4 · Results by screen size</h2>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Screen</th><th>Answers on first screen (A → B)</th><th>Answered at all</th><th>Scrolling, all tasks</th><th>Clicks</th><th>Page length</th></tr></thead>
+    <tbody>
+      <tr><td>1366 × 768</td><td class="m">5 → <b>6</b> / 9</td><td class="m">8 → <b>9</b></td><td class="m">665 → <b>359</b> px</td><td class="m">1 → 2</td><td class="m">1.7 → <b>1.6</b> screens</td></tr>
+      <tr><td>1440 × 900</td><td class="m">5 → <b>8</b> / 9</td><td class="m">8 → <b>9</b></td><td class="m">293 → <b>107</b> px</td><td class="m">1 → 2</td><td class="m">1.5 → <b>1.4</b> screens</td></tr>
+      <tr><td>1920 × 1080</td><td class="m">7 → <b>9</b> / 9</td><td class="m">8 → <b>9</b></td><td class="m">29 → <b>0</b> px</td><td class="m">1 → 2</td><td class="m">1.2 → <b>1.1</b> screens</td></tr>
+    </tbody>
+  </table></div>
+  <p>B's shorter middle row (“This shift” is a compact grid; “Ownership &amp; custody” is a chart) lifts everything below it by about 100 px, which is why B wins on scrolling at every size. Estimated task times are close (A 28.0 s for its 8 answers, B 28.7 s for all 9, KLM); B's extra time is the one click for owners. At 1366 × 768 both variants push maintenance and part of reconciliation off the first screen.</p>
+  <div class="two">
+    <figure><img src="ab/a-1366.png" alt="Variant A at 1366 by 768"><figcaption>A at 1366 × 768.</figcaption></figure>
+    <figure><img src="ab/b-1366.png" alt="Variant B at 1366 by 768"><figcaption>B at 1366 × 768.</figcaption></figure>
+  </div>
+
+  <h2>5 · What each variant gives up</h2>
+  <ul>
+    <li><span class="tag r">gap</span> <b>A: no shift view.</b> The Duty Manager's hand-over question has no answer, and a look-alike number invites a wrong one.</li>
+    <li><span class="tag a">trade-off</span> <b>B: owners need one click.</b> Airline / GHA managers ask owner and custody questions often; remember their last <i>By location / By party</i> choice, or default it by role.</li>
+    <li><span class="tag">fine</span> Both variants use the same data, actions and drill-downs; every number still opens its list of ULDs; no console errors, day and night.</li>
+  </ul>
+
+  <h2>6 · What changed since the first run (16 Oct)</h2>
+  <ul>
+    <li>The first run compared a different B (“Where and whose” with a <i>By location / By party</i> switch, and a slimmer reconciliation). Those ideas were partly folded into both variants: reconciliation and maintenance are now the same in A and B.</li>
+    <li>A gained the full-width live inventory and the ⅓ / ⅓ / ⅓ middle row, which shortened it from 2.1 to 1.5 screens at 1440. The numbers are not directly comparable with the first run: tasks 2 and 5 now point at the redesigned alert and maintenance panels.</li>
+    <li>B kept the owner view as the <i>By party</i> switch inside ULD by zone. (An earlier version of this re-run missed it and reported B as unable to answer the owner question; corrected here.)</li>
+  </ul>
+
+  <h2>7 · Next step: the real A/B test</h2>
+  <div class="card">
+    <p style="margin-top:0">The kit is built and tested end to end: <code>http://172.20.18.63:5500/pages/ab-test.html</code></p>
+    <ul>
+      <li><b>Design:</b> between-subjects. Each person sees one variant, assigned automatically to keep A and B balanced. The same 9 tasks, read aloud by a facilitator, with the dashboard shown at 1440 × 900.</li>
+      <li><b>Recorded automatically:</b> answer and whether it's correct (checked against the live data), time per task, clicks, scrolling, ease per task (1–7), and UMUX-Lite (0–100) at the end. Results stay in the facilitator's browser; <i>Export CSV</i> for analysis.</li>
+      <li><b>Who:</b> 5–8 people per variant, mixed roles — ULD Control, Duty Manager, Ops / APOC, Inspector / Workshop. With fewer than 5 per variant, treat differences as hints only.</li>
+      <li><b>Decision rule (agree before testing):</b> adopt B if its success rate is at least A's, its median task time is no more than 10% worse, and ease is at least equal. Watch tasks 4 (owner) and 7 (shift) closely; they are the only answers that differ. </li>
+      <li><b>Run it from one PC</b> so all results land in one browser, or export each facilitator's CSV and combine them.</li>
+    </ul>
+  </div>
+  <figure><img src="ab/kit-results.png" alt="Test kit results tab"><figcaption>The kit's Results tab after a scripted dry run with two test participants (data cleared afterwards).</figcaption></figure>
+
+  <p class="sub">Measurements: headless Chrome on the built pages (21 Oct 2026), data checked against the prototype's mock data; scripts kept with the project working files. Variant B is task T3.1i in Task.md.</p>
+</main>
+</body>
+</html>

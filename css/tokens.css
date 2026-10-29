@@ -1,0 +1,116 @@
+/* ══════════════════════════════════════════════════════════════════════
+   ULD CONTROL CONSOLE — design tokens, version 2 (26 Oct 2026)
+   Sampled from the references in referances/1–8.png (status colours: ref 8).
+   Night is the base :root; Day is the default skin via data-view="day".
+   Every text pair here is ≥ 4.5 : 1 — see Design.md §3. Do not add values
+   without logging them in Design.md §10.
+   ══════════════════════════════════════════════════════════════════════ */
+
+:root{ color-scheme:dark;   /* native controls (radios, checkboxes, option lists, scrollbars) follow the skin */
+  --void:#0E1018; --panel:#161925; --panel-2:#1E2233; --card:#1E2232; --sheet:#161925;
+  --edge:#2B3145; --edge-2:#3D4560; --rule:rgba(61,69,96,.55); --track:#262B3E;
+  --ink:#F4F5F9; --ink-2:#C9CCD9; --ink-3:#8E93A8;
+  --accent:#6B93FF; --accent-dim:#1A2647; --accent-bg:rgba(107,147,255,.16);
+  --btn-pri:#3068FC; --btn-pri-h:#4377FF; --btn-pri-a:#2558E0; --btn-pri-ink:#FFFFFF; --btn-pri-glow:rgba(67,119,255,.35);
+  --btn-sec-bd:#4C72E0; --btn-sec-bg:rgba(48,104,252,.16); --btn-sec-h:rgba(48,104,252,.26); --btn-sec-ink:#B8CBFF; --btn-ring:rgba(107,147,255,.45);
+  /* status — solid (dots, bars, edges) · ink (chip text) · tint (chip background) */
+  --p1:#F04452; --p2:#FF810E; --p3:#00B4F8; --ok:#7DD590; --idle:#A3A8B8; --gap:#8A7CFB; --risk:#FDBA1A;
+  --ink-p1:#FF8A95; --ink-p2:#FFAE66; --ink-p3:#5CCFFA; --ink-ok:#8BDB9E; --ink-gap:#A99EFF; --ink-idle:#B3B7C6; --ink-risk:#FFD25E;
+  --tint-p1:#39202C; --tint-p2:#3B2A21; --tint-p3:#123247; --tint-ok:#263736; --tint-gap:#292947; --tint-idle:#2D303D; --tint-risk:#3B3323;
+  --bar-a:#161925; --bar-b:#161925;
+  --hover:rgba(255,255,255,.04); --sel:rgba(107,147,255,.14); --scrim:rgba(5,6,12,.62);
+  --badge:rgba(22,25,37,.92); --badge-edge:#343A4F;
+  /* space and a soft shadow separate — borders are the exception */
+  --r-panel:16px; --r-card:12px; --r-ctl:10px; --r-chip:6px;
+  --sh-1:0 1px 2px rgba(0,0,0,.30), 0 8px 24px -10px rgba(0,0,0,.45);
+  --sh-2:0 4px 12px rgba(0,0,0,.35), 0 24px 56px -16px rgba(0,0,0,.6);
+  --sh-card:0 1px 2px rgba(0,0,0,.25);
+  --smooth:antialiased; --ls-lbl:.04em;
+  --f-ui:'Manrope','Segoe UI',system-ui,sans-serif;
+  --f-mono:'Roboto Mono','Consolas',monospace;
+  --nav-w:56px;
+  --gauge-track:#232838;
+}
+:root[data-view="day"]{ color-scheme:light;
+  --void:#F3F5F8; --panel:#FFFFFF; --panel-2:#FFFFFF; --card:#F4F6F9; --sheet:#FFFFFF;
+  --edge:#E8EBF0; --edge-2:#D3D8E1; --rule:#EDF0F4; --track:#E9EDF2;
+  --sh-1:0 1px 2px rgba(16,19,40,.04), 0 6px 20px -8px rgba(16,19,40,.08);
+  --sh-2:0 4px 12px rgba(16,19,40,.06), 0 24px 48px -16px rgba(16,19,40,.16);
+  --sh-card:0 1px 2px rgba(16,19,40,.04);
+  --ink:#101328; --ink-2:#3D4256; --ink-3:#656A7D;
+  --accent:#3068FC; --accent-dim:#EEF3FF; --accent-bg:rgba(48,104,252,.10);
+  --btn-pri:#3068FC; --btn-pri-h:#2558E0; --btn-pri-a:#1F4FD1; --btn-pri-ink:#FFFFFF; --btn-pri-glow:rgba(48,104,252,.30);
+  --btn-sec-bd:#3068FC; --btn-sec-bg:#EEF3FF; --btn-sec-h:#E0E9FF; --btn-sec-ink:#2D5BD8; --btn-ring:rgba(48,104,252,.35);
+  --ink-p1:#C8202F; --ink-p2:#A3540C; --ink-p3:#1A7391; --ink-ok:#23773A; --ink-gap:#5A47E6; --ink-idle:#5E6378; --ink-risk:#8C6200;
+  --tint-p1:#FEEEEF; --tint-p2:#FFF2E6; --tint-p3:#E6F7FD; --tint-ok:#ECF8EF; --tint-gap:#F2F0FF; --tint-idle:#F1F2F5; --tint-risk:#FFF7E1;
+  --bar-a:#FFFFFF; --bar-b:#FFFFFF;
+  --hover:rgba(16,19,40,.035); --sel:rgba(48,104,252,.08); --scrim:rgba(16,19,40,.32);
+  --badge:rgba(255,255,255,.95); --badge-edge:#D3D8E1;
+  --smooth:antialiased; --ls-lbl:.04em;
+  --gauge-track:#E9EDF2;
+}
+/* chart colours — same in both skins (Design.md §3.6) */
+/* segmented switch (tabs, filters): a sunken track, a lifted selected tab, the selected count in the brand colour.
+   Night lifts the selected tab lighter than the panel (it was darker = looked pressed in). */
+:root{ --top-h:60px; }   /* top bar height — the nav, #app grid and full-height pages all read it */
+:root{ --seg-edge:#3D4560; --seg-track:#0F1220; --seg-on:#272C40; --seg-on-edge:rgba(255,255,255,.07); --seg-n:rgba(255,255,255,.08); --seg-n-on-ink:#0B0E1A; }
+:root[data-view="day"]{ --seg-edge:#C9CFDA; --seg-track:#EBEEF3; --seg-on:#FFFFFF; --seg-on-edge:rgba(16,19,40,.10); --seg-n:rgba(16,19,40,.07); --seg-n-on-ink:#FFFFFF; }
+:root{ --f-done:#7DD590; --f-prog:#00B4F8; --f-risk:#FDBA1A; --f-warn:#FF810E; --f-late:#F04452;
+       --f-wait:#A3A8B8; --f-gap:#8A7CFB; --f-na:#343A4F;
+       --r-p1:#F04452; --r-p2:#FF810E; --r-p3:#00B4F8; --r-ok:#7DD590;
+       --f-asg:#6B93FF; }                       /* Assigned = brand blue (fixed, so a colour theme never turns it green) */
+:root[data-view="day"]{ --f-na:#E2E5EB; --f-asg:#3068FC; }
+
+/* ── map field palette — from the reference's FIELD / texture colours
+   (light concrete apron, grey taxiways with a yellow centreline, mown grass,
+   white massing with a blue glazed roof light; navy ops-wall at night) ── */
+:root{
+  --m-grass:#33443A; --m-grass-2:#2E3E35; --m-apron:#24394F; --m-taxi:#1C3044; --m-shoulder:#1B2D3E;
+  --m-line:rgba(240,205,90,.42); --m-mark:rgba(150,200,245,.22); --m-bldg:#2B4E6E; --m-bldg-2:#24405C;
+  --m-roof:#3E6186; --m-road:#1B2D3E; --m-glow:#3FD8FF; --m-label:rgba(8,16,24,.66);
+  /* map lens tokens: neutral = normal; teal = available; slate = in use */
+  --tk-neutral:#5B6B7B; --tk-avail:#3FC2A0; --tk-inuse:#A3B1BF; --tk-oos:#3A4856; --tk-gl-dk:#FFFFFF;
+}
+:root[data-view="day"]{
+  --m-grass:#A3B772; --m-grass-2:#9CB16B; --m-apron:#D6DBE1; --m-taxi:#A9B1BA; --m-shoulder:#C2C9D0;
+  --m-line:#F0BE2C; --m-mark:rgba(255,255,255,.75); --m-bldg:#FFFFFF; --m-bldg-2:#F2F5F8;
+  --m-roof:#5FB0E6; --m-road:#C9D0D7; --m-glow:#02B5F1; --m-label:rgba(8,16,24,.66);
+  --tk-neutral:#B4BDC7; --tk-avail:#1D9E75; --tk-inuse:#56636F; --tk-oos:#E3E7EC; --tk-gl-dk:rgba(8,16,24,.8);
+}
+
+/* ── fixed colours (both skins, 23 Oct 2026) — no colour is written anywhere else ──
+   text and icons on strong fills · shadows · the always-dark surfaces (camera image, scanner,
+   phone frame) · category chips. Theme switching changes only the skin blocks above. */
+:root{
+  --on-solid:#FFFFFF; --on-bright:#08210A; --on-bright-rgb:8 33 10;
+  /* status fills that carry white text or a white icon (ticks, numbers, badges, map markers) — each ≥4.5:1 with white;
+     the bright --ok/--p1/--p2/--p3/--idle/--gap stay for bars, dots, edges and charts (28 Oct 2026) */
+  --ok-s:#23863F; --p1-s:#D63343; --p2-s:#C2410C; --p3-s:#0077B6; --idle-s:#6B7080; --gap-s:#6550E0;
+  --shade:0 0 0; --on-dark:255 255 255; --ai-rgb:138 124 251;
+  --cam-bg:#05090D; --cam-floor:#0E151C; --cam-line:#3A4553; --cam-unit:#2C3A48; --cam-edge:#6E7F93; --cam-text:#E8F2FF; --cam-sub:#BFD2E4;
+  --cat-red:#E03131; --cat-violet:#7C3AED; --cat-pink:#D6336C; --cat-orange:#E8590C; --cat-cyan:#1098AD; --cat-amber:#F08C00; --cat-indigo:#4263EB;
+  --cat-blue:#1C7ED6; --cat-teal:#0CA678; --cat-lime:#66A80F; --cat-brown:#9C6644; --cat-green:#2F9E44; --cat-grey:#868E96; --cat-deep:#0C8599;
+  --dk-ok:#7ED957; --dk-ok-rgb:126 217 87; --dk-ok-2:#9BE57A; --dk-warn:#FFB768; --dk-warn-rgb:255 183 104; --dk-bad:#FF7094; --dk-bad-rgb:255 112 148;
+  --dk-bad-ink:#2A000C; --dk-torch:#FFE066; --dk-torch-ink:#1A1400; --dk-warn-ink:#1A1200; --dk-hero-shade:8 30 20;
+  --dk-frame:#0B0F14; --dk-frame-edge:#2A3440; --dk-bar:#111A22; --dk-scan:#0B1219; --dk-scan-2:#0C1218;
+  --dk-scene:#2B3A46; --dk-scene-lit:#5B6F7F; --dk-scene-mid:#0E161E; --dk-scene-mid-lit:#24323E; --dk-scene-rf:#23402F; --dk-scene-rf-mid:#0D1813; --dk-tile-1:#55708A; --dk-tile-2:#7A5A8A;
+  /* ramp app surfaces */
+  --m-scan:var(--dk-scan); --m-bg:var(--panel); --m-sub:var(--card); --m-hero:#132B6E; --m-hero-2:#2150D6;
+}
+:root:not([data-view]){ --m-hero:#0D1A45; --m-hero-2:#173A9E; }
+:root[data-theme="forest"]{ --m-hero:#0F3D2E; --m-hero-2:#1B5E3F; }   /* the Forest theme keeps its green hero */
+
+/* ── colour themes — the brand colour family only; status colours never change ──
+   Blue (default, the blocks above, ref 8) · Forest (the version 1 green) · Teal · Petrol · Slate.
+   White text on every day button is ≥ 4.5 : 1 (Blue 4.65 · Forest 5.2 · Teal 5.5 · Petrol 7.2 · Slate 8.7). */
+:root{ --sw-blue:#3068FC; --sw-forest:#2E7D26; --sw-teal:#0F766E; --sw-petrol:#0B5E7E; --sw-slate:#3F4C5C;
+       /* full-height layouts stay one screen tall whatever the font size (html zoom) */
+       --vh:calc(100vh / var(--fz, 1)); }
+:root[data-theme="forest"]{ --accent:#7ED957; --accent-dim:#16301A; --accent-bg:rgba(126,217,87,.15); --hover:rgba(126,217,87,.08); --sel:rgba(126,217,87,.16); --btn-pri:#2E7D26; --btn-pri-h:#38922F; --btn-pri-a:#276C21; --btn-pri-glow:rgba(56,146,47,.45); --btn-sec-bd:#4E9E44; --btn-sec-bg:rgba(46,125,38,.20); --btn-sec-h:rgba(46,125,38,.32); --btn-sec-ink:#A8E79A; --btn-ring:rgba(126,217,87,.45); }
+:root[data-view="day"][data-theme="forest"]{ --accent:#2E7D26; --accent-dim:#E0F4DA; --accent-bg:rgba(46,125,38,.12); --hover:rgba(46,125,38,.07); --sel:rgba(46,125,38,.14); --btn-pri:#2E7D26; --btn-pri-h:#256B1F; --btn-pri-a:#1F5C1A; --btn-pri-glow:rgba(46,125,38,.45); --btn-sec-bd:#2E7D26; --btn-sec-bg:#EDF9EB; --btn-sec-h:#DCF2D6; --btn-sec-ink:#2E7D26; --btn-ring:rgba(46,125,38,.40); }
+:root[data-theme="teal"]{ --accent:#2DD4BF; --accent-dim:#0F2E2B; --accent-bg:rgba(45,212,191,.15); --hover:rgba(45,212,191,.08); --sel:rgba(45,212,191,.16); --btn-pri:#0F766E; --btn-pri-h:#14897F; --btn-pri-a:#0D6660; --btn-pri-glow:rgba(20,137,127,.45); --btn-sec-bd:#2A9D92; --btn-sec-bg:rgba(15,118,110,.22); --btn-sec-h:rgba(15,118,110,.34); --btn-sec-ink:#99F0E2; --btn-ring:rgba(45,212,191,.45); --m-hero:#0B2E2B; --m-hero-2:#114540; }
+:root[data-view="day"][data-theme="teal"]{ --accent:#0F766E; --accent-dim:#D5F2EE; --accent-bg:rgba(15,118,110,.12); --hover:rgba(15,118,110,.07); --sel:rgba(15,118,110,.14); --btn-pri:#0F766E; --btn-pri-h:#0C625B; --btn-pri-a:#0A524C; --btn-pri-glow:rgba(15,118,110,.45); --btn-sec-bd:#0F766E; --btn-sec-bg:#E6F6F4; --btn-sec-h:#D2EEEA; --btn-sec-ink:#0F766E; --btn-ring:rgba(15,118,110,.40); --m-hero:#0B3B37; --m-hero-2:#12574F; }
+:root[data-theme="petrol"]{ --accent:#38BDF8; --accent-dim:#0C2A3A; --accent-bg:rgba(56,189,248,.15); --hover:rgba(56,189,248,.08); --sel:rgba(56,189,248,.16); --btn-pri:#0B5E7E; --btn-pri-h:#0E7299; --btn-pri-a:#0A5370; --btn-pri-glow:rgba(14,114,153,.45); --btn-sec-bd:#2C8DB5; --btn-sec-bg:rgba(11,94,126,.24); --btn-sec-h:rgba(11,94,126,.36); --btn-sec-ink:#A5DDF7; --btn-ring:rgba(56,189,248,.45); --m-hero:#0A2633; --m-hero-2:#103B4F; }
+:root[data-view="day"][data-theme="petrol"]{ --accent:#0B5E7E; --accent-dim:#D6EAF3; --accent-bg:rgba(11,94,126,.12); --hover:rgba(11,94,126,.07); --sel:rgba(11,94,126,.14); --btn-pri:#0B5E7E; --btn-pri-h:#094E69; --btn-pri-a:#074157; --btn-pri-glow:rgba(11,94,126,.45); --btn-sec-bd:#0B5E7E; --btn-sec-bg:#E7F2F7; --btn-sec-h:#D3E6EF; --btn-sec-ink:#0B5E7E; --btn-ring:rgba(11,94,126,.40); --m-hero:#0A3346; --m-hero-2:#0F4C66; }
+:root[data-theme="slate"]{ --accent:#A9B8CB; --accent-dim:#1E2733; --accent-bg:rgba(169,184,203,.15); --hover:rgba(169,184,203,.08); --sel:rgba(169,184,203,.16); --btn-pri:#5B6B80; --btn-pri-h:#6A7B91; --btn-pri-a:#4F5E72; --btn-pri-glow:rgba(106,123,145,.45); --btn-sec-bd:#6A7B91; --btn-sec-bg:rgba(91,107,128,.22); --btn-sec-h:rgba(91,107,128,.34); --btn-sec-ink:#D3DCE7; --btn-ring:rgba(169,184,203,.45); --m-hero:#1A222C; --m-hero-2:#26313E; }
+:root[data-view="day"][data-theme="slate"]{ --accent:#3F4C5C; --accent-dim:#E3E8EE; --accent-bg:rgba(63,76,92,.12); --hover:rgba(63,76,92,.07); --sel:rgba(63,76,92,.14); --btn-pri:#3F4C5C; --btn-pri-h:#33404E; --btn-pri-a:#283340; --btn-pri-glow:rgba(63,76,92,.45); --btn-sec-bd:#3F4C5C; --btn-sec-bg:#EEF1F5; --btn-sec-h:#E0E5EC; --btn-sec-ink:#3F4C5C; --btn-ring:rgba(63,76,92,.40); --m-hero:#1E2833; --m-hero-2:#2C3A4A; }

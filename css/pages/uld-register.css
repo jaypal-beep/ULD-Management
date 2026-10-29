@@ -1,0 +1,148 @@
+/* ── Register / Edit ULD ────────────────────────────────────────────────
+   A centred two-column page: numbered step cards on the left, the live
+   preview + checklist + Register button pinned on the right.
+   One 12-column grid inside every step, so all rows line up. */
+.rgf{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}   /* fills the work area like every other page */
+.rg-main{display:grid;min-width:0;padding:0}
+
+
+/* sections: one panel, divided by rules (no stacked cards) */
+.rsec{border-bottom:1px solid var(--edge);box-shadow:inset 3px 0 0 transparent;transition:box-shadow .2s}
+.rsec:last-child{border-bottom:0}
+.rsec > header,.rsec summary{display:flex;align-items:center;gap:12px;padding:16px 22px 0}
+.rsec summary{list-style:none;cursor:pointer;padding-bottom:16px} .rsec summary::-webkit-details-marker{display:none}
+.rsec details[open] summary{padding-bottom:0} .rsec details[open] .tog{display:none}
+.rsec .tog{font-size:12px;font-weight:700;color:var(--accent)}
+.snum{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--f-mono);
+  color:var(--ink-3);background:var(--card);box-shadow:inset 0 0 0 1px var(--edge-2);transition:background .2s,color .2s}
+.snum.ok{background:var(--ok);color:var(--on-solid);box-shadow:none} .snum.bad{background:var(--p1);color:var(--on-solid);box-shadow:none} .snum.warn{background:var(--p2);color:var(--on-solid);box-shadow:none}
+.stt{flex:1;min-width:0}
+.stt h3{margin:0;font-size:14px;font-weight:700}
+.stt p{margin:2px 0 0;font-size:11px;color:var(--ink-3)}
+.sst{flex:none;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-3);padding:3px 9px;border-radius:6px;background:var(--card)}
+.sst.ok{color:var(--ink-ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.sst.bad{color:var(--ink-p1);background:color-mix(in srgb,var(--p1) 14%,transparent)}
+.sst.warn{color:var(--ink-p2);background:color-mix(in srgb,var(--p2) 14%,transparent)}
+.rsec.bad{box-shadow:inset 3px 0 0 var(--p1)} .rsec.warn{box-shadow:inset 3px 0 0 var(--p2)}
+.sbody{display:grid;gap:12px;padding:14px 22px 20px 60px}
+
+/* fields */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px 14px}
+.grid .fld{min-width:0;gap:5px}
+.fld.s4{grid-column:span 4} .fld.s6{grid-column:span 6} .fld.s8{grid-column:span 8} .fld.s12{grid-column:span 12}
+.rgf .fld .help,.idout .help{font-size:11.5px;color:var(--ink-3);min-height:15px;line-height:1.4}
+.rgf .help.err{color:var(--ink-p1)} .rgf .help.good{color:var(--ink-ok)}
+.rgf .fld .lbl i{font-style:normal}
+.rgf .lbl{font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-3)}
+#f-serial,#f-made,#e-made{font-family:var(--f-mono);font-weight:700;letter-spacing:.06em}
+.rgf input.err,.rgf input.err:focus{box-shadow:inset 0 0 0 1.5px var(--p1),0 0 0 3px color-mix(in srgb,var(--p1) 14%,transparent)}
+
+/* 1 · source: a three-way switch */
+.srcseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:3px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge)}
+.srcseg .otile{min-height:0;padding:8px 12px;border-radius:9px;background:none;box-shadow:none;text-align:center}
+.srcseg .otile::before{display:none}
+.srcseg .otile b{font-size:12.5px} .srcseg .otile span{font-size:11.5px}
+.srcseg .otile[aria-pressed="true"]{background:var(--panel);box-shadow:0 1px 3px rgb(var(--shade) / .08),inset 0 0 0 1.5px var(--accent)}
+.srcseg .otile[aria-pressed="true"] b{color:var(--accent)}
+.srcbox .note{margin:0 0 8px;font-size:11.5px;color:var(--ink-2)}
+.srcbox .fld{max-width:360px}
+.reads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+/* camera-read card: the ID and how sure the camera is · why it may be this unit · where and when it was seen */
+.rcard{display:flex;flex-direction:column;gap:8px;padding:12px 14px 11px;border-radius:var(--r-card);background:var(--card);position:relative;cursor:pointer;min-width:0;
+  box-shadow:inset 0 0 0 1px var(--edge);transition:box-shadow .15s,background .15s}
+.rcard:hover{box-shadow:inset 0 0 0 1px var(--edge-2)}
+.rcard:has(input:checked){box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-bg)}
+.rcard:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.rcard input{margin:0;flex:none;width:16px;height:16px;accent-color:var(--accent)}
+.rcard .rc1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
+.rcard .rc1 b{font:700 15px var(--f-mono);white-space:nowrap}
+.rcard .rc1 .chip{margin-left:auto;padding:2px 8px;font-size:11.5px;white-space:nowrap}
+.rcard .rc3{font-size:12px;color:var(--ink);line-height:1.4}
+.rcard .rc2{margin-top:auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding-top:8px;border-top:1px solid var(--edge);font-size:11.5px;color:var(--ink-3);min-width:0}
+.rcard .rc2 .cam{font:500 11.5px var(--f-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rcard .rc2 .at{flex:none;white-space:nowrap}
+
+/* 2 · the ID builder: the parts and the result on one line */
+.idb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.4fr);gap:12px;align-items:start}
+.idp,.idout{display:grid;gap:5px;min-width:0}
+.idout .idprev{font-size:22px;line-height:24px;padding:6px 12px;height:36px;box-sizing:border-box;display:block}
+.ownline{margin:0;font-size:11.5px;color:var(--ink-2)} .ownline:empty{display:none} .ownline span{color:var(--ink-3)}
+.spec{grid-template-columns:repeat(6,minmax(0,1fr))}
+.spec .c .v{font-size:12.5px}
+
+/* 3 · initial state tiles */
+.otiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.otiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.otile{display:grid;gap:3px;align-content:start;min-height:56px;padding:10px 14px 10px 36px;border-radius:var(--r-card);text-align:left;position:relative;
+  background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);transition:box-shadow .15s,background .15s}
+.otile::before{content:'';position:absolute;left:13px;top:13px;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--edge-2);background:var(--panel)}
+.otile:hover{box-shadow:inset 0 0 0 1px var(--edge-2)}
+.otile b{font-size:12.5px;font-weight:700;color:var(--ink)}
+.otile span{font-size:11.5px;color:var(--ink-3);line-height:1.4}
+.otile[aria-pressed="true"]{background:var(--accent-bg);box-shadow:inset 0 0 0 2px var(--accent)}
+.otile[aria-pressed="true"]::before{box-shadow:inset 0 0 0 4px var(--accent);background:var(--panel)}
+
+/* duplicate / near-miss */
+.dupcard{display:grid;gap:6px;padding:11px 14px;border-radius:var(--r-card);font-size:11.5px;color:var(--ink-2);line-height:1.5}
+.dupcard b{font-size:12.5px}
+.dupcard .abtn{justify-self:start;text-decoration:none}
+.dupcard.bad{background:color-mix(in srgb,var(--p1) 7%,transparent);box-shadow:inset 3px 0 0 var(--p1)} .dupcard.bad b{color:var(--ink-p1)}
+.dupcard.warn{background:color-mix(in srgb,var(--p2) 8%,transparent);box-shadow:inset 3px 0 0 var(--p2)} .dupcard.warn b{color:var(--ink-p2)}
+.ack{display:flex;align-items:center;gap:8px;margin-top:2px;font-weight:700;color:var(--ink);cursor:pointer}
+#f-dup:empty{display:none}
+
+/* right panel: preview · checks · record · Register */
+.rg-side{position:sticky;top:0}
+.rg-side .pbody{display:grid;gap:12px;padding:18px}
+.idprev{font:700 26px/1.1 var(--f-mono);letter-spacing:.01em;color:var(--ink);padding:12px 14px;border-radius:var(--r-card);background:var(--card);
+  box-shadow:inset 0 0 0 1px var(--edge);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idprev i{font-style:normal;color:var(--ink-3);font-weight:500}
+.idprev.ok{box-shadow:inset 0 0 0 1.5px var(--accent)} .idprev.bad{box-shadow:inset 0 0 0 1.5px var(--p1);color:var(--ink-p1)}
+.psub{font-size:11px;color:var(--ink-3);margin-top:-6px}
+.checks2{list-style:none;margin:0;padding:12px 0 0;display:grid;gap:7px;border-top:1px solid var(--edge)}
+.checks2 li{display:flex;align-items:flex-start;gap:9px;font-size:11.5px;color:var(--ink-2);line-height:1.4}
+.checks2 i{flex:none;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--f-mono);font-style:normal;
+  background:var(--card);color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.checks2 li.ok i{background:var(--ok);color:var(--on-solid);box-shadow:none}
+.checks2 li.bad{color:var(--ink-p1)} .checks2 li.bad i{background:var(--p1);color:var(--on-solid);box-shadow:none}
+.checks2 li.warn{color:var(--ink-p2)} .checks2 li.warn i{background:var(--p2);color:var(--on-solid);box-shadow:none}
+.precord{display:grid;gap:6px;padding-top:12px;border-top:1px solid var(--edge)}
+.precord:empty{display:none}
+.prs{display:flex;flex-wrap:wrap;gap:5px}
+.pmeta{font-size:11.5px;color:var(--ink-3)}
+.pacts{display:flex;gap:8px;align-items:center;padding-top:4px}
+.pacts .abtn{text-decoration:none;padding:0 14px;height:36px;display:inline-flex;align-items:center;justify-content:center}
+.abtn.big{flex:1;font-size:12.5px;font-weight:700}
+.pnote{margin:0;font-size:11.5px;color:var(--ink-3);line-height:1.45}
+
+/* edit mode: one centred card */
+.rgf.edit{grid-template-columns:minmax(0,1fr)}
+.rgf.edit .rg-form .pbody{display:grid;gap:14px;padding:4px 18px 20px}
+.rgf.edit h3.sec{margin:6px 0 0}
+.rgf.edit .spec{grid-template-columns:repeat(5,minmax(0,1fr))}
+.lockedid{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:var(--r-card);background:var(--card);color:var(--ink-3);font-size:11px}
+.lockedid b{font:700 17px var(--f-mono);color:var(--ink)}
+.lockedid span{flex-basis:100%;line-height:1.5}
+
+@media (max-width:1280px){
+  .rgf{grid-template-columns:minmax(0,1fr) 310px}
+  .sbody{padding-left:22px}
+  .idb{grid-template-columns:repeat(3,minmax(0,1fr))} .idout{grid-column:1 / -1}
+}
+@media (max-width:1000px){
+  .rgf{grid-template-columns:minmax(0,1fr)}
+  .rg-side{position:static}
+  .fld.s4,.fld.s6,.fld.s8{grid-column:span 12}
+  .otiles,.otiles.two{grid-template-columns:minmax(0,1fr)}
+  .srcseg{grid-template-columns:minmax(0,1fr)}
+  .idb{grid-template-columns:minmax(0,1fr)}
+  .reads{grid-template-columns:minmax(0,1fr)}
+  .spec{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .srcbox .fld{max-width:none}
+}
+
+/* header: the shared item header; the title is words, not an ID, so it uses the UI face */
+.rg-ihd{margin-bottom:0}
+.rg-ihd .ihd-id{font-family:var(--f-ui) !important;letter-spacing:0;margin:0 4px 0 0}
+.rg-ihd .vtag.mono{font-family:var(--f-mono);letter-spacing:.02em;text-transform:none}
+.rgf.edit .acts .abtn{height:36px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;text-decoration:none}   /* form buttons are 36 px */

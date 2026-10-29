@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-view="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Flights · ULD Control Console</title>
+  <!-- FRD: FR-033 ULD ↔ flight link · FR-062 unserviceable allocation · FR-072 flight view · BR-003 only serviceable, present,
+       confirmed and agreed units may be allocated · BR-013 canonical flight record · BR-006 reason on every change · PRD A21 -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/worklist.css">
+  <link rel="stylesheet" href="../css/pages/workshop.css">
+  <link rel="stylesheet" href="../css/pages/flights.css">
+  <link rel="stylesheet" href="../css/v2.css">
+  <script>
+    try { if (localStorage.getItem('uld.skin') === 'night') document.documentElement.removeAttribute('data-view'); } catch (e){}
+  </script>
+</head>
+<body>
+<div id="app" data-page="flights" data-root="">
+  <main class="stage" id="stage">
+    <!-- step 1: departures and arrivals with their ULD checks (nothing open) · step 2: one flight -->
+    <section class="panel iov" id="ov" aria-labelledby="h-ov"></section>
+    <div class="fv" id="fv" hidden>
+      <section class="panel fm" id="fmain" aria-labelledby="h-f"></section>
+    </div>
+  </main>
+</div>
+
+<script>window.PAGE = { crumb:['Flights'] };</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+<script src="../data/master.js"></script>
+<script src="../data/ulds.js"></script>
+<script src="../data/flights.js"></script>
+<script src="../data/ops.js"></script>
+<script src="../data/events.js"></script>
+<script src="../js/persist.js"></script>
+<script src="../js/nav-config.js"></script>
+<script src="../js/session.js"></script>
+<script src="../js/render.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/shell.js"></script>
+<script src="../js/inventory.js"></script>
+<script src="../js/uldactions.js"></script>
+<script src="../js/workshop.js"></script>
+<script src="../js/priority.js"></script>
+<script src="../js/vision.js"></script>
+<script src="../js/pages/flights.js"></script>
+</body>
+</html>

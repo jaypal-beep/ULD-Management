@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-view="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#2E7D26">
+  <link rel="icon" href="data:,">
+  <title>ULD Ramp app</title>
+  <!-- FRD: §11 mobile fallback — scan shows status before any action · FR-024 move · FR-048 audit count · FR-054 / A16 confirm or override AI damage ·
+       FR-025 offline queue with event time kept · AC-004 duplicate protection -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/mobile.css">
+  <script>
+    try { if (sessionStorage.getItem('uld.mob.skin') === 'night') document.documentElement.removeAttribute('data-view'); } catch (e){}
+  </script>
+</head>
+<body>
+<div class="mstage">
+  <div class="phone"><div class="screen" id="screen" aria-live="polite"></div></div>
+</div>
+
+<script src="../data/master.js"></script>
+<script src="../data/ulds.js"></script>
+<script src="../data/flights.js"></script>
+<script src="../data/ops.js"></script>
+<script src="../data/events.js"></script>
+<script src="../data/transfers.js"></script>
+<script src="../data/users.js"></script>
+<script src="../data/roles.js"></script>
+<script src="../data/cameras.js"></script>
+<script src="../js/persist.js"></script>
+<script src="../js/nav-config.js"></script>
+<script src="../js/session.js"></script>
+<script src="../js/render.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/inventory.js"></script>
+<script src="../js/uldactions.js"></script>
+<script src="../js/workshop.js"></script>
+<script src="../js/priority.js"></script>
+<script src="../js/mobile.js"></script>
+</body>
+</html>

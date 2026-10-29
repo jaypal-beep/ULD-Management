@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-view="day">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Page index · ULD Control Console</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    body{overflow:auto}
+    .wrap{max-width:980px;margin:32px auto;padding:0 16px;display:grid;gap:14px}
+    .brandrow{display:flex;align-items:center;gap:10px}
+    .brandrow .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+    .brandrow b{font-size:13px;letter-spacing:.07em}
+    .tbl a{font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brandrow"><span class="dot"></span><b>ULD CONTROL CONSOLE</b><span class="mute">· static prototype · signed in as Master Admin</span></div>
+    <section class="panel">
+      <header><h2>Screens</h2><span class="sp"></span><span class="hint">status follows Task.md</span></header>
+      <div class="pbody">
+        <table class="tbl">
+          <thead><tr><th>Screen</th><th>File</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><a href="pages/dashboard.html">Dashboard</a></td><td class="m">pages/dashboard.html</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/uld-list.html">ULD Registry</a></td><td class="m">pages/uld-list.html</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/uld-register.html">Register / Edit ULD</a></td><td class="m">pages/uld-register.html</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/uld-detail.html?id=AKE21081EK">ULD 360°</a></td><td class="m">pages/uld-detail.html?id=…</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/vision-review.html">Vision Review</a></td><td class="m">pages/vision-review.html</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/inspection.html">Inspections</a></td><td class="m">pages/inspection.html</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/workshop.html">Workshop / Work orders</a></td><td class="m">pages/workshop.html?wo=…</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/dashboard.html?v=b">Dashboard · variant B (A/B test)</a></td><td class="m">pages/dashboard.html?v=b</td><td><span class="sb p2"><i></i>In test</span></td></tr>
+            <tr><td><a href="pages/ab-test.html">A/B test kit</a> · <a href="reports/dashboard-ab-report.html">report</a></td><td class="m">pages/ab-test.html</td><td><span class="sb ok"><i></i>Ready</span></td></tr>
+            <tr><td><a href="pages/alerts.html">Alerts &amp; Exceptions</a></td><td class="m">pages/alerts.html?id=…</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/transfers.html">Transfers &amp; Custody</a></td><td class="m">pages/transfers.html?id=… · ?new=1</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/reports.html">Reports &amp; Analytics</a></td><td class="m">pages/reports.html?r=…&amp;period=…</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/audit-log.html">Audit Trail</a></td><td class="m">pages/audit-log.html?q=…</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/cv-health.html">Camera &amp; Model Health</a></td><td class="m">pages/cv-health.html?id=… · ?view=models</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/audit-session.html">Inventory Audit</a></td><td class="m">pages/audit-session.html?id=… · ?new=1&amp;zone=…</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/flights.html">Flights</a></td><td class="m">pages/flights.html?no=…</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/reconciliation.html">Reconciliation</a></td><td class="m">pages/reconciliation.html?id=… · ?view=zones</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="mobile/index.html">Ramp app (mobile)</a></td><td class="m">mobile/index.html</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/admin/source-precedence.html">Source Precedence (admin)</a></td><td class="m">pages/admin/source-precedence.html?id=location</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/admin/retention.html">Data Retention (admin)</a></td><td class="m">pages/admin/retention.html?id=video</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/admin/integrations.html">Integrations (admin)</a></td><td class="m">pages/admin/integrations.html?tab=bad</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/admin/checklists.html">Inspection Checklists (admin)</a></td><td class="m">pages/admin/checklists.html?tab=Pallet</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/admin/alert-rules.html">Alert Rules (admin)</a></td><td class="m">pages/admin/alert-rules.html?id=AR-101&amp;tab=p1</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/admin/cameras.html">Cameras &amp; Coverage (admin)</a></td><td class="m">pages/admin/cameras.html?id=…&amp;zone=…</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/admin/locations.html">Locations &amp; Zones (admin)</a></td><td class="m">pages/admin/locations.html?id=CT-STG&amp;tab=full</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/admin/owners.html">Owners &amp; Operators (admin)</a></td><td class="m">pages/admin/owners.html?id=EK&amp;tab=issues</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/admin/uld-types.html">ULD Types (admin)</a></td><td class="m">pages/admin/uld-types.html?id=AKE&amp;tab=…&amp;new=1</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/admin/menu-assignment.html">Menu Assignment (admin)</a></td><td class="m">pages/admin/menu-assignment.html?role=…&amp;tab=mism</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/admin/thresholds.html">Thresholds Management (admin)</a></td><td class="m">pages/admin/thresholds.html?id=…&amp;tab=pending</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/admin/index.html">Admin Overview</a></td><td class="m">pages/admin/index.html</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/admin/roles.html">Role Management (admin)</a></td><td class="m">pages/admin/roles.html?id=…&amp;view=matrix&amp;can=…</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/admin/users.html">User Management (admin)</a></td><td class="m">pages/admin/users.html?id=…&amp;tab=…&amp;new=1</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td><a href="pages/admin/approvals.html">Approvals (admin)</a></td><td class="m">pages/admin/approvals.html?id=…</td><td><span class="sb ok"><i></i>Done</span></td></tr>
+            <tr><td>Admin Overview</td><td class="m">pages/admin/index.html</td><td><span class="sb idle"><i></i>Planned</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

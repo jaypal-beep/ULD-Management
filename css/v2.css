@@ -1,0 +1,545 @@
+/* ══════════════════════════════════════════════════════════════════════
+   VERSION 2 — shared page layer (Design.md §7.18). Loaded LAST on every page,
+   after the page stylesheet, so one rule set gives every module the same look
+   as the Dashboard. Page files keep only layout that is truly theirs.
+
+   The language (from the Dashboard):
+   · page / card header: title left (no sub-line that repeats what is below), controls right, centred
+   · every control 34px high, 10px radius (--r-ctl) — dropdowns, buttons, search, tab switchers; no pills
+   · figures: number first (26/800), then a sentence-case name; no uppercase labels, no coloured stripes
+   · cards: --card well, 1px --edge hairline, radius 12, 14 × 16px padding, one 8px rhythm inside,
+     solid hairline before the footer; hover = white with an --edge-2 edge (no lift)
+   · identity by a small dot, status by tint + ink chips or coloured text — never a side stripe
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── worklist overview (Alerts, Vision Review, Inspections, Workshop, Flights, Transfers,
+      Reconciliation, Approvals, CV Health …): header · figure tiles · filter bar · cards ── */
+.iov-h{gap:16px;padding:18px 20px 14px !important}
+.iov-h h2{font-size:20px !important;font-weight:800 !important;letter-spacing:-.02em;line-height:1.2}
+.iov-h h2::before{display:none !important}
+.iov-h .vq-sub{display:none}
+.iov-h .abtn{height:34px !important;padding:0 14px;border-radius:var(--r-ctl);font-size:12.5px;font-weight:600}
+.iov-h .abtn.prim{font-weight:700}
+
+/* figure tiles: number first, sentence-case name with a dot for the category; selected = white + brand edge */
+.iov-k{gap:10px !important;padding:0 20px 16px !important}
+.itile{justify-items:stretch;min-width:0;gap:6px;padding:14px 16px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);transition:background-color .15s,box-shadow .15s}
+.itile::before,.itile::after,.itile:has(.ts.p1)::after{display:none !important}
+.itile b{order:-1;font:800 26px/1 var(--f-ui) !important;letter-spacing:-.025em;color:var(--ink) !important}
+.itile .tl{display:flex;align-items:center;gap:7px;min-width:0;font-size:12.5px !important;font-weight:600;line-height:1.3 !important;letter-spacing:0 !important;text-transform:none !important;color:var(--ink-3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.itile .tl::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--cc,var(--ink-3))}
+.itile.all .tl::before{background:var(--ink-3)}
+.itile:hover{transform:none;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.itile:hover .tl{color:var(--ink)}
+.itile.on,.itile[aria-pressed="true"]{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.itile.on .tl,.itile[aria-pressed="true"] .tl{color:var(--ink)}
+.itile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* filter bar: one 34px tab switcher with count badges, a quiet hint, a 34px search */
+.iov-bar{gap:12px !important;padding:12px 20px !important;border-top:1px solid var(--edge);font-size:12px !important}
+.iov-bar .seg,.iov-bar .seg.sm{display:inline-flex;align-items:center;gap:2px;height:34px;padding:3px;border-radius:var(--r-ctl);background:var(--card);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.iov-bar .seg .fbtn,.iov-bar .seg.sm .fbtn{display:inline-flex;align-items:center;gap:7px;height:28px !important;padding:0 10px 0 12px !important;border-radius:7px;font-size:12.5px !important;font-weight:600;color:var(--ink-3)}
+.iov-bar .seg .fbtn:hover{color:var(--ink);background:none}
+.iov-bar .seg .fbtn[aria-pressed="true"]{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 0 0 1px var(--edge-2),0 1px 2px rgba(16,19,40,.06)}
+.iov-bar .seg .fbtn .n{min-width:20px;height:18px;margin:0 !important;padding:0 6px;display:inline-grid;place-items:center;border-radius:5px;font:700 11px/1 var(--f-ui) !important;background:var(--track);color:var(--ink-2) !important}
+.iov-bar .seg .fbtn[aria-pressed="true"] .n{background:var(--accent-dim);color:var(--accent) !important}
+.iov-bar .ihint{font-size:12px;color:var(--ink-3)}
+.iov-bar b{font-family:var(--f-ui) !important}
+.iov-bar .wsrch input,.iov-bar input[type=search]{height:34px !important;border-radius:var(--r-ctl) !important;font-size:12.5px}
+.iov-bar select{height:34px !important;border-radius:var(--r-ctl) !important;font-size:12.5px}
+.iov-bar .abtn,.iov-bar .rbtn{height:34px;border-radius:var(--r-ctl);font-size:12.5px}
+
+/* cards: the Dashboard alert card — well, hairline, no side stripe, no dashed rule, UI font for times */
+.iov-t{padding:4px 20px 20px !important}
+.icards{gap:12px !important}
+.iqc{gap:8px !important;padding:14px 16px !important;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);transition:background-color .15s,box-shadow .15s}
+.iqc::before{display:none !important}
+.iqc:hover,.iqc:focus-visible{transform:none !important;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.iqc:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.iqc .q2{align-items:center !important;gap:10px}
+.iqc .qid{font:700 15px/1.2 var(--f-mono)}
+.iqc .qid.zn{font:700 14px/1.2 var(--f-ui)}
+.iqc .qdue{font:700 12px/1 var(--f-ui) !important;white-space:nowrap}
+/* what happened (the category is the tile filter and the tooltip; one dot per card = severity) */
+.iqc .q1{gap:8px}
+.iqc .q1 .qty{margin:0;font-size:13.5px !important;font-weight:700;color:var(--ink) !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.iqc .qsev{font-size:12px !important;font-weight:600}
+.iqc .q3{font-size:12.5px !important;line-height:1.5;color:var(--ink-2) !important}
+.iqc .qu{font-size:12.5px !important;font-weight:600}
+.iqc .q4{margin-top:2px !important;padding-top:10px !important;border-top:1px solid var(--edge) !important;font-size:12px !important}
+.iqc .qz{font:500 12px/1.2 var(--f-ui) !important;color:var(--ink-3)}
+.iqc .qown{font-size:12px !important;font-weight:600 !important}
+.iqc .go{font-size:12.5px;font-weight:700}
+
+/* step 2 header and pieces: 34px controls, no side stripes */
+.iback{width:34px !important;height:34px !important;border-radius:var(--r-ctl) !important;background:var(--panel) !important}
+.ihd-a .abtn{height:34px !important;padding:0 14px;border-radius:var(--r-ctl);font-size:12.5px}
+.ipager{height:34px}
+.ipager button{width:30px;height:30px;border-radius:8px;background:var(--panel)}
+.ipager span{font:700 12.5px var(--f-ui) !important}
+.ihd-2{font-size:12.5px !important}
+.iwhy::before{display:none !important}
+.iwhy{padding:14px 16px !important;border-radius:12px;background:var(--card) !important;box-shadow:inset 0 0 0 1px var(--edge)}
+.iwhy p{font-size:13px !important}
+
+/* ── type: no UPPERCASE labels anywhere (the generated look). Two roles only:
+      section title = 13.5/700 --ink, sentence case · field label = 12/500 --ink-3, sentence case ── */
+.asec h4,.isec h4,.dsec h4,.bkc > header h4,.rsec h4,.u2-sec > h4,.ve-sec h4,.wsec h4,.wcard > header h4,h3.sec,.tlv .tday,.drill h3.sec{margin:0;font-size:13.5px !important;font-weight:700 !important;letter-spacing:0 !important;text-transform:none !important;color:var(--ink) !important}
+h3.sec::before,h3.sec::after{display:none !important}
+.lbl,.fld .lbl,.pfbar .lbl,.comp-act .lbl,.rcg-t .lbl,.ref .c .k,.rd-now i,.rd-aft i,.aclk .ac1 span,.bkt span,.comp-legend .ck,.tle .te,.zlvl,.pop .ph,
+.kpi .kt,.rcg-c span,.tbl tr.grp td,.prof .pn small{font-size:12px !important;font-weight:500 !important;letter-spacing:0 !important;text-transform:none !important}
+.tbl tr.grp td{font-weight:700 !important;color:var(--ink-2) !important}
+.iwhy .lbl{font-weight:600 !important;color:var(--ink-3)}
+/* chips: sentence case, 22px, 6px radius, tint + ink (category chips keep their own hue) */
+.vtag,.afr em{height:22px;padding:0 8px !important;display:inline-flex;align-items:center;border-radius:6px !important;font-size:11.5px !important;font-weight:600 !important;letter-spacing:0 !important;text-transform:none !important;box-shadow:none !important}
+/* panel titles: no decorative dot */
+.panel h2::before,.queue h2::before{display:none !important}
+
+/* ── panel / card header on every page = the Dashboard card header ── */
+.panel > header,.panel > .inner > header{gap:12px;min-height:0;padding:16px 20px 12px}
+.panel h2{font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.panel > header .abtn,.panel > header .rbtn,.panel > header .cbtn,.panel > .inner > header .abtn,.panel > .inner > header .rbtn,.panel > .inner > header .cbtn{height:34px;padding:0 14px;border-radius:var(--r-ctl);font-size:12.5px;display:inline-flex;align-items:center}
+.panel > header select,.panel > .inner > header select{height:34px;border-radius:var(--r-ctl);font-size:12.5px}
+.panel > header .seg,.panel > .inner > header .seg{height:34px;padding:3px;border-radius:var(--r-ctl);align-items:center}
+.panel > header .seg .fbtn,.panel > header .seg .zbtn,.panel > .inner > header .seg .fbtn,.panel > .inner > header .seg .zbtn{height:28px;border-radius:7px;font-size:12.5px}
+/* figure names (Live inventory figures on every page) = the Dashboard: 13/600, sentence case */
+.kp .kt{font-size:13px !important;font-weight:600 !important;letter-spacing:0 !important;text-transform:none !important}
+/* confidence and other small figures on cards: UI font, not mono */
+.iqc .qconf{font:700 12px/1 var(--f-ui) !important}
+
+/* mono is for IDs and codes only (Design.md §4): counts, tallies, durations use the UI font with tabular digits */
+.itally b{font:800 20px/1.1 var(--f-ui) !important;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.itally span{font-size:12px !important;line-height:1.25}
+.iprog-t b,.ihist i,.vq-done summary b{font-family:var(--f-ui) !important;font-variant-numeric:tabular-nums}
+.ick .in{font:700 12px var(--f-ui) !important}
+
+/* small tags on cards (.wt) = the standard chip: 22px, 6px radius, 11.5/600, tint + ink, no ring */
+.wt{height:22px;padding:0 8px !important;display:inline-flex;align-items:center;gap:4px;border-radius:6px !important;font-size:11.5px !important;font-weight:600 !important;
+  box-shadow:none !important;background:var(--track) !important;color:var(--ink-2) !important}
+.wt.gap{background:var(--tint-gap) !important;color:var(--ink-gap) !important}
+.wt.p1{background:var(--tint-p1) !important;color:var(--ink-p1) !important}
+.wt.p2{background:var(--tint-p2) !important;color:var(--ink-p2) !important}
+.wt.ok{background:var(--tint-ok) !important;color:var(--ink-ok) !important}
+/* nothing under 11px (badges included) */
+.iqc .qty{font-size:12px !important}
+#tz button{font-size:11px !important}
+.nv-i .nb{font-size:11px !important}
+.hib .bdg{font-size:11px !important}
+
+/* Workshop board: columns as wells, cards like every other card — no side stripe, no red outline
+   (lateness is the red age text and bar), ages in the UI font */
+.wcol{border-radius:12px}
+.wcol > header{padding:12px 12px 8px;font-size:13px !important;cursor:help}
+.wcol > header b{font-weight:700;color:var(--ink)}
+.wcol > header .n{min-width:22px;height:20px;display:inline-grid;place-items:center;padding:0 6px;border-radius:6px;font:700 11.5px/1 var(--f-ui) !important;color:var(--ink-2);background:var(--track)}
+.wcards{gap:8px !important;padding:2px 10px 10px !important}
+.woc{gap:6px !important;padding:12px !important;border-radius:10px;transform:none !important}
+.woc::before,.woc[class*=" c-"]::before{display:none !important}
+.woc.over{box-shadow:inset 0 0 0 1px var(--edge)}
+.woc:hover{box-shadow:inset 0 0 0 1px var(--edge-2)}
+.woc .w1 b{font:700 13px var(--f-mono)}
+.woc .wage{font:700 12px/1 var(--f-ui) !important}
+.woc .w2{font-size:11.5px !important}
+.woc .w2 i{font-size:11.5px !important}
+.woc .w3{font-size:12px !important}
+.wbar{height:4px;border-radius:2px;background:var(--track)}
+
+/* ── tab rows (.rtabs — Registry, Audit log, Reports, Admin setup lists) = the Dashboard tab switcher:
+      one 34px segmented control, 10px outer / 7px inner radius, counts as small badges ── */
+.rtabs{display:inline-flex;align-self:flex-start;width:max-content;max-width:100%;gap:2px !important;height:auto;padding:3px;border:0 !important;border-radius:var(--r-ctl);
+  background:var(--card);box-shadow:inset 0 0 0 1px var(--edge-2);flex-wrap:nowrap}
+.rtab{height:28px !important;gap:7px;padding:0 10px 0 12px !important;border:0 !important;margin:0 !important;border-radius:7px;font-size:12.5px !important;font-weight:600;color:var(--ink-3)}
+.rtab:hover{color:var(--ink)}
+.rtab.on{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 0 0 1px var(--edge-2),0 1px 2px rgba(16,19,40,.06)}
+.rtab .n{min-width:20px;height:18px;padding:0 6px;display:inline-grid;place-items:center;border-radius:5px;font:700 11px/1 var(--f-ui) !important;background:var(--track);color:var(--ink-2)}
+.rtab.on .n{background:var(--accent-dim);color:var(--accent)}
+.rtab.p2 .n{background:var(--tint-p2);color:var(--ink-p2)} .rtab.p1 .n{background:var(--tint-p1);color:var(--ink-p1)}
+
+/* page title when a page is one big panel (Registry, Audit log …): same as the worklist titles */
+.reg-main > header h2{font-size:20px !important;font-weight:800 !important;letter-spacing:-.02em}
+/* page titles: no text beside or under the title on any page (27 Oct 2026) — the figures live in the tabs and tiles below;
+   the title sits 22px from the panel top like the worklist pages (.iov-h) */
+.reg-main > header > .hint,#ov.ad > header > .hint{display:none !important}
+.reg-main > header,#ov.ad > header{padding-top:17px !important}
+.reg-main > header h2,#ov.ad > header h2{line-height:1.2}
+.rkey{font:600 11px var(--f-ui) !important;height:22px;display:inline-flex;align-items:center;border-radius:6px}
+/* pagination: 32px square-ish buttons (10px radius family), not circles */
+.pager{font-size:12.5px !important}
+.pager .qnav{width:32px !important;height:32px !important;border-radius:8px !important;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+
+/* one 20px inset inside every panel: header and body content start on the same line */
+.panel > .pbody,.panel > .inner > .pbody{padding-left:20px;padding-right:20px}
+
+/* ── tab rows (.tabs — ULD 360°, every side sheet) = the same 34px segmented switch ── */
+.tabs{display:flex !important;width:max-content;max-width:calc(100% - 40px);gap:2px !important;margin:14px 20px 4px;padding:3px !important;border:0 !important;border-radius:var(--r-ctl);
+  background:var(--card);box-shadow:inset 0 0 0 1px var(--edge-2);overflow-x:auto}
+.tab{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px 0 12px !important;margin:0 !important;border:0 !important;border-radius:7px;font-size:12.5px !important;font-weight:600 !important;color:var(--ink-3);white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--panel);color:var(--ink) !important;font-weight:700 !important;box-shadow:0 0 0 1px var(--edge-2),0 1px 2px rgba(16,19,40,.06)}
+.tab .n,.utabs .tab .n{min-width:20px;height:18px;margin:0 !important;padding:0 6px;display:inline-grid;place-items:center;border-radius:5px;font:700 11px/1 var(--f-ui) !important;background:var(--track);color:var(--ink-2) !important}
+.tab[aria-selected="true"] .n{background:var(--accent-dim);color:var(--accent) !important}
+.utabs .tabs{padding:3px !important}
+
+/* ULD 360°: banner without a side stripe; secondary "More actions" like every secondary button;
+   small labels at 12px */
+.ubanner::before,.ubanner::after{display:none !important}
+.ubanner{border-left:0 !important;border-radius:12px !important}
+#b-more{color:var(--ink-2) !important;background:var(--panel) !important;border-color:var(--edge-2) !important;box-shadow:none !important}
+#b-more:hover{color:var(--ink) !important;border-color:var(--ink-3) !important}
+.u2-spec dt,.u2-c .u2-src{font-size:12px !important}
+.still .fc3{font-size:11.5px !important}
+.tle .tg,.tle .dir,.still em.d-in,.sg2 em.d-in{font-size:11.5px !important}
+
+/* ── no side stripes anywhere: a state box = soft tint + matching 1px edge, radius 12 ── */
+.ubanner{box-shadow:inset 0 0 0 1px var(--edge) !important;background:var(--panel) !important}
+.ubanner.p1{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p1) 30%,transparent) !important;background:var(--tint-p1) !important}
+.ubanner.p2{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p2) 30%,transparent) !important;background:var(--tint-p2) !important}
+.ubanner.gap{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gap) 30%,transparent) !important;background:var(--tint-gap) !important}
+.dwhat{box-shadow:inset 0 0 0 1px var(--edge) !important}
+.warnbox{border-radius:10px !important;background:var(--tint-p2) !important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p2) 30%,transparent) !important}
+.tle.fresh,.tl li.fresh{box-shadow:none !important;background:var(--accent-dim) !important;border-radius:10px}
+.tl li.ai,.tl li.bad{box-shadow:none !important}
+.reg-tbl tbody tr.sel td:first-child{box-shadow:none !important}
+.reg-tbl tbody tr.sel td{background:var(--accent-dim) !important}
+.rsec.bad,.rsec.warn{box-shadow:none !important}
+.rsec.bad{background:color-mix(in srgb,var(--tint-p1) 55%,transparent)} .rsec.warn{background:color-mix(in srgb,var(--tint-p2) 55%,transparent)}
+.dupcard.bad,.dupcard.warn{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p1) 30%,transparent) !important;border-radius:10px}
+.dupcard.warn{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p2) 30%,transparent) !important}
+
+/* every segmented control (.seg) anywhere = the 34px switch with count badges */
+.seg,.seg.sm{display:inline-flex;align-items:center;gap:2px;height:34px;padding:3px;border-radius:var(--r-ctl) !important;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.seg .fbtn,.seg .zbtn,.seg.sm .fbtn,.seg.sm .zbtn{display:inline-flex;align-items:center;gap:7px;height:28px !important;padding:0 10px 0 12px !important;border-radius:7px !important;font-size:12.5px !important;font-weight:600;color:var(--ink-3)}
+.seg .fbtn:hover,.seg .zbtn:hover{color:var(--ink);background:none}
+.seg .fbtn[aria-pressed="true"],.seg .zbtn[aria-pressed="true"]{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 0 0 1px var(--edge-2),0 1px 2px rgba(16,19,40,.06)}
+.seg .fbtn .n,.seg .zbtn .n{min-width:20px;height:18px;margin:0 !important;padding:0 6px;display:inline-grid;place-items:center;border-radius:5px;font:700 11px/1 var(--f-ui) !important;background:var(--track);color:var(--ink-2) !important}
+.seg .fbtn[aria-pressed="true"] .n,.seg .zbtn[aria-pressed="true"] .n{background:var(--accent-dim);color:var(--accent) !important}
+
+/* Register / Edit ULD: rows breathe (16px between field rows), solid hairlines, checklist rings in the UI font */
+.rsec .grid,.rgf .grid{row-gap:16px !important}
+.rcard .rc2{border-top-style:solid !important;border-top-color:var(--edge) !important}
+.checks2 li{font-size:12.5px !important;gap:10px}
+.checks2 i{width:18px;height:18px;font:700 11px/1 var(--f-ui) !important}
+/* counts in the UI font: flight unit counts, menu badges */
+.fcnt b,.nv-i .nb{font-family:var(--f-ui) !important;font-variant-numeric:tabular-nums}
+.pager .mono,.snum{font-family:var(--f-ui) !important;font-variant-numeric:tabular-nums}
+
+/* remaining side stripes removed; where the stripe carried a state, the row takes a soft tint of that colour */
+.vqc::before,.vqc[class*=" c-"]::before,.adr::before,.adc::before,.fchk > div::before,.ick::before,.rs::before,.rcard::before{display:none !important}
+.fchk > div{border-radius:10px;background:var(--tint-p1) !important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p1) 25%,transparent)}
+.fchk > div.gap{background:var(--tint-gap) !important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gap) 25%,transparent)}
+.ick[class*=" st-"]:not(.st-open){background:color-mix(in srgb,var(--sc) 8%,var(--card))}
+.rs.ok{background:color-mix(in srgb,var(--ok) 9%,var(--card))} .rs.no{background:color-mix(in srgb,var(--p1) 8%,var(--card))}
+.adr.t-p1,.adr.t-p2{background:color-mix(in srgb,var(--tc) 8%,var(--card))}
+/* fact tiles on detail views: number first in the UI font */
+.fsum b{font:800 20px/1.1 var(--f-ui) !important;letter-spacing:-.02em}
+
+/* shapes: chips 6px, controls 8–10px; only count badges (bell, menu) stay round */
+.hib .bdg,.nv-i .nb{border-radius:99px !important}
+.rbtn{border-radius:8px}
+/* Transfers holders table: owner chips are standard chips, counts in the UI font */
+.ptbl .own i{height:22px;display:inline-flex;align-items:center;gap:4px;padding:0 7px !important;background:var(--track) !important;box-shadow:none !important}
+.ptbl .own i b{font-family:var(--f-ui) !important}
+.ihint b,.nsec h4 i{font-family:var(--f-ui) !important}
+
+/* secondary buttons are neutral everywhere (white, --edge-2, ink) — only the primary is blue (Dashboard rule) */
+.abtn.sec,.abtn.wgo2:not(.danger),.iov-h .abtn:not(.istart):not(.prim):not(.danger),.ihd-a:has(.prim) .abtn:not(.prim):not(.danger){
+  border-color:var(--edge-2) !important;color:var(--ink-2) !important;background:var(--panel) !important}
+.abtn.sec:hover,.abtn.wgo2:not(.danger):hover,.iov-h .abtn:not(.istart):not(.prim):not(.danger):hover,.ihd-a:has(.prim) .abtn:not(.prim):not(.danger):hover{
+  border-color:var(--ink-3) !important;color:var(--ink) !important;background:var(--card) !important}
+.aucnt b{font-family:var(--f-ui) !important;font-variant-numeric:tabular-nums}
+.apl b,.acam b.mono,.ihint b{font-family:var(--f-ui) !important;font-variant-numeric:tabular-nums}
+/* Camera & Model Health: metrics in the UI font (camera IDs stay mono) */
+.cvq .cvm3 b{font:700 13.5px var(--f-ui) !important;font-variant-numeric:tabular-nums}
+#app[data-page="cv-health"] .mv b{font:800 24px/1 var(--f-ui) !important;letter-spacing:-.02em}   /* scoped: .mv is also the shared timeline move line */
+.cvfig b{font:800 20px/1.1 var(--f-ui) !important;letter-spacing:-.02em}
+.covl b,.cvdot{font-family:var(--f-ui) !important}
+.mh .ms{margin:0 !important;padding:0 !important;font-size:12px}
+
+/* Reports: figures and change chips in the UI font (dashed card rules are solid hairlines now, at the source) */
+.kv b{font:800 28px/1.1 var(--f-ui) !important;letter-spacing:-.025em}
+.kpill,#rp-det .kpill{font:700 11.5px var(--f-ui) !important}
+.rf2 em{font:700 13.5px var(--f-ui) !important}
+.rfigs b{font:800 20px/1.15 var(--f-ui) !important;letter-spacing:-.02em}
+#rp-det .pkv b{font:800 30px/1.1 var(--f-ui) !important;letter-spacing:-.025em}
+#rp-det .pfig b{font:700 16px/1.2 var(--f-ui) !important}
+
+/* last side stripes: inspector header (Registry, Reports), mini status rows, toasts — tint / hairline instead */
+.insp .ih::before{display:none !important}
+.mini > div{border-left:0 !important;box-shadow:inset 0 0 0 1px var(--edge) !important}
+.mini > div.ok{background:var(--tint-ok) !important} .mini > div.p1{background:var(--tint-p1) !important} .mini > div.p2{background:var(--tint-p2) !important}
+.toast{border-left:0 !important}
+
+/* every overview panel (#ov) title is the page title: 20/800, its count line 13px */
+#ov > header h2{font-size:20px !important;font-weight:800 !important;letter-spacing:-.02em}
+#ov > header .hint{font-size:13px !important;font-weight:500}
+/* Admin Overview card values and Approvals amounts in the UI font */
+.adv{font:800 20px/1.2 var(--f-ui) !important;letter-spacing:-.02em}
+.qamt{font-family:var(--f-ui) !important;font-weight:700}
+.adc .t,.ad li .t{font-family:var(--f-ui) !important}
+
+/* setup tables: right-aligned figures (counts, durations, sizes, amounts) in the UI font with tabular digits;
+   IDs and codes in other cells stay mono */
+td.r .mono,td.r.mono,.tbl td.r .mono,.zfill .mono,.rh .rn{font-family:var(--f-ui) !important;font-variant-numeric:tabular-nums;font-weight:600}
+.uav{font:700 11.5px var(--f-ui) !important}   /* initials are letters, not a code */
+
+/* ── segmented switch v2.1 (27 Oct 2026) — every tab row and filter switch: .tabs/.tab · .seg (.fbtn/.zbtn) · .rtabs/.rtab · Dashboard .ch .seg
+   track sunken (--seg-track + hairline) · selected lifted (--seg-on + shadow) · unselected --ink-3 (≥ 4.5 : 1 on the track) ·
+   count badge neutral, selected = solid accent with --seg-n-on-ink (≥ 4.5 : 1 in every theme and skin) · numbers centred · focus ring ── */
+.tabs,.seg,.seg.sm,.iov-bar .seg,.rtabs,.dash .ch .seg{background:var(--seg-track) !important;box-shadow:inset 0 0 0 1px var(--seg-edge) !important}
+.tab,.seg .fbtn,.seg .zbtn,.rtab,.dash .ch .seg .fbtn{color:var(--ink-3) !important;transition:background .15s,color .15s,box-shadow .15s}
+.tab:hover,.seg .fbtn:hover,.seg .zbtn:hover,.rtab:hover,.dash .ch .seg .fbtn:hover{color:var(--ink-2) !important;background:var(--seg-n) !important}
+.tab[aria-selected="true"],.seg .fbtn[aria-pressed="true"],.seg .zbtn[aria-pressed="true"],.iov-bar .seg .fbtn[aria-pressed="true"],.rtab.on,.dash .ch .seg .fbtn[aria-pressed="true"]{
+  background:var(--seg-on) !important;color:var(--ink) !important;font-weight:700 !important;box-shadow:0 0 0 1px var(--seg-on-edge),0 1px 3px rgba(var(--shade) / .12) !important}
+.tab:focus-visible,.seg .fbtn:focus-visible,.seg .zbtn:focus-visible,.rtab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tab .n,.utabs .tab .n,.seg .fbtn .n,.seg .zbtn .n,.rtab .n,.dash .ch .seg .fbtn .n{min-width:20px;height:18px;padding:0 6px 1px;box-sizing:border-box;display:inline-grid;place-items:center;border-radius:5px;
+  font:700 11px/18px var(--f-ui) !important;font-variant-numeric:tabular-nums;background:var(--seg-n) !important;color:var(--ink-2) !important}
+.tab[aria-selected="true"] .n,.seg .fbtn[aria-pressed="true"] .n,.seg .zbtn[aria-pressed="true"] .n,.iov-bar .seg .fbtn[aria-pressed="true"] .n,.rtab.on .n,.dash .ch .seg .fbtn[aria-pressed="true"] .n{
+  background:var(--accent) !important;color:var(--seg-n-on-ink) !important}
+/* a count that is itself an alarm keeps its colour */
+.rtab.p2 .n{background:var(--tint-p2) !important;color:var(--ink-p2) !important} .rtab.p1 .n{background:var(--tint-p1) !important;color:var(--ink-p1) !important}
+
+/* alert severity chip (FRD §13: Critical · High · Medium) — Dashboard "Needs attention" and Alerts:
+   the status chip with a filled dot and bold word, so it never reads as the category chip beside it */
+.sb.asev,.sb.qsev{font-weight:700;gap:6px;padding:0 8px 0 7px}
+.sb.asev i,.sb.qsev i{display:block !important;width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+
+/* every table header: light grey band over white rows — Registry, audit, reports, roles, flight and ULD tables alike (27 Oct 2026) */
+thead th,.tbl tr:first-child > th{background:var(--card) !important}
+/* 28 Oct 2026 · table header band in the primary colour, bold white text (follows the colour theme) */
+thead th,.tbl tr:first-child > th{background:var(--btn-pri) !important;color:var(--btn-pri-ink) !important;font-weight:700 !important}
+thead th *,.tbl tr:first-child > th *{color:inherit !important;font-weight:700 !important}
+
+/* tab strips never break onto a ragged second row when the inspector is docked — they scroll sideways instead (27 Oct 2026) */
+.reg.with-insp .rtabs{flex-wrap:nowrap !important;overflow-x:auto !important}
+
+/* ── checkbox v2 (28 Oct 2026): one drawn checkbox everywhere (switches .tsw keep their own look) ──
+      default = white box + grey border · hover = primary border · checked = primary fill + white tick ·
+      indeterminate = white dash · focus ring for keyboard · disabled dimmed · reversed on the primary table header */
+input[type=checkbox]:not(.tsw){-webkit-appearance:none;appearance:none;flex:none;display:inline-grid;place-content:center;
+  width:16px;height:16px;margin:0;padding:0;border:1.5px solid var(--ink-3);border-radius:5px;background:var(--panel);
+  cursor:pointer;vertical-align:middle;transition:background-color .15s,border-color .15s,box-shadow .15s}
+input[type=checkbox]:not(.tsw)::after{content:"";width:10px;height:10px;background:var(--btn-pri-ink);transform:scale(0);transition:transform .15s cubic-bezier(.2,.7,.3,1.3);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.3l2.4 2.4 5.2-5.4' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.3l2.4 2.4 5.2-5.4' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+input[type=checkbox]:not(.tsw):hover{border-color:var(--btn-pri);box-shadow:0 0 0 3px var(--accent-bg)}
+input[type=checkbox]:not(.tsw):checked,input[type=checkbox]:not(.tsw):indeterminate{background:var(--btn-pri);border-color:var(--btn-pri)}
+input[type=checkbox]:not(.tsw):checked::after{transform:scale(1)}
+input[type=checkbox]:not(.tsw):indeterminate::after{transform:scale(1);height:2px;border-radius:2px;-webkit-mask:none;mask:none}
+input[type=checkbox]:not(.tsw):focus-visible{outline:none;box-shadow:0 0 0 3px var(--btn-ring, var(--accent-bg))}
+input[type=checkbox]:not(.tsw):disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+input[type=checkbox]:not(.tsw):disabled:hover{border-color:var(--ink-3)}
+thead th input[type=checkbox]:not(.tsw){background:transparent;border-color:var(--btn-pri-ink)}
+thead th input[type=checkbox]:not(.tsw):hover{box-shadow:0 0 0 3px rgb(255 255 255 / .25)}
+thead th input[type=checkbox]:not(.tsw):checked,thead th input[type=checkbox]:not(.tsw):indeterminate{background:var(--btn-pri-ink);border-color:var(--btn-pri-ink)}
+thead th input[type=checkbox]:not(.tsw)::after{background:var(--btn-pri)}
+@media (prefers-reduced-motion:reduce){ input[type=checkbox]:not(.tsw),input[type=checkbox]:not(.tsw)::after{transition:none} }
+
+/* ── top bar v3 (28 Oct 2026): a calmer, current app bar — 60px, no hairline dividers, one rhythm of 40px controls;
+      gradient brand tile, soft-filled search, framed bell with a pill badge, one clock pill (time · date · IST/UTC),
+      gradient avatar. Same elements, same behaviour. ── */
+.topbar{gap:0;padding:0 16px 0 0;background:var(--panel);box-shadow:0 1px 0 var(--edge),0 6px 18px -16px rgb(var(--shade) / .35)}
+.topbar .burger{width:40px;height:40px;margin:0 12px 0 14px;border-right:0;border-radius:12px;color:var(--ink-2);transition:background-color .15s,color .15s}
+.topbar .burger:hover,.topbar .burger[aria-expanded="true"]{background:var(--card);color:var(--ink)}
+.topbar .brand{gap:11px;height:auto;padding:0;margin-right:26px;border-right:0}
+.topbar .brand .mark{width:36px;height:36px;border-radius:11px;color:#fff;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--btn-pri) 72%,#fff) 0%,var(--btn-pri) 55%,var(--btn-pri-a) 100%);
+  box-shadow:0 6px 14px -6px var(--btn-pri-glow),inset 0 1px 0 rgb(255 255 255 / .25)}
+.topbar .brand .nm{font-size:15px;font-weight:800;letter-spacing:-.02em}
+.topbar .crumb{gap:6px;font-size:13px}
+.topbar .crumb .home{padding:6px 9px;margin:0;border-radius:9px}
+.topbar .crumb .home:hover{background:var(--card)}
+.topbar .crumb .ar{color:var(--ink-3);opacity:.6}
+.topbar .crumb b{padding:6px 2px;font-weight:700}
+.topbar #zones{margin-left:16px}
+/* search: soft fill at rest, white with a ring when typing */
+.topbar .search{flex:0 1 360px;height:40px;gap:10px;padding:0 7px 0 14px;margin-right:12px;border-radius:12px !important;
+  background:var(--card) !important;box-shadow:inset 0 0 0 1px var(--edge-2) !important;transition:background-color .15s,box-shadow .15s}
+.topbar .search:hover{box-shadow:inset 0 0 0 1px var(--ink-3) !important}
+.topbar .search:focus-within{background:var(--panel) !important;box-shadow:inset 0 0 0 1.5px var(--btn-pri),0 0 0 4px var(--accent-bg) !important}
+.topbar .search svg{width:15px;height:15px}
+.topbar .search kbd{background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2),0 1px 0 var(--edge-2)}
+/* bell: framed 40px tile, count as a pill sitting on the corner */
+.topbar .hico{gap:8px;padding-right:0;margin-right:10px}
+.topbar .hib{width:40px;height:40px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink-2)}
+.topbar .hib:hover{background:var(--card);box-shadow:inset 0 0 0 1px var(--edge-2);color:var(--ink)}
+.topbar .hib .bdg{top:-6px;right:-7px;min-width:20px;height:20px;padding:0 6px;font-size:11px !important;font-weight:800;box-shadow:0 0 0 2.5px var(--panel)}
+/* clock: one pill — time over date, then the IST / UTC switch */
+.topbar .htime{gap:12px;height:40px;margin:0 10px 0 0;padding:0 4px 0 14px;border:0;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge)}
+.topbar .htime .clk{gap:3px}
+.topbar .clk b{font-size:14.5px;font-weight:800}
+.topbar #tz{padding:3px;border-radius:9px;background:var(--card);box-shadow:none}
+.topbar #tz button{height:26px;padding:0 10px;border-radius:7px;font-weight:700;letter-spacing:.02em}
+.topbar #tz button[aria-pressed="true"]{background:var(--panel);color:var(--btn-pri);box-shadow:0 1px 2px rgb(var(--shade) / .18),inset 0 0 0 1px var(--edge)}
+/* profile: gradient avatar, name + scope, quiet until hovered */
+.topbar .hprof{gap:10px;height:44px;padding:0 10px 0 5px;border-radius:12px}
+.topbar .hprof .av{width:34px;height:34px;color:#fff !important;font-size:12px;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--btn-pri) 70%,#fff),var(--btn-pri-a)) !important;box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--accent-bg)}
+.topbar .hprof .pn{font-size:13px;font-weight:700}
+/* page controls in the bar (e.g. the Map's Queue toggle) match the 40px rhythm */
+.topbar .cbtn{height:36px;padding:0 14px;border-radius:10px;margin-right:10px;font-size:12.5px}
+@media (max-width:1366px){ .topbar .search{flex-basis:260px} .topbar .brand{margin-right:18px} .topbar .hprof .pw{display:none} .topbar .hprof{padding-right:6px} }
+@media (prefers-reduced-motion:reduce){ .topbar .search,.topbar .burger{transition:none} }
+
+/* ── top bar v4 (28 Oct 2026, from the user's reference): solid primary menu block; brand set off by a full-height
+      divider; on the right, grey-filled 40px tiles in the order clock · search · alerts · profile. The clock reads
+      hh:mm:ss with IST/UTC in a white inset switch (date in its tooltip); search is an icon tile that opens into a
+      field on click or "/"; the profile is a grey pill with a solid square avatar. ── */
+.topbar{padding:0 18px 0 0;box-shadow:0 1px 0 var(--edge)}
+.topbar .burger{width:60px;height:100%;margin:0;border:0;border-radius:0;background:var(--btn-pri);color:var(--btn-pri-ink)}
+.topbar .burger:hover,.topbar .burger[aria-expanded="true"]{background:var(--btn-pri-h);color:var(--btn-pri-ink)}
+.topbar .brand{align-self:stretch;height:auto;padding:0 26px 0 18px;margin:0 28px 0 0;border-right:1px solid var(--edge)}
+.topbar .brand .mark{width:36px;height:36px;border-radius:10px;background:var(--btn-pri);box-shadow:none}
+.topbar .brand .nm{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.topbar .brand .sub{display:none}   /* one-line brand at every width (the reference has no tagline) */
+/* right-hand tiles: one grey fill, no borders */
+.topbar .htime{order:2}
+.topbar .search{order:3}
+.topbar .hico{order:4}
+.topbar .hprof{order:5}
+.topbar .htime,.topbar .hib,.topbar .hprof{background:var(--card);box-shadow:none;border-radius:10px}
+.topbar .htime{gap:12px;height:40px;margin:0 10px 0 0;padding:0 4px 0 14px}
+.topbar .htime .clk small{display:none}
+.topbar .clk b{font-size:15px;font-weight:700;letter-spacing:0}
+.topbar #tz{padding:3px;border-radius:8px;background:var(--panel);box-shadow:none}
+.topbar #tz button{height:26px;padding:0 11px;border-radius:6px;font-weight:600;color:var(--ink-3)}
+.topbar #tz button[aria-pressed="true"]{background:var(--accent-bg);color:var(--accent);box-shadow:none}
+/* search: a 40px icon tile at rest; opens into a field while focused */
+.topbar .search{flex:none;width:40px;min-width:0;height:40px;gap:0;padding:0;margin:0 10px 0 0;justify-content:center;cursor:pointer;
+  border-radius:10px !important;background:var(--card) !important;box-shadow:none !important;color:var(--ink-2);transition:width .22s cubic-bezier(.2,.7,.3,1),background-color .15s,box-shadow .15s}
+.topbar .search:hover{background:var(--edge) !important;box-shadow:none !important;color:var(--ink)}
+.topbar .search svg{width:18px;height:18px;flex:none}
+.topbar .search input{width:0;flex:0 0 0;padding:0;opacity:0}
+.topbar .search kbd{display:none}
+.topbar .search:focus-within{width:320px;gap:10px;padding:0 7px 0 13px;justify-content:flex-start;cursor:text;
+  background:var(--panel) !important;box-shadow:inset 0 0 0 1.5px var(--btn-pri),0 0 0 4px var(--accent-bg) !important;color:var(--btn-pri)}
+.topbar .search:focus-within input{flex:1 1 auto;width:auto;opacity:1}
+.topbar .search:focus-within kbd{display:grid}
+.topbar .hico{gap:10px;margin:0 10px 0 0}
+.topbar .hib{width:40px;height:40px;color:var(--ink-2)}
+.topbar .hib:hover{background:var(--edge);box-shadow:none}
+.topbar .hib .bdg{top:-6px;right:-6px}
+.topbar .hprof{gap:10px;height:40px;padding:0 10px 0 4px}
+.topbar .hprof:hover{background:var(--edge);box-shadow:none}
+.topbar .hprof[aria-expanded="true"]{background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--btn-pri)}
+.topbar .hprof .av{width:32px;height:32px;border-radius:8px;background:var(--btn-pri) !important;color:var(--btn-pri-ink) !important;box-shadow:none;font-size:12px}
+.topbar .hprof .ps{display:none}
+.topbar .hprof .pn{font-size:13.5px;font-weight:600}
+.topbar .cbtn{order:1}
+@media (max-width:1366px){ .topbar .brand{padding-right:18px;margin-right:18px} }
+@media (prefers-reduced-motion:reduce){ .topbar .search{transition:none} }
+
+/* ── profile menu v2 + theme colours (28 Oct 2026) ──
+      header card with a square gradient avatar; display preferences as compact controls; theme colours as rounded
+      squares in two rows (Solid · Gradient) with a custom colour picker; the chosen colour/gradient also paints the
+      menu block, brand tile and avatars (--pri-grad, set by js/shell.js; Blue = the token colour) ── */
+.topbar .burger{background:var(--pri-grad, var(--btn-pri))}
+.topbar .burger:hover,.topbar .burger[aria-expanded="true"]{background:var(--pri-grad, var(--btn-pri-h));filter:brightness(1.08)}
+.topbar .brand .mark,.topbar .hprof .av{background:var(--pri-grad, var(--btn-pri)) !important}
+.pop.pmenu{width:348px;padding:0;border-radius:16px;box-shadow:0 0 0 1px var(--edge),0 24px 48px -18px rgb(var(--shade) / .35)}
+.pmenu .pmh{gap:12px;padding:16px;background:var(--panel);border-bottom:1px solid var(--edge)}
+.pmenu .pmh .av{width:44px;height:44px;border-radius:12px;background:var(--pri-grad, var(--btn-pri)) !important;color:#fff !important;font:700 14px/1 var(--f-ui)}
+.pmenu .pmh b{font-size:15px}
+.pmenu .pmh span:not(.av){font-size:12px}
+.pmenu .prow2{padding:12px 16px}
+.pmenu .pdisp{gap:10px;padding:14px 16px 16px}
+.pmenu .pdh{font-size:13px;font-weight:700;color:var(--ink-3);margin:0}
+.pmenu .pfh{margin-top:4px;font-size:12.5px;color:var(--ink)}
+.pmenu .pfh b{font-size:12px;font-weight:600;color:var(--accent)}
+/* font size: one segmented track; the label row under it goes */
+.pmenu .pfs{gap:2px;padding:3px;border-radius:11px;background:var(--card)}
+.pmenu .pfo{height:36px;border-radius:8px;background:none;box-shadow:none;color:var(--ink-3)}
+.pmenu .pfo:hover{color:var(--ink);box-shadow:none}
+.pmenu .pfo.on{background:var(--panel);color:var(--accent);box-shadow:0 1px 2px rgb(var(--shade) / .16),inset 0 0 0 1px var(--edge)}
+.pmenu .pfl{display:none}
+/* theme colours */
+.pmenu .pthg{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:8px}
+.pmenu .pthl{font-size:12px;color:var(--ink-3)}
+.pmenu .pth{display:flex;flex-wrap:wrap;gap:8px}
+.pmenu .ptb{position:relative;width:34px;height:34px;padding:0;border:0;border-radius:10px;background:none;box-shadow:none;cursor:pointer}
+.pmenu .ptb:hover{box-shadow:none;transform:translateY(-1px)}
+.pmenu .ptb i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .08);transition:box-shadow .15s}
+.pmenu .ptb.on,.pmenu .ptb.on:hover{background:none;box-shadow:none}
+.pmenu .ptb.on i{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+.pmenu .ptb i svg{filter:drop-shadow(0 1px 1px rgb(0 0 0 / .35))}
+.pmenu .pcus i{background:conic-gradient(from 0deg,#FF3333,#FF5A30,#FFD000,#2FBF71,#3068FC,#8F33FC,#FF33E0,#FF3333)}
+.pmenu .pcus input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.pmenu .pcusv{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:10px;background:var(--card);font-size:12px;color:var(--ink-3)}
+.pmenu .pcusv b{font:600 12px var(--f-ui);color:var(--ink);letter-spacing:.02em}
+/* appearance */
+.pmenu .pap{border-radius:11px;background:var(--card);box-shadow:none}
+.pmenu .pap button{height:36px}
+/* list rows */
+.pmenu .pms{padding:8px}
+.pmenu .pmi{height:40px;padding:0 10px;border-radius:10px;font-size:13px}
+.pmenu .pi{width:30px;height:30px;border-radius:9px;background:var(--card);box-shadow:none}
+.pmenu .pmi:hover .pi{background:var(--panel);color:var(--accent)}
+.pmenu .pout2{height:42px;border-radius:10px;font-weight:600}
+@media (prefers-reduced-motion:reduce){ .pmenu .ptb:hover{transform:none} }
+
+/* ── gradient themes on the primary surfaces (28 Oct 2026): primary buttons and table headers take the theme's
+      readable gradient (--pri-g1 → --pri-g2, set by js/shell.js; equal stops for solid themes, Blue = token colour).
+      Header cells use the same top-to-bottom gradient so the band reads as one piece. ── */
+.abtn.prim,.btn.primary{background:linear-gradient(135deg,var(--pri-g1, var(--btn-pri)),var(--pri-g2, var(--btn-pri))) !important;border-color:transparent !important}
+.abtn.prim:hover,.btn.primary:hover{filter:brightness(1.08)}
+.abtn.prim:active,.btn.primary:active{filter:brightness(.94)}
+.abtn.prim:disabled,.btn.primary:disabled{filter:none}
+thead th,.tbl tr:first-child > th{background:linear-gradient(180deg,var(--pri-g1, var(--btn-pri)),var(--pri-g2, var(--btn-pri))) !important}
+.topbar .hprof .av,.pmenu .pmh .av{background:linear-gradient(160deg,var(--pri-g1, var(--btn-pri)),var(--pri-g2, var(--btn-pri))) !important}
+
+/* ── theme gradient everywhere the primary fill is used (28 Oct 2026): icon tiles on every page, the Dashboard
+      section switch, step numbers and type tiles; accent magnitude bars run g1 → g2 left to right. Logo tiles and
+      status-coloured tiles keep their own fill. Blue / solid themes resolve to the flat primary as before. ── */
+.vrc-ic,.ad-body .adh .adi,.ac-ic,.auc-ic,.dac-ic,.fc-al:not(.logo),.rc-ic,.tc-ic:not(.logo),.u-ty,.insp .u-ty,
+.dash .ch .rbtn.pri,.nsec h4 i,.dbtn.prim kbd{
+  background-image:linear-gradient(160deg,var(--pri-g1, var(--btn-pri)),var(--pri-g2, var(--btn-pri))) !important}
+.abtn.prim,thead th,.tbl tr:first-child > th{text-shadow:0 1px 1px rgb(0 0 0 / .18)}
+:root:not([style*="--pri-g1"]) .abtn.prim,:root:not([style*="--pri-g1"]) thead th{text-shadow:none}
+.brow .tk i,.bkr .bb i,.abar i{background-image:linear-gradient(90deg,var(--pri-g1, var(--accent)),var(--pri-g2, var(--accent)))}
+.dash .a-mnt .mcol .bkr .bb i,.dash .a-mnt .mcol .bkr:hover .bb i{background:linear-gradient(90deg,var(--pri-g1, var(--accent)),var(--pri-g2, var(--accent)))}
+
+/* ── white on status fills (28 Oct 2026): ticks, step numbers, badges, map markers and legend keys use the solid
+      status tones (--ok-s … in tokens.css, ≥4.5:1 with white); bright tones stay for bars, dots and edges.
+      Accent-filled icons with white text use the button colour (made for white text) instead of --accent. ── */
+.ax-steps .done i,.dx-steps .done i,.asteps li.done i,.wtrack li.done i,.checks2 li.ok i,.snum.ok,.cvdot,
+.ians .r-pass[aria-pressed="true"],.iverdict.ok .vi,.uh.v-ok .vi,.insp .ih.v-ok .vi{background:var(--ok-s) !important}
+.checks2 li.bad i,.snum.bad,.cvdot.s-offline,.ians .r-def[aria-pressed="true"],.iverdict.no .vi,.uh.v-no .vi,.insp .ih.v-no .vi,.fchk .ci,
+.cbtn .bdg,.hib .bdg,.topbar .hib .bdg,.nv-i .nb,.pmenu .pc,.pmark.p1,.xpin.p1,.pkey.p1{background:var(--p1-s) !important}
+.checks2 li.warn i,.snum.warn,.cvdot.s-degraded,.iverdict.warn .vi,.uh.v-warn .vi,.insp .ih.v-warn .vi,.pmark.p2,.xpin.p2,.pkey.p2{background:var(--p2-s) !important}
+.iverdict.busy .vi,.uh.v-busy .vi,.insp .ih.v-busy .vi,.pmark.p3,.xpin.p3,.pkey.p3{background:var(--p3-s) !important}
+.pkey.p4{background:var(--ok-s) !important}
+.ians .r-na[aria-pressed="true"]{background:var(--idle-s) !important}
+.xpin.p1::after{border-top-color:var(--p1-s) !important} .xpin.p2::after{border-top-color:var(--p2-s) !important} .xpin.p3::after{border-top-color:var(--p3-s) !important}
+.ick.st-pass{--sc-s:var(--ok-s)} .ick.st-within{--sc-s:var(--p2-s)} .ick.st-beyond{--sc-s:var(--p1-s)} .ick.st-na{--sc-s:var(--idle-s)} .ick.st-sugg,.ick.st-measure{--sc-s:var(--gap-s)}
+.ick:not(.st-open) .in{background:var(--sc-s, var(--sc)) !important}
+.rd-ic,.tle.now .ti,.qnav:hover,.wsteps li.now i,.dbtn.prim kbd{background-color:var(--btn-pri) !important;color:var(--btn-pri-ink) !important}
+.s-tagbg{fill:var(--btn-pri)}
+
+/* ── dropdown list (28 Oct 2026, js/ui.js): the open state of every single-choice select ── */
+.cs-pop{position:fixed;z-index:9500;display:grid;gap:2px;padding:6px;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--panel);border-radius:12px;box-shadow:0 0 0 1px var(--edge-2),0 16px 36px -12px rgb(var(--shade) / .28),0 4px 10px -4px rgb(var(--shade) / .12);
+  transform-origin:top center;animation:pop-menu .16s var(--ease-pop, ease) both;scrollbar-width:thin;scrollbar-color:var(--edge-2) transparent}
+.cs-pop.up{transform-origin:bottom center}
+.cs-pop.out{animation:pop-fade .12s ease reverse both}
+.cs-o{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:36px;padding:0 10px 0 12px;border:0;border-radius:8px;background:none;
+  font:500 13px/1.3 var(--f-ui);color:var(--ink-2);text-align:left;white-space:nowrap;cursor:pointer;transition:background-color .1s,color .1s}
+.cs-o span{overflow:hidden;text-overflow:ellipsis}
+.cs-o svg{flex:none;color:var(--accent)}
+.cs-o.act{background:var(--hover);color:var(--ink)}
+.cs-o.on{color:var(--accent);font-weight:700;background:var(--accent-bg)}
+.cs-o.on.act{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.cs-o:disabled{color:var(--ink-3);opacity:.6;cursor:not-allowed}
+.cs-g{padding:8px 12px 4px;font-size:11.5px;font-weight:700;color:var(--ink-3)}
+select.cs-open{box-shadow:inset 0 0 0 1.5px var(--accent),0 0 0 3px var(--accent-bg) !important}
+@media (prefers-reduced-motion:reduce){ .cs-pop,.cs-pop.out{animation:none} }
+/* detail options under a group (e.g. Assigned › Built-up) sit indented, a step lighter */
+.cs-o.sub{padding-left:28px;font-weight:500;color:var(--ink-3)}
+.cs-o.sub.act{color:var(--ink)} .cs-o.sub.on{color:var(--accent);font-weight:700}
+.cs-o:not(.sub) + .cs-o.sub{margin-top:-1px}
+
+/* ── top bar on a phone (29 Oct 2026): the trail, the console name and the clock give way, so the menu, search,
+      alerts and you stay on screen (the page title under the bar says where you are) ── */
+@media (max-width:700px){
+  .topbar .crumb,.topbar .brand .nm,.topbar .htime,.topbar .tcount{display:none}
+  .topbar .brand{padding-right:0;margin-right:8px;border-right:0}
+}

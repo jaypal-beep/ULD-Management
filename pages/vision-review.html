@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-view="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Vision Review · ULD Control Console</title>
+  <!-- FRD: FR-027 human confirmation of low-confidence detections · FR-054 / BR-005 AI damage needs a person ·
+       FR-052 AI-assisted damage classification · FR-006 unknown / malformed IDs · FR-007 / FR-66 duplicate sightings ·
+       FR-020 direction of movement · FR-057 overrides recorded · AC-008, AC-009 · NFR: below-threshold detections routed to people -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/worklist.css">
+  <link rel="stylesheet" href="../css/pages/vision-review.css">
+  <link rel="stylesheet" href="../css/v2.css">
+  <script>
+    try { if (localStorage.getItem('uld.skin') === 'night') document.documentElement.removeAttribute('data-view'); } catch (e){}
+  </script>
+</head>
+<body>
+<div id="app" data-page="vision-review" data-root="">
+  <main class="stage" id="stage">
+    <!-- step 1: what is waiting (nothing open yet) · step 2: one item at a time -->
+    <section class="panel iov" id="ov" aria-labelledby="h-ov"></section>
+    <div class="vr" id="vr" hidden>
+      <section class="panel ve" aria-labelledby="h-e" id="ev"></section>
+      <aside class="panel vd" aria-label="Decision" id="dec"></aside>
+    </div>
+  </main>
+</div>
+
+<script>window.PAGE = { crumb:['Vision Review'] };</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+<script src="../data/master.js"></script>
+<script src="../data/ulds.js"></script>
+<script src="../data/flights.js"></script>
+<script src="../data/ops.js"></script>
+<script src="../data/events.js"></script>
+<script src="../js/persist.js"></script>
+<script src="../js/nav-config.js"></script>
+<script src="../js/session.js"></script>
+<script src="../js/render.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/shell.js"></script>
+<script src="../js/inventory.js"></script>
+<script src="../js/uldactions.js"></script>
+<script src="../js/workshop.js"></script>
+<script src="../js/priority.js"></script>
+<script src="../js/vision.js"></script>
+<script src="../js/pages/vision-review.js"></script>
+</body>
+</html>

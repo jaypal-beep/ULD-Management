@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-view="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Source Precedence · ULD Control Console</title>
+  <!-- FRD: BR-008 source precedence per attribute — vision first where covered · BR-006 reason on every change · FR-082 changes in the audit trail -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/worklist.css">
+    <link rel="stylesheet" href="../../css/pages/uld-list.css">
+  <link rel="stylesheet" href="../../css/pages/users.css">
+  <link rel="stylesheet" href="../../css/pages/setup.css">
+  <link rel="stylesheet" href="../../css/v2.css">
+  <script>
+    try { if (localStorage.getItem('uld.skin') === 'night') document.documentElement.removeAttribute('data-view'); } catch (e){}
+  </script>
+</head>
+<body>
+<div id="app" data-page="source-precedence" data-root="../">
+  <main class="stage" id="stage">
+    <!-- setup list in the ULD Registry frame (js/setuplist.js): table + the record or its form docked on the right -->
+    <div class="reg" id="streg">
+      <section class="panel reg-main" id="ov" aria-labelledby="h-ov"></section>
+      <aside class="panel insp" id="st-det" aria-label="Attribute" hidden></aside>
+    </div>
+  </main>
+</div>
+
+<script>window.PAGE = { crumb:['Administration', 'Source Precedence'] };</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+<script src="../../data/master.js"></script>
+<script src="../../data/ulds.js"></script>
+<script src="../../data/flights.js"></script>
+<script src="../../data/ops.js"></script>
+<script src="../../data/events.js"></script>
+<script src="../../data/transfers.js"></script>
+<script src="../../data/users.js"></script>
+<script src="../../data/roles.js"></script>
+<script src="../../js/persist.js"></script>
+<script src="../../js/nav-config.js"></script>
+<script src="../../js/session.js"></script>
+<script src="../../js/render.js"></script>
+<script src="../../js/ui.js"></script>
+<script src="../../js/charts.js"></script>
+<script src="../../js/shell.js"></script>
+<script src="../../js/inventory.js"></script>
+<script src="../../js/uldactions.js"></script>
+<script src="../../js/workshop.js"></script>
+<script src="../../js/priority.js"></script>
+<script src="../../js/vision.js"></script>
+<script src="../../js/setuplist.js"></script>
+<script src="../../js/pages/source-precedence.js"></script>
+</body>
+</html>

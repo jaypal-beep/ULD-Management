@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-view="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Inventory Audit · ULD Control Console</title>
+  <!-- FRD: FR-048 inventory audit sessions (zone and airport-wide counts, camera-assisted, evidence per count: identity · location · direction · time) · FR-041–047 reconciliation outcomes ·
+       FR-047 adjustments through approval · BR-006 reason on every change · BR-011 close with a disposition · AC-007 -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/worklist.css">
+  <link rel="stylesheet" href="../css/pages/workshop.css">
+  <link rel="stylesheet" href="../css/pages/audit.css">
+  <link rel="stylesheet" href="../css/v2.css">
+  <script>
+    try { if (localStorage.getItem('uld.skin') === 'night') document.documentElement.removeAttribute('data-view'); } catch (e){}
+  </script>
+</head>
+<body>
+<div id="app" data-page="audit-session" data-root="">
+  <main class="stage" id="stage">
+    <!-- step 1: which zones to count (nothing open) · step 2: one counting session (zone or airport-wide) -->
+    <section class="panel iov" id="ov" aria-labelledby="h-ov"></section>
+    <div class="av2" id="av2" hidden>
+      <section class="panel au-main" id="cmain" aria-labelledby="h-c"></section>
+      <aside class="panel cd" id="cside" aria-label="Finish"></aside>
+    </div>
+  </main>
+</div>
+
+<script>window.PAGE = { crumb:['Inventory Audit'] };</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+<script src="../data/master.js"></script>
+<script src="../data/ulds.js"></script>
+<script src="../data/flights.js"></script>
+<script src="../data/ops.js"></script>
+<script src="../data/events.js"></script>
+<script src="../js/persist.js"></script>
+<script src="../js/nav-config.js"></script>
+<script src="../js/session.js"></script>
+<script src="../js/render.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/shell.js"></script>
+<script src="../js/inventory.js"></script>
+<script src="../js/uldactions.js"></script>
+<script src="../js/workshop.js"></script>
+<script src="../js/priority.js"></script>
+<script src="../js/vision.js"></script>
+<script src="../js/pages/audit-session.js"></script>
+</body>
+</html>

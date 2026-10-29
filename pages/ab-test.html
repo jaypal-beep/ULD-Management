@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en" data-view="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Dashboard A/B test · ULD Control Console</title>
+  <!-- Facilitator kit for the Dashboard A/B test (T3.1i). Between-subjects: each participant
+       sees one variant (A = current, B = restructured), balanced by count. Answers are checked
+       against the live mock data inside the frame. Results stay in this browser (localStorage). -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/v2.css">
+  <style>
+    body{background:var(--bg,#eef1f4);margin:0;font-family:Roboto,system-ui,sans-serif;color:var(--ink)}
+    .ab{display:grid;grid-template-columns:360px minmax(0,1fr);height:100vh}
+    .side{display:flex;flex-direction:column;gap:12px;padding:14px;overflow-y:auto;background:var(--panel);box-shadow:var(--sh-1);z-index:1}
+    .side h1{margin:0;font-size:15px} .side h1 span{color:var(--ink-3);font-weight:500;font-size:11px;display:block;margin-top:2px}
+    .card{display:grid;gap:8px;padding:12px;border-radius:var(--r-card);background:var(--card)}
+    .card .lbl{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+    .card input[type=text],.card input[type=number],.card select{height:32px;border:0;border-radius:6px;padding:0 9px;background:var(--panel);color:var(--ink);font:500 13px Roboto;box-shadow:inset 0 0 0 1px var(--edge-2)}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .task{font-size:15px;font-weight:700;line-height:1.35}
+    .hint{font-size:11px;color:var(--ink-3)}
+    .prog{display:flex;gap:4px} .prog i{flex:1;height:4px;border-radius:2px;background:var(--edge)} .prog i.d{background:var(--ok)} .prog i.n{background:var(--accent)}
+    .choices{display:grid;gap:6px} .choices label{display:flex;gap:8px;align-items:center;padding:7px 9px;border-radius:6px;background:var(--panel);font-size:12.5px;cursor:pointer}
+    .seq{display:flex;gap:4px} .seq button{flex:1;height:30px;border-radius:6px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2);font:700 12px 'Roboto Mono'}
+    .seq button[aria-pressed=true]{background:var(--accent-bg);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+    .stagebox{position:relative;background:var(--bg,#eef1f4)}
+    iframe{border:0;width:100%;height:100%;display:block}
+    .cover{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--panel) 92%,transparent);font-size:14px;color:var(--ink-2);text-align:center;padding:30px}
+    .cover b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
+    table.tbl td,table.tbl th{font-size:11px;padding:5px 6px}
+    .ok{color:var(--ink-ok)} .bad{color:var(--ink-p1)}
+    .tabs{display:flex;gap:6px}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+<div class="ab">
+  <aside class="side">
+    <h1>Dashboard A/B test <span>Facilitator kit · one participant at a time · results stay in this browser</span></h1>
+    <div class="tabs seg sm" id="tabs"><button class="fbtn" data-t="run" aria-pressed="true">Run</button><button class="fbtn" data-t="res" aria-pressed="false">Results</button></div>
+
+    <section id="t-run">
+      <div class="card" id="setup">
+        <span class="lbl">New participant</span>
+        <input type="text" id="pid" placeholder="Participant name or code">
+        <select id="role"><option value="">Role…</option><option>ULD Controller</option><option>Duty Manager</option><option>Ops / APOC</option><option>Inspector / Workshop</option><option>Other</option></select>
+        <select id="var"><option value="auto">Variant: balance automatically</option><option value="a">Variant A (current)</option><option value="b">Variant B (restructured)</option></select>
+        <label class="hint"><input type="checkbox" id="wide" checked> Show the dashboard at 1440 × 900 (the size the test is about)</label>
+        <button class="abtn prim" id="b-start" type="button">Start session</button>
+        <p class="hint">Read each task aloud. The participant uses only the dashboard. Don't help; note where they hesitate.</p>
+      </div>
+      <div class="card" id="run" hidden>
+        <div class="row"><span class="lbl" id="r-who">—</span><span class="sp" style="flex:1"></span><span class="hint" id="r-n">—</span></div>
+        <div class="prog" id="r-prog"></div>
+        <div class="task" id="r-task">—</div>
+        <div class="hint" id="r-hint"></div>
+        <button class="abtn prim" id="b-go" type="button">Start task (timer)</button>
+        <div id="r-ans" hidden></div>
+        <div id="r-seq" hidden><span class="lbl">How easy was that? 1 very hard · 7 very easy</span><div class="seq" id="seq"></div></div>
+        <div class="row"><button class="abtn prim" id="b-done" type="button" hidden>Done</button><button class="abtn" id="b-give" type="button" hidden>Gave up</button></div>
+      </div>
+      <div class="card" id="fin" hidden>
+        <span class="lbl">Last questions</span>
+        <div class="hint">1 = strongly disagree · 7 = strongly agree</div>
+        <div><div class="hint">This dashboard's capabilities meet my requirements.</div><div class="seq" id="u1"></div></div>
+        <div><div class="hint">This dashboard is easy to use.</div><div class="seq" id="u2"></div></div>
+        <textarea id="note" rows="3" placeholder="Facilitator notes (hesitations, comments)" style="border:0;border-radius:6px;padding:8px;background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge-2)"></textarea>
+        <button class="abtn prim" id="b-fin" type="button">Save participant</button>
+      </div>
+    </section>
+
+    <section id="t-res" hidden>
+      <div class="card"><span class="lbl">Summary by variant</span><div id="sum"></div></div>
+      <div class="card"><span class="lbl">By task</span><div id="bytask"></div></div>
+      <div class="row"><button class="abtn" id="b-csv" type="button">Export CSV</button><button class="abtn danger" id="b-clr" type="button">Clear all results</button></div>
+    </section>
+  </aside>
+  <div class="stagebox"><iframe id="fr" title="Dashboard under test"></iframe><div class="cover" id="cover"><div><b>Dashboard A/B test</b>Enter a participant and start the session.<br>The dashboard appears only while a task is running.</div></div></div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); }, KEY = 'uld.ab.results';
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e){ return []; } }
+  function save(R){ try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e){} }
+  var W = null, ST = null;
+
+  /* tasks: q, kind (num | choice | act), check(W) → expected, choices(W) for choice tasks.
+     Expected values use the same definitions the dashboard uses. */
+  function U(){ return W.MOCK.ulds; }
+  function bucket(k){ return W.INV.BUCKETS.map(function(b){ return b.k; }).indexOf(k); }
+  function top(map, n){ return Object.keys(map).sort(function(a, b){ return map[b] - map[a]; }).slice(0, n); }
+  var TASKS = [
+    { id:'missing', q:'How many ULDs are missing right now?', kind:'num', exp:function(){ return U().filter(function(u){ return u.flags.indexOf('Missing') >= 0; }).length; } },
+    { id:'critical', q:'How many “Missing” alerts are open?', kind:'num', exp:function(){ var T = ['Missing ULD', 'Inventory mismatch']; return W.MOCK.alerts.filter(function(a){ return T.indexOf(a.type) >= 0; }).length; } },
+    { id:'zone', q:'Which zone holds the most ULDs?', kind:'choice', map:function(){ var m = {}; U().forEach(function(u){ if (u.zone !== 'FLT'){ var z = W.R.zoneName(u.zone); m[z] = (m[z] || 0) + 1; } }); return m; } },
+    { id:'owner', q:'Which owner airline has the most ULDs here?', kind:'choice', map:function(){ var m = {}; U().forEach(function(u){ m[u.owner] = (m[u.owner] || 0) + 1; }); return m; } },
+    { id:'sla', q:'How many work orders are over the 48 h repair SLA?', kind:'num', exp:function(){ return W.WSH ? W.WSH.open().filter(function(w){ return W.WSH.sla(w).over; }).length : U().filter(function(u){ return W.INV.IS.maint(u) && u.woAgeH > W.MOCK.maint.slaH; }).length; } },
+    { id:'idle', q:'How many available ULDs have been idle for more than 48 hours?', kind:'num', exp:function(){ return U().filter(function(u){ return W.INV.IS.available(u) && u.dwellH >= 48; }).length; } },
+    { id:'released', q:'How many ULDs were released back to service during this shift?', kind:'num', exp:function(){ var s = W.MOCK.shift.sinceMin; return U().filter(function(u){ return u.releasedH != null && u.releasedH * 60 < s; }).length; } },
+    { id:'recon', q:'How many reconciliation discrepancies are still unresolved?', kind:'num', exp:function(){ return W.MOCK.recon.unresolved; } },
+    { id:'ack', q:'Acknowledge the “Unserviceable allocation” alert.', kind:'act', exp:function(){ var a = W.MOCK.alerts.filter(function(x){ return x.type === 'Unserviceable allocation'; })[0]; return !!(a && a.acked); } }
+  ];
+
+  function seq(host, onPick){
+    host.innerHTML = [1, 2, 3, 4, 5, 6, 7].map(function(n){ return '<button type="button" data-n="' + n + '" aria-pressed="false">' + n + '</button>'; }).join('');
+    host.onclick = function(e){ var b = e.target.closest('[data-n]'); if (!b) return;
+      [].forEach.call(host.children, function(x){ x.setAttribute('aria-pressed', String(x === b)); }); onPick(+b.dataset.n); };
+  }
+  function pickVariant(){
+    var v = $('var').value; if (v !== 'auto') return v;
+    var P = {}; load().forEach(function(r){ P[r.pid + '|' + r.variant] = r.variant; });
+    var n = { a:0, b:0 }; Object.keys(P).forEach(function(k){ n[P[k]]++; });
+    return n.a === n.b ? (Math.random() < .5 ? 'a' : 'b') : n.a < n.b ? 'a' : 'b';
+  }
+
+  $('b-start').onclick = function(){
+    var pid = $('pid').value.trim(); if (!pid) return $('pid').focus();
+    try { ['uld.state', 'uld.created'].forEach(function(k){ sessionStorage.removeItem(k); }); } catch (e){}
+    ST = { pid:pid, role:$('role').value, variant:pickVariant(), i:0, rows:[] };
+    $('setup').hidden = true; $('run').hidden = false;
+    $('r-who').textContent = pid + ' · variant ' + ST.variant.toUpperCase();
+    show();
+  };
+  function frameSize(){ var f = $('fr'); if ($('wide').checked){ f.style.width = '1440px'; f.style.height = '900px'; } else { f.style.width = '100%'; f.style.height = '100%'; } }
+  function show(){
+    var t = TASKS[ST.i];
+    $('r-n').textContent = 'Task ' + (ST.i + 1) + ' of ' + TASKS.length;
+    $('r-prog').innerHTML = TASKS.map(function(x, i){ return '<i class="' + (i < ST.i ? 'd' : i === ST.i ? 'n' : '') + '"></i>'; }).join('');
+    $('r-task').textContent = t.q; $('r-hint').textContent = t.kind === 'act' ? 'Press Done when the participant says it is done.' : 'Type the participant’s answer, then Done.';
+    $('b-go').hidden = false; $('r-ans').hidden = true; $('r-seq').hidden = true; $('b-done').hidden = true; $('b-give').hidden = true;
+    $('cover').hidden = false; $('cover').innerHTML = '<div><b>Task ' + (ST.i + 1) + '</b>' + t.q + '<br><br>The dashboard opens when you press “Start task”.</div>';
+  }
+  $('b-go').onclick = function(){
+    var t = TASKS[ST.i];
+    frameSize();
+    $('fr').onload = function(){
+      W = $('fr').contentWindow;
+      var cur = { pid:ST.pid, role:ST.role, variant:ST.variant, task:t.id, clicks:0, scroll:0, t0:Date.now() };
+      ST.cur = cur;
+      W.document.addEventListener('click', function(){ cur.clicks++; }, true);
+      var stage = W.document.getElementById('stage');
+      if (stage) stage.addEventListener('scroll', function(){ cur.scroll = Math.max(cur.scroll, stage.scrollTop); });
+      if (t.kind === 'choice'){
+        var m = t.map(), opts = top(m, 4).sort(function(){ return Math.random() - .5; }); cur.expected = top(m, 1)[0];
+        $('r-ans').innerHTML = '<div class="choices">' + opts.map(function(o){ return '<label><input type="radio" name="ch" value="' + o + '"> ' + o + '</label>'; }).join('') + '<label><input type="radio" name="ch" value="(don’t know)"> Don’t know</label></div>';
+      } else if (t.kind === 'num'){
+        cur.expected = t.exp();
+        $('r-ans').innerHTML = '<input type="number" id="ans" placeholder="Answer" style="width:100%">';
+      } else $('r-ans').innerHTML = '';
+      $('r-ans').hidden = t.kind === 'act'; $('cover').hidden = true;
+      $('b-go').hidden = true; $('b-done').hidden = false; $('b-give').hidden = false;
+    };
+    $('fr').src = 'dashboard.html' + (ST.variant === 'b' ? '?v=b' : '') + (ST.variant === 'b' ? '&' : '?') + 'ab=' + Date.now();
+  };
+  function finishTask(gaveUp){
+    var t = TASKS[ST.i], c = ST.cur; c.ms = Date.now() - c.t0;
+    if (t.kind === 'act'){ c.answer = gaveUp ? '' : 'done'; c.correct = !gaveUp && t.exp(); c.expected = 'acknowledged'; }
+    else if (t.kind === 'num'){ c.answer = ($('ans') || {}).value || ''; c.correct = !gaveUp && c.answer !== '' && +c.answer === c.expected; }
+    else { var r = document.querySelector('input[name=ch]:checked'); c.answer = r ? r.value : ''; c.correct = !gaveUp && c.answer === c.expected; }
+    c.gaveUp = !!gaveUp;
+    $('cover').hidden = false; $('cover').innerHTML = '<div><b>Task ' + (ST.i + 1) + ' done</b>Ask: how easy was that, 1 to 7?</div>';
+    $('b-done').hidden = true; $('b-give').hidden = true; $('r-ans').hidden = true; $('r-seq').hidden = false;
+    seq($('seq'), function(n){ c.seq = n; ST.rows.push(c); ST.i++; if (ST.i < TASKS.length) show(); else end(); });
+  }
+  $('b-done').onclick = function(){ finishTask(false); };
+  $('b-give').onclick = function(){ finishTask(true); };
+  function end(){
+    $('run').hidden = true; $('fin').hidden = false; $('cover').innerHTML = '<div><b>All tasks done</b>Two last questions, then save.</div>';
+    seq($('u1'), function(n){ ST.u1 = n; }); seq($('u2'), function(n){ ST.u2 = n; });
+  }
+  $('b-fin').onclick = function(){
+    var R = load(), note = $('note').value;
+    ST.rows.forEach(function(r){ r.umux1 = ST.u1 || ''; r.umux2 = ST.u2 || ''; r.note = note; delete r.t0; R.push(r); });
+    save(R); ST = null;
+    $('fin').hidden = true; $('setup').hidden = false; $('pid').value = ''; $('note').value = '';
+    $('cover').innerHTML = '<div><b>Saved</b>Next participant.</div>'; $('fr').onload = null; $('fr').src = 'about:blank';
+  };
+
+  /* ── results ── */
+  function avg(a){ return a.length ? a.reduce(function(x, y){ return x + y; }, 0) / a.length : NaN; }
+  function med(a){ if (!a.length) return NaN; a = a.slice().sort(function(x, y){ return x - y; }); var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+  function f1(x, d){ return isNaN(x) ? '—' : x.toFixed(d == null ? 1 : d); }
+  function renderRes(){
+    var R = load();
+    var row = function(L){
+      var pids = {}; L.forEach(function(r){ pids[r.pid] = 1; });
+      var u = L.filter(function(r){ return r.umux1; }), um = avg(u.map(function(r){ return ((r.umux1 - 1) + (r.umux2 - 1)) / 12 * 100; }));
+      return [Object.keys(pids).length, f1(avg(L.map(function(r){ return r.correct ? 1 : 0; })) * 100, 0) + '%', f1(med(L.map(function(r){ return r.ms / 1000; }))) + ' s',
+        f1(avg(L.map(function(r){ return r.clicks; }))), f1(avg(L.map(function(r){ return r.seq; }))), f1(um, 0)];
+    };
+    var A = R.filter(function(r){ return r.variant === 'a'; }), B = R.filter(function(r){ return r.variant === 'b'; });
+    $('sum').innerHTML = '<table class="tbl"><thead><tr><th></th><th>People</th><th>Success</th><th>Median time</th><th>Clicks</th><th>Ease</th><th>UMUX</th></tr></thead><tbody>' +
+      [['A', A], ['B', B]].map(function(x){ return '<tr><td><b>' + x[0] + '</b></td>' + row(x[1]).map(function(v){ return '<td class="m">' + v + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' +
+      '<p class="hint">Aim for at least 5 people per variant before reading anything into the difference. Ease is 1–7 per task; UMUX-Lite is 0–100.</p>';
+    $('bytask').innerHTML = '<table class="tbl"><thead><tr><th>Task</th><th>A success · time</th><th>B success · time</th></tr></thead><tbody>' + TASKS.map(function(t){
+      var c = function(L){ L = L.filter(function(r){ return r.task === t.id; }); return L.length ? f1(avg(L.map(function(r){ return r.correct ? 1 : 0; })) * 100, 0) + '% · ' + f1(med(L.map(function(r){ return r.ms / 1000; }))) + ' s' : '—'; };
+      return '<tr><td>' + t.id + '</td><td class="m">' + c(A) + '</td><td class="m">' + c(B) + '</td></tr>';
+    }).join('') + '</tbody></table>';
+  }
+  $('b-csv').onclick = function(){
+    var R = load(), K = ['pid', 'role', 'variant', 'task', 'answer', 'expected', 'correct', 'gaveUp', 'ms', 'clicks', 'scroll', 'seq', 'umux1', 'umux2', 'note'];
+    var csv = [K.join(',')].concat(R.map(function(r){ return K.map(function(k){ return '"' + String(r[k] == null ? '' : r[k]).replace(/"/g, '""') + '"'; }).join(','); })).join('\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv' })); a.download = 'dashboard-ab-results.csv'; a.click();
+  };
+  $('b-clr').onclick = function(){ if (confirm('Delete all saved A/B results in this browser?')){ save([]); renderRes(); } };
+  $('tabs').onclick = function(e){ var b = e.target.closest('[data-t]'); if (!b) return;
+    [].forEach.call(this.children, function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+    $('t-run').hidden = b.dataset.t !== 'run'; $('t-res').hidden = b.dataset.t !== 'res'; if (b.dataset.t === 'res') renderRes(); };
+})();
+</script>
+</body>
+</html>

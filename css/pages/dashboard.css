@@ -1,0 +1,535 @@
+/* ══════════════════════════════════════════════════════════════════════
+   DASHBOARD — version 2 (26 Oct 2026), rebuilt from scratch on Design.md §1–§8.
+   Monitor → act → investigate: the figures lead, "Needs attention" sits in
+   the right column straight under them (in view without scrolling at
+   1440 × 900), the charts and repair flow fill the left. No map (PRD A19).
+   Data, figures and every click-through are unchanged.
+   ══════════════════════════════════════════════════════════════════════ */
+
+#app[data-page="dashboard"] .stage{padding:20px 24px 28px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ── page header: title left; on the right one status bar — live state · last update · pause ── */
+.dhd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-4px 0 12px}
+.dhd h1{margin:0;font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.02em;color:var(--ink)}
+.dhd-a{display:flex;align-items:center;height:32px;padding:0 3px 0 12px;border-radius:9px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge)}
+.dhd-a > * + *{position:relative;margin-left:12px;padding-left:12px}
+.dhd-a > * + *::before{content:"";position:absolute;left:0;top:50%;width:1px;height:14px;margin-top:-7px;background:var(--edge)}
+.dhd-a .rbtn{height:26px;margin-left:8px;padding:0 10px 0 25px;border-radius:7px;font-size:12px;font-weight:600;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.dhd-a .rbtn::before{display:none}
+/* pause / play glyph drawn in CSS, so the button's text stays exactly "Pause" / "Resume" */
+.dhd-a .rbtn::after{content:"";position:absolute;left:10px;top:50%;width:10px;height:10px;margin-top:-5px;background:currentColor;
+  -webkit-mask:linear-gradient(90deg,#000 0 35%,transparent 35% 65%,#000 65%);mask:linear-gradient(90deg,#000 0 35%,transparent 35% 65%,#000 65%)}
+.dhd-a .rbtn[aria-pressed="true"]::after{-webkit-mask:none;mask:none;clip-path:polygon(15% 0,100% 50%,15% 100%)}
+.dhd-a .rbtn:hover{background:var(--panel);box-shadow:inset 0 0 0 1px var(--ink-3);color:var(--ink)}
+.dhd-a .rbtn[aria-pressed="true"]{color:var(--accent);background:var(--accent-dim);box-shadow:inset 0 0 0 1px var(--accent)}
+/* live: a green dot with a slow ring, plain text — paused turns it grey and still */
+.live{height:auto;padding:0;gap:8px;border-radius:0;background:none;color:var(--ink-ok);font-size:12px;font-weight:700;letter-spacing:0}
+.live i{position:relative;width:8px;height:8px;border-radius:50%;background:var(--ok);animation:none}
+.live i::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:var(--ok);opacity:.35;animation:livering 2s ease-out infinite}
+@keyframes livering{0%{transform:scale(.4);opacity:.5}100%{transform:scale(1.25);opacity:0}}
+.live.off{background:none;color:var(--ink-idle)} .live.off i{background:var(--idle)} .live.off i::after{display:none}
+/* "Updated hh:mm:ss" ticks on every refresh; a soft flash says it happened */
+.upd{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--ink-3);white-space:nowrap}
+.upd b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;padding:2px 5px;margin:0 -5px 0 -1px;border-radius:5px;transition:background-color 1.2s}
+.upd .upd-n{color:var(--ink-3)}
+.upd.tick b{animation:updflash 1.2s ease-out}
+@keyframes updflash{0%{background:var(--accent-dim)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){ .upd.tick b{animation:none} .live i::after{animation:none} }
+
+/* ── grid ── */
+/* 28 Oct 2026 layout: KPI strip · ULD by zone 70 % + Idle stock ageing 30 % · Needs attention full width (slider) ·
+   Ownership & custody / Reconciliation / Maintenance a third each (30-column grid) */
+.dash{display:grid;gap:16px;grid-template-columns:repeat(30,minmax(0,1fr));
+  grid-template-areas:
+    "kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi"
+    "loc loc loc loc loc loc loc loc loc loc loc loc loc loc loc loc loc loc loc loc loc dwell dwell dwell dwell dwell dwell dwell dwell dwell"
+    "alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts"
+    "own own own own own own own own own own rec rec rec rec rec rec rec rec rec rec mnt mnt mnt mnt mnt mnt mnt mnt mnt mnt"}
+.a-kpi{grid-area:kpi} .a-alerts{grid-area:alerts} .a-loc{grid-area:loc} .a-dwell{grid-area:dwell}
+.a-own{grid-area:own} .a-rec{grid-area:rec} .a-mnt{grid-area:mnt} .a-shift{grid-area:shift}
+/* A/B variant B (?v=b, T3.1i): "This shift" takes the ownership slot (ownership is a mode of ULD by zone) */
+#app[data-v="b"] .dash{grid-template-areas:
+    "kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi"
+    "loc loc loc loc loc loc loc loc loc loc loc loc loc loc loc loc loc loc loc loc loc dwell dwell dwell dwell dwell dwell dwell dwell dwell"
+    "alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts alerts"
+    "shift shift shift shift shift shift shift shift shift shift rec rec rec rec rec rec rec rec rec rec mnt mnt mnt mnt mnt mnt mnt mnt mnt mnt"}
+@media (max-width:1300px){
+  .dash,#app[data-v="b"] .dash{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dash{grid-template-areas:"kpi kpi" "alerts alerts" "loc dwell" "own rec" "mnt mnt"}
+  #app[data-v="b"] .dash{grid-template-areas:"kpi kpi" "alerts alerts" "loc dwell" "shift rec" "mnt mnt"}
+}
+@media (max-width:900px){
+  .dash,#app[data-v="b"] .dash{grid-template-columns:minmax(0,1fr)}
+  .dash{grid-template-areas:"kpi" "alerts" "loc" "dwell" "own" "rec" "mnt"}
+  #app[data-v="b"] .dash{grid-template-areas:"kpi" "alerts" "loc" "dwell" "shift" "rec" "mnt"}
+}
+
+/* ── cards: white, soft shadow; a hairline ring at night where shadows don't read ── */
+:root:not([data-view]) .dash .panel{box-shadow:var(--sh-1),inset 0 0 0 1px var(--edge)}
+.dash .panel .pbody{padding:0 20px 20px}
+/* card header: title + one-line hint stacked on the left, controls on the right */
+.dash .panel .ch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;padding:16px 20px 12px}   /* title on the controls' centre line */
+.ch-t{display:grid;align-content:center;gap:3px;min-width:0;min-height:34px}   /* same height as the controls, so titles line up across cards with and without them */
+.dash .panel .ch h2{font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.dash .panel .ch h2::before{display:none}
+.ch-t .hint{font-size:12.5px;font-weight:500;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-a{display:flex;align-items:center;gap:8px;flex:none}
+.ch-a [hidden]{display:none}
+.dash .zsel{position:relative;flex:none}
+.zsel .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.dash .zsel select{height:34px;min-width:0;max-width:180px;padding:0 32px 0 13px;border-radius:10px;font:600 12.5px var(--f-ui);color:var(--ink)}
+.dash .ch .rbtn{height:34px;padding:0 14px;font-size:12.5px}
+.dash .seg{padding:3px}
+.dash .seg .fbtn{height:28px;padding:0 12px;font-size:12.5px}
+.dash .seg .fbtn .n{font-size:12px}
+
+/* ── live inventory: one summary card of figures (ref 1) — a dot names each group,
+      only a figure in breach takes a colour ── */
+.dash .a-kpi .pbody{padding:12px}
+.a-kpi .kp-row{gap:0}
+/* every figure is a button that opens its ULD list. Number first, then its name.
+   Default : flat on the card, a hairline divider between figures, a dot names the group,
+             only a figure in breach (Under repair, Missing) takes its status colour.
+   Hover   : the figure lifts onto a light well with a visible edge, the name darkens and
+             an arrow says "opens a list"; the dividers either side step back.
+   Pressed : the well deepens. Focus (keyboard): the 2px brand ring. */
+.a-kpi .kp{display:grid;align-content:start;gap:8px;min-height:0;padding:14px 18px;border-radius:12px;background:none;box-shadow:none;transform:none;
+  transition:background-color .15s,box-shadow .15s}
+.a-kpi .kp .kv{order:-1}
+.a-kpi .kp + .kp::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--edge);transition:opacity .15s}
+.a-kpi .kp .kv,.a-kpi .kp.hero .kv{font:700 30px/1 var(--f-ui);letter-spacing:-.025em;color:var(--kci)}
+.a-kpi .kp .kp-s{font:600 13px var(--f-ui);letter-spacing:0;color:var(--ink-3)}
+.a-kpi .kp .kt{gap:8px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-3);transition:color .15s}
+.a-kpi .kp .kt i{position:static;width:8px;height:8px;border-radius:50%;flex:none;background:var(--kc)}
+.a-kpi .kp:first-child .kt i{display:none}
+.a-kpi .kp .kt::after{content:"";flex:none;width:14px;height:14px;margin-left:auto;background:currentColor;opacity:0;transform:translateX(-4px);transition:opacity .15s,transform .15s;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12h14M13 6l6 6-6 6%27/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12h14M13 6l6 6-6 6%27/%3E%3C/svg%3E") center/contain no-repeat}
+.a-kpi .kp.alarm,.a-kpi .kp.breach{background:none;box-shadow:none} .a-kpi .kp.breach .kt{color:var(--ink-3)}
+/* hover */
+.a-kpi .kp:hover,.a-kpi .kp.alarm:hover,.a-kpi .kp.breach:hover{background:var(--card);box-shadow:inset 0 0 0 1px var(--edge-2);transform:none}
+.a-kpi .kp:hover .kt{color:var(--ink)}
+.a-kpi .kp:hover .kt::after{opacity:1;transform:none}
+.a-kpi .kp:hover::before,.a-kpi .kp:hover + .kp::before{opacity:0}
+/* pressed + keyboard focus */
+.a-kpi .kp:active{background:var(--track)}
+.a-kpi .kp:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.a-kpi .kp:focus-visible .kt::after{opacity:1;transform:none}
+@media (max-width:1400px){ .a-kpi .kp{padding:12px 14px} .a-kpi .kp .kv,.a-kpi .kp.hero .kv{font-size:26px} }
+@media (max-width:1200px){ .a-kpi .kp-row{row-gap:8px} .a-kpi .kp::before{display:none} }
+
+/* ── charts ── */
+.a-loc .chart{height:300px}
+.a-dwell,.a-own{display:flex;flex-direction:column}
+.a-dwell .pbody,.a-own .pbody{flex:1;display:flex;flex-direction:column}
+.a-dwell .chart{flex:1;min-height:270px}
+#app:not([data-v="b"]) .a-own .chart{flex:1;min-height:240px}
+.a-own .zsel select{min-width:132px}
+#app[data-v="b"] .a-loc .chart{height:auto}
+#app[data-v="b"] .a-loc .ch{flex-wrap:wrap;row-gap:8px}
+/* legends: round dots (refs 6, 8) */
+.dash .lgs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:8px 0 0}
+.dash .lg{gap:7px;font-size:12px;font-weight:500;color:var(--ink-2)}
+.dash .lg i{width:8px;height:8px;border-radius:50%;box-shadow:none}
+/* where the locations come from: neutral bar, figures beside it */
+.loc-src{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--edge);font-size:12px;color:var(--ink-3)}
+.loc-src b{font-weight:700;color:var(--ink-2)}
+.loc-src .bar{display:flex;gap:2px;width:110px;height:6px}
+.loc-src .bar i{display:block;height:100%;border-radius:3px}
+
+/* ── reconciliation: accuracy, then one compact row per kind ── */
+.a-rec .rc{display:grid;gap:0}
+.fz-sum{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:0 0 14px;border-bottom:1px solid var(--edge)}
+.fz-big{font:700 32px/1 var(--f-ui);letter-spacing:-.025em;color:var(--ink)}
+.fz-big.ok{color:var(--ink-ok)} .fz-big.p2{color:var(--ink-p2)} .fz-big.p1{color:var(--ink-p1)}
+.fz-k{font-size:13px;font-weight:600;color:var(--ink-3)}
+.fz-meta{flex-basis:100%;font-size:12.5px;line-height:1.5;color:var(--ink-3)} .fz-meta b{font-weight:700;color:var(--ink)}
+.fz-rows{display:grid}
+.fz-r{display:grid;grid-template-columns:10px minmax(0,1fr) auto 16px;grid-template-areas:"dot nm n go" ". ds n go";align-items:center;gap:2px 12px;
+  width:100%;padding:12px 4px;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;cursor:pointer;color:var(--ink);transition:background .15s}
+.fz-r:last-child{border-bottom:0}
+.fz-r:hover{background:var(--hover)} .fz-r:hover .go{color:var(--ink);transform:translateX(2px)}
+.fz-r.none{cursor:default;opacity:.6} .fz-r.none:hover{background:none}
+.fz-r .dot{grid-area:dot}
+.fz-r .nm{grid-area:nm;font-size:13.5px;font-weight:700}
+.fz-r .ds{grid-area:ds;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fz-r .n{grid-area:n;font:700 20px/1 var(--f-ui);text-align:right}
+.fz-r .go{grid-area:go;display:grid;place-items:center;color:var(--ink-3);transition:color .15s,transform .15s}
+.fz-r .dot,.fz-lg .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ink-3)}
+.fz-r .dot.p1,.fz-lg .dot.p1{background:var(--p1)} .fz-r .dot.p2,.fz-lg .dot.p2{background:var(--p2)} .fz-lg .dot.ok{background:var(--ok)} .fz-r .dot.none{background:var(--edge-2)}
+.fz-r .n.p1{color:var(--ink-p1)} .fz-r .n.p2{color:var(--ink-p2)} .fz-r .n.none{color:var(--ink-3)}
+
+/* ── maintenance: repair flow stepper, then SLA and damage side by side ── */
+.mf{list-style:none;margin:0;padding:0 0 16px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--edge)}
+.mf li{position:relative;min-width:0}
+.mf li + li::before{content:'›';position:absolute;left:0;top:50%;transform:translate(-50%,-50%);font-size:15px;color:var(--ink-3);z-index:1}
+.fz-st{display:grid;gap:4px;width:100%;padding:8px 12px 8px 16px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer;transition:background .15s}
+.mf li:first-child .fz-st{padding-left:4px}
+.fz-st:hover{background:var(--hover)}
+.fz-st span{font-size:12.5px;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fz-st b{font:700 26px/1.1 var(--f-ui);letter-spacing:-.02em;color:var(--ink)}
+.fz-st.gap b{color:var(--ink-gap)} .fz-st.ok b{color:var(--ink-ok)}
+.fz-st.none{cursor:default} .fz-st.none b{color:var(--ink-3)} .fz-st.none:hover{background:none}
+.mg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding-top:16px}
+.mcol{min-width:0}
+.ch-h{display:flex;align-items:baseline;gap:9px;margin-bottom:10px;min-width:0}
+.ch-h b{font-size:13.5px;font-weight:700;white-space:nowrap}
+.ch-h span{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fz-line{display:flex;align-items:baseline;gap:8px;margin:2px 0 12px}
+.fz-line b{font:700 24px/1 var(--f-ui);letter-spacing:-.02em}
+.fz-line b.p1{color:var(--ink-p1)} .fz-line b.p2{color:var(--ink-p2)} .fz-line b.ok{color:var(--ink-ok)}
+.fz-line span{font-size:12.5px;color:var(--ink-2)}
+.sl-bar{display:flex;gap:3px;height:8px;margin:0 0 12px}
+.sl-bar button{height:100%;padding:0;border:0;border-radius:4px;cursor:pointer}
+.sl-bar .ok{background:var(--ok)} .sl-bar .p2{background:var(--p2)} .sl-bar .p1{background:var(--p1)}
+.fz-lg{display:flex;flex-wrap:wrap;gap:4px 18px}
+.fz-lg button{display:inline-flex;align-items:center;gap:7px;padding:3px 0;border:0;background:none;font-size:12.5px;color:var(--ink-2);cursor:pointer}
+.fz-lg button:hover{color:var(--ink)} .fz-lg b{color:var(--ink)}
+.mcol .bkr{grid-template-columns:136px minmax(0,1fr) 74px;align-items:center;gap:12px;padding:7px 6px}
+.mcol .bkr .bn b{font-size:13px;font-weight:600}
+@media (max-width:1100px){ .mf{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:8px} .mf li:nth-child(5)::before{display:none} .mf li:nth-child(5) .fz-st{padding-left:4px} .mg{grid-template-columns:1fr} }
+@media (max-width:700px){ .mf{grid-template-columns:repeat(2,minmax(0,1fr))} .mf li::before{display:none} }
+
+/* ── needs attention: list rows with light category chips (refs 6, 8) — no boxes, no coloured edges ── */
+.a-alerts{position:relative;min-height:440px}
+.a-alerts .inner{position:absolute;inset:0;display:flex;flex-direction:column}
+.al-filter{flex:none;padding:0 20px 8px;overflow-x:auto;scrollbar-width:none}
+.al-filter::-webkit-scrollbar{display:none}
+.al-filter .zsel{display:block}
+.al-filter .zsel select{width:100%;max-width:none;border-radius:10px}
+.al-filter [hidden]{display:none!important}
+.a-alerts .pbody{padding:0 20px 8px}
+.a-alerts .alertcard{margin:0;padding:14px 0;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none}
+.a-alerts .alertcard:last-child{border-bottom:0}
+.a-alerts .alertcard .r1{flex-wrap:wrap;row-gap:6px;gap:8px;margin-bottom:6px}
+.a-alerts .alertcard .r1 .sev{white-space:nowrap}
+.a-alerts .alertcard .r1 .ttl{order:3;flex-basis:100%;overflow:visible;white-space:normal;font-size:13.5px;font-weight:700;color:var(--ink)}
+.a-alerts .alertcard .r1 .tm{margin-left:auto;font:500 12px var(--f-ui);color:var(--ink-3)}
+.a-alerts .alertcard .bd{margin-bottom:6px;font-size:12.5px;line-height:1.55;color:var(--ink-2)}
+.a-alerts .alertcard .bd b{font-size:12px;font-weight:600}
+.a-alerts .alertcard .why{margin:0 0 10px;font-size:12px;color:var(--ink-3)}
+.a-alerts .alertcard .urg{margin:0 0 6px;font-size:12.5px;font-weight:600;color:var(--ink-p2)}
+.a-alerts .alertcard .acts{align-items:center;gap:8px}
+.a-alerts .alertcard .sla{font:600 12px var(--f-ui)}
+.a-alerts .alertcard .ackd{font-size:12px;font-weight:600}
+.a-alerts .sev.cat{height:22px;padding:0 8px;border-radius:var(--r-chip);font-size:11.5px;font-weight:600;letter-spacing:0;box-shadow:none;
+  background:color-mix(in srgb,var(--cc) 11%,var(--panel));color:color-mix(in srgb,var(--cc) 72%,var(--ink))}
+.a-alerts .abtn{display:inline-flex;align-items:center;height:30px;padding:0 12px;font-size:12.5px}
+.a-alerts .empty{padding:20px 0;font-size:12.5px}
+
+/* ── variant B: "This shift" ── */
+#sh-ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#sh-ms .ms{display:grid;gap:3px;padding:10px 12px;border-radius:10px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+#sh-ms .ms[data-sh]{cursor:pointer} #sh-ms .ms[data-sh]:hover{box-shadow:inset 0 0 0 1px var(--ink-3)}
+#sh-ms .ms .k{font-size:12px;font-weight:600;color:var(--ink-3)}
+#sh-ms .ms .t{font:700 20px/1.1 var(--f-ui);color:var(--ink)} #sh-ms .ms .t.p1{color:var(--ink-p1)} #sh-ms .ms .t.ok{color:var(--ink-ok)}
+#sh-ms .ms .s{display:none}
+.sh-hand{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--card);font-size:12.5px;color:var(--ink-2)}
+.sh-hand b{color:var(--ink)}
+
+/* ── side sheets opened from here (flight, ULD list): fact strip, checks, blocked rows ── */
+.dsum{margin-bottom:20px}
+.checks{display:grid;gap:8px;margin-bottom:20px}
+.checks > div{position:relative;display:flex;align-items:flex-start;gap:10px;padding:12px 14px 12px 32px;border-radius:12px;font-size:12.5px;line-height:1.5;
+  color:var(--ink-2);background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.checks > div::before{content:'';position:absolute;left:14px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.checks > div.p1::before{background:var(--p1)} .checks > div.p2::before{background:var(--p2)} .checks > div.gap::before{background:var(--gap)}
+.checks > div b{color:var(--ink)}
+.checks > div .acts{margin-left:auto;flex:none}
+tr.blk td{background:var(--tint-p1)}
+.lockic{display:inline-flex;vertical-align:-1px;margin-right:4px;color:var(--ink-p1)}
+/* refinements after the visual pass */
+.dash .ch-t .hint{font-size:12.5px}
+.a-alerts .alertcard .bd b{font-family:var(--f-ui);font-weight:700}
+@media (max-width:1300px){ .a-alerts{min-height:520px} }
+
+/* ── ULD by zone v2.2: status legend left, capacity key right, one line; swatches mirror the bars ── */
+.dash .lg-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;padding-left:4px}
+.dash .lg-row .lgs{display:contents}                   /* status keys and the capacity key flow as one line */
+.dash .a-loc .lg i,.dash .a-own .lg i{width:12px;height:8px;border-radius:3px}
+.dash .lg-cap{color:var(--ink-3)}
+.dash .lg-cap b{font-weight:800;color:var(--ink-3)}
+.dash .lg-cap:empty{display:none}
+
+/* ── Maintenance v2.2 (26 Oct 2026): flow as tiles, SLA and damage as two framed panels ── */
+.a-mnt .mf{gap:10px;padding:0;border:0}
+.a-mnt .fz-st,.a-mnt .mf li:first-child .fz-st{display:grid;align-content:start;gap:6px;min-height:100px;padding:14px 14px 12px;border-radius:12px;background:var(--card);
+  transition:background-color .15s,box-shadow .15s}
+.a-mnt .fz-st span{font-size:12px;font-weight:600;color:var(--ink-3)}
+.a-mnt .fz-st b,.a-mnt .fz-st.gap b,.a-mnt .fz-st.ok b{font:800 26px/1 var(--f-ui);letter-spacing:-.025em;color:var(--ink)}
+.a-mnt .fz-st:hover{background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.a-mnt .fz-st:hover span{color:var(--ink)}
+.a-mnt .fz-st:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.a-mnt .fz-st.none{background:var(--card);opacity:.7} .a-mnt .fz-st.none b{color:var(--ink-3)} .a-mnt .fz-st.none:hover{background:var(--card);box-shadow:none}
+/* lower half: two framed panels */
+.a-mnt .mg{gap:12px;padding-top:12px}
+.a-mnt .mcol{padding:16px 18px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--edge)}
+.a-mnt .ch-h{align-items:center;justify-content:space-between;margin-bottom:12px}
+.a-mnt .ch-h span{height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:6px;background:var(--card);font-size:11.5px;font-weight:600;color:var(--ink-3)}
+.a-mnt .ch-h span:empty{display:none}
+.a-mnt .fz-line b{font-weight:800;font-size:26px}
+.a-mnt .sl-bar{gap:3px;height:10px;margin-bottom:12px}
+.a-mnt .sl-bar button{border-radius:5px;transition:filter .15s} .a-mnt .sl-bar button:hover{filter:brightness(.92)}
+/* damage is an amount, not a status: brand-blue bars */
+.dash .a-mnt .mcol .bkr{padding:7px 4px}
+.dash .a-mnt .mcol .bkr .bb{height:8px;border-radius:4px;background:var(--track)}
+.dash .a-mnt .mcol .bkr .bb i{border-radius:4px;background:var(--f-asg)}
+.dash .a-mnt .mcol .bkr:hover .bb i{background:var(--f-asg);filter:brightness(.9)}
+/* flow tiles: no connectors; name and count only */
+.a-mnt .mf li + li::before,.a-mnt .mf li + li::after{display:none}
+/* Repair SLA: donut + state rows, turnaround gauge */
+.a-mnt .sla{display:grid;grid-template-columns:116px minmax(0,1fr);align-items:center;gap:20px}
+.a-mnt .sla-d{position:relative;width:116px;height:116px;border-radius:50%}
+.a-mnt .sla-d > div{position:absolute;inset:14px;border-radius:50%;background:var(--panel);display:grid;place-content:center;justify-items:center;gap:3px;text-align:center}
+.a-mnt .sla-d b{font:800 26px/1 var(--f-ui);letter-spacing:-.02em;color:var(--ink)}
+.a-mnt .sla-d b.p1{color:var(--ink-p1)} .a-mnt .sla-d b.p2{color:var(--ink-p2)} .a-mnt .sla-d b.ok{color:var(--ink-ok)}
+.a-mnt .sla-d span{font-size:11px;font-weight:600;color:var(--ink-3);max-width:76px;line-height:1.2}
+.a-mnt .sla-l{display:grid;gap:2px}
+.a-mnt .sla-l button{display:grid;grid-template-columns:8px minmax(0,1fr) auto 36px;align-items:center;gap:10px;width:100%;padding:7px 8px;border-radius:8px;text-align:left}
+.a-mnt .sla-l button:hover{background:var(--card);color:var(--ink)}
+.a-mnt .sla-l .t{display:grid;gap:1px;font-size:12.5px;font-weight:600;color:var(--ink);min-width:0}
+.a-mnt .sla-l .t small{font-size:11px;font-weight:500;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-mnt .sla-l b{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.a-mnt .sla-l em{font-style:normal;font-size:11.5px;color:var(--ink-3);text-align:right;font-variant-numeric:tabular-nums}
+
+/* ══ Controls and Needs attention v2.3 (26 Oct 2026) ══
+   One control shape on the Dashboard: 34px high, 10px radius (--r-ctl) for dropdowns,
+   buttons and the tab switcher — no pills. Card-header actions are primary buttons. */
+.dash .zsel select,.dash .al-filter .zsel select{height:34px;border-radius:var(--r-ctl);padding:0 32px 0 12px;font:600 12.5px var(--f-ui);
+  background-color:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2);color:var(--ink)}
+.dash .zsel select:hover{box-shadow:inset 0 0 0 1px var(--ink-3)}
+.dash .zsel select:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--accent),0 0 0 3px var(--accent-bg)}
+.dash .ch .rbtn{height:34px;padding:0 14px;border-radius:var(--r-ctl);font-size:12.5px;font-weight:600}
+.dash .ch .rbtn.pri{background:var(--btn-pri);color:var(--btn-pri-ink);box-shadow:none}
+.dash .ch .rbtn.pri:hover{background:var(--btn-pri-h);color:var(--btn-pri-ink);box-shadow:0 4px 12px -4px var(--btn-pri-glow)}
+.dash .ch .rbtn.pri:active{background:var(--btn-pri-a);box-shadow:none}
+.dash .ch .rbtn.pri:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* tab switcher: a 34px segmented control, 10px outer / 7px inner radius, counts as small badges */
+.dash .ch .seg{display:inline-flex;align-items:center;gap:2px;height:34px;padding:3px;border-radius:var(--r-ctl);background:var(--card);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.dash .ch .seg .fbtn{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px 0 12px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--ink-3)}
+.dash .ch .seg .fbtn:hover{color:var(--ink);background:none}
+.dash .ch .seg .fbtn[aria-pressed="true"]{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 0 0 1px var(--edge-2),0 1px 2px rgba(16,19,40,.06)}
+.dash .ch .seg .fbtn .n{min-width:20px;height:18px;padding:0 6px;display:inline-grid;place-items:center;border-radius:5px;font:700 11px/1 var(--f-ui);background:var(--track);color:var(--ink-2)}
+.dash .ch .seg .fbtn[aria-pressed="true"] .n{background:var(--accent-dim);color:var(--accent)}
+/* Needs attention: filter row, then one card per item on its own light background */
+.dash .a-alerts .al-filter{padding:0 20px 12px}
+.dash .a-alerts #alerts{display:grid;align-content:start;gap:10px;padding:0 20px 20px}
+.a-alerts .alertcard,.a-alerts .alertcard:last-child{display:grid;gap:8px;margin:0;padding:14px 16px;border:0;border-radius:12px;background:var(--card);
+  box-shadow:inset 0 0 0 1px var(--edge);transition:box-shadow .15s}
+.a-alerts .alertcard:hover{box-shadow:inset 0 0 0 1px var(--edge-2)}
+.a-alerts .alertcard > *{margin:0}
+/* row 1: category tag · time (right); row 2: title */
+.a-alerts .alertcard .r1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0}
+.a-alerts .alertcard .r1 .sev{height:22px;display:inline-flex;align-items:center}
+.a-alerts .alertcard .r1 .tm{margin-left:auto;font:500 12px/1 var(--f-ui);color:var(--ink-3)}
+.a-alerts .alertcard .r1 .ttl{order:3;flex-basis:100%;margin-top:4px;font-size:14px;font-weight:700;line-height:1.3;color:var(--ink)}
+.a-alerts .alertcard .bd{font-size:12.5px;line-height:1.55;color:var(--ink-2)}
+.a-alerts .alertcard .urg{font-size:12.5px;font-weight:600;color:var(--ink-p2)}
+.a-alerts .alertcard .why{font-size:12px;color:var(--ink-3)}
+/* actions: buttons left, the deadline right, all on one 30px line */
+.a-alerts .alertcard .acts{display:flex;align-items:center;gap:8px;min-height:30px;margin-top:4px;padding-top:12px;border-top:1px solid var(--edge)}
+.a-alerts .alertcard .acts .abtn{height:30px;padding:0 12px;border-radius:8px;font-size:12.5px}
+.a-alerts .alertcard .acts .ackd{font-size:12.5px;font-weight:600}
+.a-alerts .alertcard .acts .sla{margin-left:auto;font:600 12px/1 var(--f-ui);white-space:nowrap}
+/* older v2.1 rules gave these their own margins; inside the card grid the 8px gap is the only spacing */
+.a-alerts .alertcard .r1,.a-alerts .alertcard .bd,.a-alerts .alertcard .urg,.a-alerts .alertcard .why{margin:0}
+.a-alerts .alertcard .acts{margin:2px 0 0}
+.a-mnt .fz-st,.a-mnt .mf li:first-child .fz-st{min-height:0;gap:8px;padding:14px}   /* name and count only */
+.a-mnt .fz-st b{order:-1}   /* number first, then the step name (same as the figures card) */
+
+/* ── needs-attention card v2 (27 Oct 2026): the Alerts page card's family — white card, one grey edge, no coloured
+   left bar or tint; blue icon tile · type · severity · unit row · the message in a soft panel · actions + timer ── */
+#alerts .dac{display:grid;gap:0;padding:0 !important;border:0 !important;border-radius:12px;background:var(--panel) !important;box-shadow:inset 0 0 0 1px var(--edge-2) !important;transition:box-shadow .2s ease}
+#alerts .dac:hover{box-shadow:inset 0 0 0 1px var(--ink-3) !important}
+#alerts .dac::before{display:none !important}
+.dac-top{display:flex;align-items:center;gap:10px;padding:14px 16px 0}
+.dac-ic{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--btn-pri-ink);background:var(--btn-pri)}
+.dac-t{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dac-top .sb{flex:none;margin:0}
+.dac-k{flex:none;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--card);box-shadow:inset 0 0 0 1px var(--edge)}
+.dac-u{display:flex;align-items:baseline;gap:10px;min-width:0;padding:12px 16px 0;font-size:12.5px}
+.dac-id{flex:none;white-space:nowrap}
+.dac-id a,.dac-id .mono{font:700 14px var(--f-mono);color:var(--ink)}
+.dac-id b:not(.mono){font-size:14px;font-weight:700;color:var(--ink)}
+.dac-z{display:inline-flex;align-items:center;gap:4px;min-width:0;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dac-z svg{flex:none}
+.dac-w{margin-left:auto;flex:none;font-size:12px;color:var(--ink-3)}
+.dac-f{display:grid;gap:6px;margin:10px 16px 0;padding:9px 12px;border-radius:8px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.dac-f > span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dac-f b{color:var(--ink);font-weight:700}
+.dac-f em{font-style:normal;font-weight:700;color:var(--ink-p2)}
+#alerts .dac .acts{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 16px;border-top:1px solid var(--rule)}
+#alerts .dac .acts .abtn{height:32px;padding:0 12px;font-size:12.5px;display:inline-flex;align-items:center}
+#alerts .dac .ackd{font-size:12.5px;font-weight:600;color:var(--ink-ok);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#alerts .dac .who{margin-left:auto;font-family:var(--f-ui);font-size:12px;white-space:nowrap}
+#alerts .dac .dac-f{margin:12px 16px 0 !important}
+#alerts .dac .dac-u{margin:0 !important}
+/* hover: the Alerts page card's — lift 3px, brand glow, brand edge, the icon tile grows a little */
+#alerts .dac{transition:box-shadow .2s ease,transform .2s cubic-bezier(.2,.7,.3,1) !important}
+#alerts .dac:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1.5px var(--accent),0 12px 28px -14px var(--btn-pri-glow),0 2px 6px -2px rgba(var(--shade) / .08) !important}
+.dac-ic{transition:transform .25s cubic-bezier(.2,.7,.3,1)}
+#alerts .dac:hover .dac-ic{transform:scale(1.06)}
+#alerts .dac:focus-within{box-shadow:inset 0 0 0 1.5px var(--accent) !important}
+@media (prefers-reduced-motion:reduce){ #alerts .dac:hover,#alerts .dac:hover .dac-ic{transform:none} }
+.dash .a-alerts #alerts{padding-top:3px}   /* room for the first card's 3px lift inside the scrolling list */
+/* ── Live inventory KPIs = the Alerts & Exceptions tiles (css/v2.css .itile), 27 Oct 2026: separate soft tiles with a
+   12px gap · number first (26px) · dot + label (12.5px) · hover = white tile with the grey edge, label darkens.
+   No dividers, no hover arrow. Number colours (breach red, warning amber) and the share stay. ── */
+.a-kpi .kp-row{gap:12px !important}
+.a-kpi .kp,.a-kpi .kp.alarm,.a-kpi .kp.breach{gap:6px;padding:14px 16px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);transform:none;transition:background-color .15s,box-shadow .15s}
+.a-kpi .kp + .kp::before,.a-kpi .kp::before{display:none}
+.a-kpi .kp .kv,.a-kpi .kp.hero .kv{font:800 26px/1 var(--f-ui);letter-spacing:-.025em}
+.a-kpi .kp .kt{gap:7px;font-size:12.5px !important;line-height:1.3}
+.a-kpi .kp:first-child .kt i{display:block;background:var(--ink-3)}
+.a-kpi .kp .kt::after{display:none}
+.a-kpi .kp:hover,.a-kpi .kp.alarm:hover,.a-kpi .kp.breach:hover{background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.a-kpi .kp:active{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.a-kpi .kp:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:1400px){ .a-kpi .kp{padding:12px 14px} .a-kpi .kp .kv,.a-kpi .kp.hero .kv{font-size:24px} }
+
+/* ── alert side panel v2 (28 Oct 2026): the Alerts page's reading order and look — facts strip (unit + location,
+      Alert ID · Raised · Routed to), "What happened" as a white note with an info icon, a vertical response-time
+      stepper, "The ULD now" card (allocatable verdict, chips, fact rows); the right column loses its box ── */
+.dal.dx{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0}
+.dal.dx .dal-l{gap:20px;padding-right:24px}
+.dal.dx .dal-r{gap:16px;padding:0 0 0 24px;border-radius:0;background:none;box-shadow:inset 1px 0 0 var(--edge)}
+.dal.dx .dsec{display:grid;gap:10px}
+.dal.dx .dsec h4{margin:0}
+.dx-strip{display:grid;border-radius:12px;background:var(--card)}
+.dx-unit{display:grid;gap:5px;padding:14px 18px 12px;border-bottom:1px solid var(--edge)}
+.dx-unit > a,.dx-unit > b{justify-self:start;font:700 20px/1.1 var(--f-mono);letter-spacing:-.01em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.dx-unit > b{font-family:var(--f-ui)}
+.dx-unit > a:hover{color:var(--accent)}
+.dx-unit em{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:12.5px;color:var(--ink-3)}
+.dx-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.dx-z{display:grid;gap:3px;min-width:0;padding:11px 18px}
+.dx-z + .dx-z{border-left:1px solid var(--edge)}
+.dx-z b{font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-z em{font-style:normal;font-size:12px;color:var(--ink-3)}
+.dx-what{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.dx-what > svg{flex:none;margin-top:1px;color:var(--accent)}
+.dx-what > div{display:grid;gap:8px;min-width:0}
+.dx-what p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink-2)} .dx-what p b{color:var(--ink)}
+.dx-what .urg{display:inline-flex;align-items:center;gap:6px;justify-self:start;padding:5px 10px;border-radius:7px;font-size:12.5px;font-weight:700;color:var(--ink-p2);background:var(--tint-p2)}
+/* response time: a vertical stepper — the line between two done steps turns green */
+.dx-steps{list-style:none;margin:0;padding:14px 16px;display:grid;gap:14px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.dx-steps li{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:12px;row-gap:2px}
+.dx-steps li:not(:last-child)::after{content:'';position:absolute;left:13px;top:30px;bottom:-14px;border-left:2px dashed var(--edge-2)}
+.dx-steps li.done:not(:last-child)::after{border-left-style:solid;border-left-color:var(--ok)}
+.dx-steps i{grid-row:1 / span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--f-ui);font-style:normal;color:var(--ink-3);background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--edge-2)}
+.dx-steps b{font-size:13px;color:var(--ink);padding-top:2px}
+.dx-steps span{font-size:12px;color:var(--ink-3);line-height:1.4}
+.dx-steps .done i{color:#fff;background:var(--ok);box-shadow:none}
+.dx-steps .now i{color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)} .dx-steps .now b{color:var(--accent)}
+.dx-steps .late i{color:var(--ink-p1);background:var(--tint-p1);box-shadow:inset 0 0 0 2px var(--p1)} .dx-steps .late b,.dx-steps .late span{color:var(--ink-p1)}
+.dal.dx .anote{font-size:12px;line-height:1.5}
+/* the ULD now */
+.dx-card{display:grid;gap:12px;padding:14px 16px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.dx-verd{display:grid;gap:2px;padding:10px 12px;border-radius:8px}
+.dx-verd b{font-size:13px;font-weight:700} .dx-verd span{font-size:12.5px;color:var(--ink-2)}
+.dx-verd.ok{background:var(--tint-ok)} .dx-verd.ok b{color:var(--ink-ok)}
+.dx-verd.warn{background:var(--tint-p2)} .dx-verd.warn b{color:var(--ink-p2)}
+.dx-verd.no{background:var(--tint-p1)} .dx-verd.no b{color:var(--ink-p1)}
+.dx-verd.busy{background:var(--card)} .dx-verd.busy b{color:var(--ink-p3)}
+.dx-chips{display:flex;flex-wrap:wrap;gap:5px}
+.dx-dl{margin:0;display:grid}
+.dx-dl > div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--rule);font-size:12.5px}
+.dx-dl dt{color:var(--ink-3)} .dx-dl dd{margin:0;font-weight:600;color:var(--ink);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:900px){ .dal.dx{grid-template-columns:1fr} .dal.dx .dal-l{padding:0 0 20px} .dal.dx .dal-r{padding:20px 0 0;box-shadow:inset 0 1px 0 var(--edge)} }
+/* right column rows as on the Alerts page: white with an edge, accent ring on hover */
+.dal.dx .afr{background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2);padding:11px 12px;transition:box-shadow .15s,transform .15s}
+.dal.dx .afr:hover{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--accent),0 6px 16px -12px var(--btn-pri-glow);transform:translateY(-1px)}
+.dal.dx .afr.danger:hover{box-shadow:inset 0 0 0 1.5px var(--p1)}
+.dal.dx .afr .ft b{font-size:13px}
+.dal.dx .afr .ft span{font-size:11.5px}
+@media (prefers-reduced-motion:reduce){ .dal.dx .afr:hover{transform:none} }
+
+/* ── 28 Oct 2026 · Needs attention as a full-width slider: three cards in view, drag / swipe / ‹ › for more ── */
+.a-alerts{min-height:0}
+.a-alerts .inner{position:static;inset:auto;display:flex;flex-direction:column}
+.dash .a-alerts .ch-a{display:flex;align-items:center;gap:10px}
+.dash .a-alerts #al-catw select{min-width:170px}
+.al-nav{display:flex;gap:6px;margin-left:4px}
+.al-pv{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--ink-2);background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2);transition:background-color .15s,color .15s,box-shadow .15s}
+.al-pv:hover:not(:disabled){color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.al-pv:disabled{opacity:.4;cursor:default}
+.dash .a-alerts #alerts{display:flex;align-items:stretch;gap:14px;overflow-x:auto;overflow-y:hidden;padding:3px 20px 18px;
+  scroll-snap-type:x proximity;scroll-padding:0 20px;cursor:grab;scrollbar-width:thin;scrollbar-color:var(--edge-2) transparent;overscroll-behavior-x:contain}
+.dash .a-alerts #alerts > .dac{flex:0 0 calc((100% - 28px) / 3);min-width:320px;scroll-snap-align:start}
+.dash .a-alerts #alerts > .empty{flex:1}
+.dash .a-alerts #alerts.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.dash .a-alerts #alerts.dragging .dac{pointer-events:none}
+.dash .a-loc .lg-row{justify-content:center}
+@media (max-width:1300px){ .dash{grid-template-areas:"kpi kpi" "loc loc" "dwell dwell" "alerts alerts" "own rec" "mnt mnt"} .dash .a-alerts #alerts > .dac{flex-basis:calc((100% - 14px) / 2)} }
+@media (max-width:900px){ .dash .a-alerts #alerts > .dac{flex-basis:88%} }
+/* Maintenance in a third of the width: stages wrap 4 + 3, Repair SLA and damage stack */
+.dash .a-mnt .mf{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:8px}
+.dash .a-mnt .mf li:nth-child(5)::before{display:none}
+.dash .a-mnt .mg{grid-template-columns:minmax(0,1fr)}
+.a-rec .rc,.a-rec .rc-list{align-content:start}   /* rows stay together when the card is taller than its list */
+/* Needs attention: four cards in view on wide screens; 3 ≤1500px · 2 ≤1100px · 1 (+ a peek) ≤700px */
+.dash .a-alerts #alerts > .dac{flex-basis:calc((100% - 42px) / 4);min-width:280px}
+@media (max-width:1500px){ .dash .a-alerts #alerts > .dac{flex-basis:calc((100% - 28px) / 3)} }
+@media (max-width:1100px){ .dash .a-alerts #alerts > .dac{flex-basis:calc((100% - 14px) / 2)} }
+@media (max-width:700px){ .dash .a-alerts #alerts > .dac{flex-basis:86%;min-width:0} }
+/* ULD by zone has no legend (one series, the card title names it); the slider shows no scrollbar — drag, swipe or ‹ › */
+.dash .a-loc .lg-row{display:none}
+.dash .a-alerts #alerts{scrollbar-width:none}
+.dash .a-alerts #alerts::-webkit-scrollbar{display:none}
+#app:not([data-v="b"]) .a-own #own-lg:empty{display:none}   /* no legend — the split is in the tooltip */
+
+/* ── 29 Oct 2026 · UI review fixes ──────────────────────────────────────────────────────────── */
+/* Reconciliation: a match meter under the accuracy, then open · oldest · waived as three figures */
+.fz-sum{padding-bottom:16px}
+.fz-bar{flex-basis:100%;height:8px;margin-top:6px;border-radius:4px;background:var(--track);overflow:hidden}
+.fz-bar i{display:block;height:100%;border-radius:4px;background:var(--ink-3)}
+.fz-bar.ok i{background:var(--ok-s)} .fz-bar.p2 i{background:var(--p2-s)} .fz-bar.p1 i{background:var(--p1-s)}
+.fz-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px 0;border-bottom:1px solid var(--edge)}
+.fz-figs > div{display:grid;gap:6px;padding:14px;border-radius:12px;background:var(--card)}
+.fz-figs b{font:800 24px/1 var(--f-ui);letter-spacing:-.02em;color:var(--ink)}
+.fz-figs span{font-size:12px;font-weight:600;color:var(--ink-3)}
+/* nothing cut short: row meanings and stage names wrap instead of ending in "…" */
+.fz-r .ds{white-space:normal;line-height:1.4}
+.a-mnt .fz-st span{white-space:normal;line-height:1.25}
+/* the third-width row shares one height: Reconciliation's rows share the card's spare height (no empty block under the list) */
+.a-rec{display:flex;flex-direction:column}
+.a-rec .pbody.rc{flex:1;display:flex;flex-direction:column}
+.a-rec #rec-list.fz-rows{flex:1;grid-auto-rows:minmax(min-content,1fr)}
+.a-rec #rec-list .fz-r{align-content:center}   /* name and meaning stay together in a taller row */
+
+/* headline figures: all seven on one row down to 900px; then Total on its own row over 3 + 3, and 2 + 2 + 2 on a phone */
+.a-kpi .kp-row{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media (max-width:1100px){ .a-kpi .kp{padding:12px} .a-kpi .kp .kv,.a-kpi .kp.hero .kv{font-size:22px} .a-kpi .kp .kp-s{font-size:12px} }
+@media (max-width:900px){ .a-kpi .kp-row{grid-template-columns:repeat(3,minmax(0,1fr))} .a-kpi .kp:first-child{grid-column:1 / -1} }
+@media (max-width:520px){ .a-kpi .kp-row{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* card headers on narrow screens: the title on its own line, the controls under it (they covered the title) */
+@media (max-width:700px){
+  #app[data-page="dashboard"] .stage{padding:16px 16px 24px}
+  .dash .panel .ch{flex-wrap:wrap;row-gap:10px;padding:14px 16px 10px}
+  .dash .panel .ch .ch-t{flex:1 0 100%}
+  .dash .panel .ch .ch-a{flex:1 1 100%;flex-wrap:wrap;justify-content:flex-start}
+  .dash .panel .ch .ch-a .zsel{flex:1 1 140px} .dash .panel .ch .ch-a .zsel select{width:100%;max-width:none}
+  .dash .a-alerts #al-catw select{min-width:0}
+  .dash .panel .pbody{padding:0 16px 16px}
+  .dash .a-alerts #alerts{padding:3px 16px 16px;scroll-padding:0 16px}
+  .a-mnt .sla{grid-template-columns:1fr;justify-items:center;gap:14px} .a-mnt .sla-l{width:100%}
+}
+
+/* ── 29 Oct 2026 · UX: slider position ── */
+.al-pos{font:600 12.5px var(--f-ui);color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.al-pos:empty{display:none}
+/* phone: stage tiles three to a row so "Diagnosed" fits; the counter and arrows keep one line */
+@media (max-width:520px){
+  .dash .a-mnt .mf{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dash .a-alerts .ch-a .al-pos{margin-left:auto}
+}
+/* an alert card never grows past its slot: its column is the card width, so the title ellipsis and the badge stay inside (phone) */
+#alerts .dac{grid-template-columns:minmax(0,1fr)}
+@media (max-width:520px){ #alerts .dac .acts{flex-wrap:wrap;row-gap:8px} }
+/* card text: exactly two lines (no sliver of a third when the card is taller); the place ends in "…" when it is long */
+.dac-f > span{max-height:calc(2 * 1.45em)}
+.dac-z{display:block;flex:0 1 auto} .dac-z svg{vertical-align:-2px;margin-right:4px}
+/* alert side panel on a phone: the three facts wrap rather than cut off */
+@media (max-width:520px){ .dx-z b{white-space:normal;overflow-wrap:anywhere} .dx-z{padding:10px 12px} }

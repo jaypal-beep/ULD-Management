@@ -1,0 +1,198 @@
+/* ── Worklist pattern shared by Inspections and Vision Review ──────────
+   Step 1 · overview: title + one "Start next" action · count tiles that
+   filter · a grid of cards (most urgent first). Nothing is open yet.
+   Step 2 · one item: header with back · ID + chips · actions · pager. */
+.lbl{font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-3)}
+.mono{font-family:var(--f-mono)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.lnk{font-size:11.5px;font-weight:700;color:var(--accent);padding:0;background:none}
+.lnk,.lnk:link{text-decoration:none !important} .lnk:hover{text-decoration:underline !important}
+.vtag{font-size:12px;font-weight:700;letter-spacing:0;padding:1px 6px;border-radius:var(--r-chip);white-space:nowrap;text-transform:none}
+.vq-sub{margin:3px 0 0 12px;font-size:11px;color:var(--ink-3);line-height:1.35}
+.iq-empty{display:grid;gap:4px;padding:30px 16px;text-align:center;color:var(--ink-3);font-size:11.5px}
+.iq-empty b{font-size:14px;color:var(--ink-ok)}
+.iq-empty.big{align-content:center;min-height:240px}
+
+/* step 1 · overview: title + one clear next action · five count tiles (they filter) · one table */
+.iov[hidden]{display:none}
+.iov{height:calc(var(--vh) - var(--top-h) - 24px);min-height:0;display:flex;flex-direction:column}
+.iov-h{align-items:center !important;padding:16px 18px 12px !important}
+.iov-h > div{flex:1;min-width:0}
+.iov-h h2{font-size:15px}
+/* the big "next" button: one line, 36 px like every header button; what it opens is in the tooltip (no sub-line) */
+.istart{height:36px !important;padding:0 16px !important;white-space:nowrap}
+.istart span{font-size:12.5px;font-weight:700}
+.iov-k{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:0 18px 14px}
+/* the overview tile (.itile) lives in components.css */
+/* one toolbar switch size on every overview (23 Oct 2026) */
+.iov-bar .seg .fbtn{height:26px;padding:0 12px}
+/* page-header secondary buttons beside the big "next" button: 36px, like the back button */
+.iov-h .abtn:not(.istart){height:36px;display:inline-flex;align-items:center}
+.iov-bar{flex:none;display:flex;align-items:center;gap:12px;padding:10px 18px 8px;border-top:1px solid var(--edge);font-size:11.5px;color:var(--ink-3)}
+.iov-bar b{font-family:var(--f-mono);color:var(--ink)}
+.iov-t{flex:1;min-height:0;overflow-y:auto;padding:0 18px 12px}
+.icards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;align-items:stretch;padding-top:2px}
+.iqc{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:6px;min-width:0;overflow:hidden;padding:12px 13px 10px 16px;border-radius:var(--r-card);background:var(--card);text-align:left;
+  box-shadow:inset 0 0 0 1px var(--edge);transition:box-shadow .15s,background .15s,transform .15s}
+.iqc::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--cc)}
+.iqc:hover,.iqc:focus-visible{box-shadow:inset 0 0 0 1px var(--edge-2);background:var(--panel);transform:translateY(-1px);outline:none}
+.iqc:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.iqc .q1{display:flex;align-items:center;gap:8px;min-width:0}
+.iqc .qdue{margin-left:auto;font:600 11.5px var(--f-mono);color:var(--ink-3);white-space:nowrap}
+.iqc .qdue.p2{color:var(--ink-p2)} .iqc .qdue.p1{color:var(--ink-p1)}
+.iqc .q2{display:flex;align-items:baseline;gap:8px;min-width:0}
+.iqc .qid{font:700 15px var(--f-mono);letter-spacing:-.01em;white-space:nowrap}
+.iqc .qty{margin-left:auto;font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.iqc .q3{font-size:11.5px;color:var(--ink-2);line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.iqc .qu{font-size:11px;font-weight:700;color:var(--ink-p2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iqc .q4{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:7px;border-top:1px solid var(--edge);font-size:11.5px;min-width:0}
+.iqc .qz{font:500 11px var(--f-mono);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.iqc .go{flex:none;font-size:11.5px;font-weight:700;color:var(--accent);transition:transform .15s}   /* full colour at rest (was faint until hover) */
+.iqc:hover .go,.iqc:focus-visible .go{transform:translateX(3px)}
+.vq-done{flex:none;border-top:1px solid var(--edge);padding:8px 18px 10px;font-size:11px;color:var(--ink-3)}
+.vq-done summary{cursor:pointer;font-weight:700;color:var(--ink-2)}
+.vq-done summary b{font-family:var(--f-mono);color:var(--ink-ok)}
+.vq-done > div{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--rule)}
+.vq-done > div span:nth-child(2){flex:1}
+.vq-done a{color:var(--accent);font-weight:700;text-decoration:none}
+
+/* step 2 header: back · ID + chips / what and where · actions + unit pager */
+.ihd{display:flex;align-items:center !important;gap:12px !important;padding:14px 16px 12px !important;border-bottom:1px solid var(--edge);margin-bottom:14px}
+.iback{flex:none;width:36px;height:36px;border-radius:var(--r-ctl);display:grid;place-items:center;color:var(--ink-2);background:var(--card);box-shadow:inset 0 0 0 1px var(--edge-2);transition:box-shadow .15s,color .15s}
+.iback:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink-3)}
+.ihd-m{flex:1;min-width:0;display:grid;gap:5px}
+.ihd-1{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.ihd .ihd-id{font:700 19px/1.1 var(--f-mono) !important;letter-spacing:-.01em;margin-right:4px}
+.ihd .ihd-id::before{display:none !important}
+.ihd .ihd-id a{color:var(--ink);text-decoration:none} .ihd .ihd-id a:hover{color:var(--accent)}
+.ihd-2{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ihd-2 b{color:var(--ink-2);font-weight:700}
+.ihd-a{flex:none;display:flex;align-items:center;gap:6px}
+.ihd-a .abtn{text-decoration:none;height:32px;display:inline-flex;align-items:center}
+.ipager{display:flex;align-items:center;height:32px;margin-left:6px;padding-left:12px;border-left:1px solid var(--edge);gap:4px}
+.ipager button{width:28px;height:28px;border-radius:var(--r-ctl);display:grid;place-items:center;font-size:16px;line-height:1;color:var(--ink-2);background:var(--card);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.ipager button:hover:not([disabled]){color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink-3)}
+.ipager button[disabled]{opacity:.4;cursor:not-allowed}
+.ipager span{min-width:52px;text-align:center;font:700 12px var(--f-mono);color:var(--ink)} .ipager i{font:400 11px var(--f-ui);color:var(--ink-3)}
+
+
+/* step 2 pieces used by all four worklists: the reason callout · the big question · option cards */
+.iwhy{position:relative;display:flex;align-items:center;gap:14px;padding:10px 14px 10px 16px;border-radius:var(--r-card);background:color-mix(in srgb,var(--cc) 6%,var(--card))}
+.iwhy::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--cc)}
+.iwhy > div:last-child{display:grid;gap:3px;min-width:0}
+.iwhy p{margin:0;font-size:12px;color:var(--ink-2);line-height:1.5} .iwhy p b{color:var(--ink)}
+.iwhy .p1{color:var(--ink-p1)} .iwhy .urg{font-weight:700;color:var(--ink-p2)}
+.iwhy .its{flex:none;width:170px} .iwhy .its .stillsvg{width:100%;display:block;border-radius:6px}
+.vq-q{font-size:16px;font-weight:700;line-height:1.3;color:var(--ink)}
+.obtn{display:grid;grid-template-columns:18px minmax(0,1fr);gap:2px 10px;align-items:center;padding:11px 12px;border-radius:var(--r-card);text-align:left;
+  background:var(--card);box-shadow:inset 0 0 0 1px var(--edge-2);transition:box-shadow .15s,background .15s}
+.obtn:hover{box-shadow:inset 0 0 0 1px var(--ink-3)}
+.obtn .ro{grid-row:span 2;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink-3);background:var(--panel)}
+.obtn .ot{display:flex;align-items:center;gap:8px;min-width:0}
+.obtn b{font-size:12.5px}
+.obtn .od{font-size:11.5px;color:var(--ink-3);grid-column:2;line-height:1.4}
+.spill{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;padding:2px 7px;border-radius:6px;color:var(--accent);background:var(--accent-bg)}
+.obtn.on{background:var(--accent-bg);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.obtn.on b{color:var(--accent)} .obtn.on .ro{background:var(--accent);box-shadow:inset 0 0 0 4px var(--panel),0 0 0 1.5px var(--accent)}
+.obtn.danger.on{background:color-mix(in srgb,var(--p1) 8%,var(--card));box-shadow:inset 0 0 0 1.5px var(--p1)}
+.obtn.danger.on b{color:var(--ink-p1)} .obtn.danger.on .ro{background:var(--p1);box-shadow:inset 0 0 0 4px var(--panel),0 0 0 1.5px var(--p1)}
+.obtn.danger .spill{color:var(--ink-p1);background:color-mix(in srgb,var(--p1) 12%,transparent)}
+.obtn[disabled]{opacity:.5;cursor:not-allowed} .obtn[disabled]:hover{box-shadow:inset 0 0 0 1px var(--edge-2)}
+
+
+/* sections, recommended box, action cards, evidence, sign-off — shared by every one-item view */
+.asec{display:grid;gap:8px}
+.asec h4{margin:0;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-3)}
+.anote{margin:0;font-size:11.5px;color:var(--ink-3);line-height:1.4} .anote.c{text-align:center;margin-top:-6px}
+.aev{display:grid;grid-template-columns:minmax(0,520px);gap:10px}
+.aev.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.aev figure{margin:0;display:grid;gap:6px}
+.aev .stillsvg{width:100%;display:block;border-radius:var(--r-card)}
+.aev figcaption{font-size:11px;color:var(--ink-3)} .aev figcaption b{color:var(--ink)}
+.arec{display:grid;gap:4px;padding:10px 12px;border-radius:var(--r-card);background:var(--accent-bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent)}
+.arec p{margin:0;font-size:12px;line-height:1.5;color:var(--ink)}
+.afix{display:grid;gap:7px}
+.aoth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.aoth .abtn{height:34px;justify-content:center;padding:0 8px}
+.isign{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--r-card);background:var(--card);box-shadow:inset 0 0 0 1px var(--edge-2);font-size:12px;font-weight:700;cursor:pointer;transition:box-shadow .15s,background .15s}
+.isign:hover{box-shadow:inset 0 0 0 1px var(--ink-3)}
+.isign.on{background:var(--accent-bg);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.isign input{accent-color:var(--accent);margin:2px 0 0;flex:none}
+.isign i{display:block;font-style:normal;font-weight:400;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.wd-d{margin:-8px 0 0;font-size:11.5px;color:var(--ink-2);line-height:1.45}
+.wgo{height:40px;justify-content:center;font-size:13px}
+.wgo2{height:36px;justify-content:center;width:100%}
+.aoth.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.anote.warn{color:var(--ink-p2);font-weight:700} .anote.ok{color:var(--ink-ok);font-weight:700}
+
+@media (max-width:1180px){ .iov-k{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:820px){
+  .iov{height:auto} .iov-h{flex-wrap:wrap} .istart{width:100%}
+  .iov-k{grid-template-columns:repeat(2,minmax(0,1fr))} .iov-k .itile.all{grid-column:1 / -1}
+  .icards{grid-template-columns:1fr}
+  .ihd{flex-wrap:wrap} .ihd-a{width:100%;flex-wrap:wrap} .ihd-2{white-space:normal}
+}
+/* the "Next step" panel building blocks moved to components.css (the Dashboard drawers use them too) */
+
+/* ── queue cards, header kind tile and facts strip — shared by Vision Review and Inspections (27 Oct 2026) ── */
+.vrcards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr)) !important;gap:12px !important;align-items:stretch !important}
+.iqc.vrc{display:flex !important;flex-direction:column;gap:0 !important;padding:0 !important;border-radius:12px;background:var(--panel) !important;box-shadow:none !important;cursor:pointer;text-align:left;position:relative;
+  transition:box-shadow .2s ease,transform .2s cubic-bezier(.2,.7,.3,1) !important}
+.iqc.vrc::before{display:none !important}
+.iqc.vrc::after{content:'';position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px var(--edge-2);transition:box-shadow .2s ease}
+.iqc.vrc:hover{transform:translateY(-3px) !important;box-shadow:0 12px 28px -14px var(--btn-pri-glow),0 2px 6px -2px rgba(var(--shade) / .08) !important}
+.iqc.vrc:hover::after{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.iqc.vrc:focus-visible::after{box-shadow:inset 0 0 0 2px var(--accent)}
+.vrc-top{display:flex;align-items:center;gap:10px;padding:14px 16px 0;min-width:0}
+.vrc-ic{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--btn-pri-ink);background:var(--btn-pri);transition:transform .25s cubic-bezier(.2,.7,.3,1)}
+.vrc:hover .vrc-ic{transform:scale(1.06)}
+.vrc-id{flex:1;display:grid;gap:1px;min-width:0}
+.vrc-id b{font:700 14.5px var(--f-mono);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrc-id > span{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrc-due{flex:none;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:11.5px;font-weight:700;white-space:nowrap;color:var(--ink-2);background:var(--card);box-shadow:inset 0 0 0 1px var(--edge)}
+.vrc-due.p1{color:var(--ink-p1);background:var(--tint-p1);box-shadow:none} .vrc-due.p2{color:var(--ink-p2);background:var(--tint-p2);box-shadow:none}
+.vrc-note{margin:12px 16px 0;font-size:12.5px;line-height:1.45;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrc-cf{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;margin:12px 16px 0;padding-top:12px;border-top:1px solid var(--rule)}
+.vrc-cf .k{font-size:12px;color:var(--ink-3)}
+.vrc-cf b{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.vrc-cf b.ok{color:var(--ink-ok)} .vrc-cf b.p2{color:var(--ink-p2)} .vrc-cf b.p1{color:var(--ink-p1)} .vrc-cf b.gap{color:var(--ink-gap)}
+.vrc-bar{grid-column:1 / -1;position:relative;height:5px;border-radius:3px;background:var(--track)}
+.vrc-bar i{display:block;height:100%;border-radius:3px}
+.vrc-bar i.ok{background:var(--ok)} .vrc-bar i.p2{background:var(--p2)} .vrc-bar i.p1{background:var(--p1)} .vrc-bar i.gap{background:var(--gap)}
+.vrc-bar s{position:absolute;top:-3px;width:2px;height:11px;margin-left:-1px;border-radius:1px;background:var(--ink-3)}
+.vrc-urg{display:flex;align-items:center;gap:7px;min-width:0;margin:12px 16px 0;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:600;color:var(--ink-p2);background:var(--tint-p2)}
+.vrc-urg svg{flex:none} .vrc-urg span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrc-foot{display:flex;align-items:center;gap:10px;min-height:42px;margin-top:auto;padding:10px 16px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink-3)}
+.vrc-foot > span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrc-foot .go{margin-left:auto;flex:none;font-weight:700;color:var(--accent)}
+.vrc-foot .go i{display:inline-block;font-style:normal;transition:transform .2s cubic-bezier(.2,.7,.3,1)}
+.vrc:hover .vrc-foot .go i{transform:translateX(4px)}
+@media (prefers-reduced-motion:reduce){ .iqc.vrc:hover,.vrc:hover .vrc-ic{transform:none !important} }
+.vrh{gap:12px !important;align-items:center !important}
+.vrh-ic{width:38px;height:38px;border-radius:10px}
+.vrh .ihd-id{font-size:19px !important}
+.vr-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border-radius:12px;background:var(--card)}
+.vr-strip > div{display:grid;gap:4px;min-width:0;padding:12px 16px}
+.vr-strip > div + div{border-left:1px solid var(--edge)}
+.vr-strip span{font-size:12px;color:var(--ink-3)}
+.vr-strip b{font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iqc.vrc > :nth-last-child(2){margin-bottom:14px}   /* the footer sits on the card floor; rows line up */
+.vrcards{grid-template-columns:repeat(5,minmax(0,1fr)) !important}
+@media (max-width:1500px){ .vrcards{grid-template-columns:repeat(4,minmax(0,1fr)) !important} }
+@media (max-width:1180px){ .vrcards{grid-template-columns:repeat(3,minmax(0,1fr)) !important} }
+@media (max-width:860px){ .vrcards{grid-template-columns:repeat(2,minmax(0,1fr)) !important} }
+@media (max-width:560px){ .vrcards{grid-template-columns:minmax(0,1fr) !important} }
+.vrc-id b{overflow:visible;text-overflow:clip}
+.vrc-foot .vrc-due{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.vrc-what{display:grid;gap:6px;min-width:0;margin:12px 16px 0;padding:9px 11px;border-radius:8px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge)}
+.vrc-what .vrc-note{margin:0;font-size:12.5px;font-weight:600;color:var(--ink)}
+.vrc-meta{display:flex;align-items:center;gap:6px 14px;min-width:0;font-size:11.5px;color:var(--ink-3)}
+.vrc-meta > span{display:inline-flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
+.vrc-meta > span:first-child{overflow:hidden;text-overflow:ellipsis}
+.vrc-meta svg{flex:none}
+.vrh .ihd-m{display:flex;align-items:center}
+.vrh .ihd-1{flex-wrap:nowrap;min-width:0}
+.vrh .ihd-1 > *{flex:none}
+.vr-facts{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}
+.vr-facts > div{gap:3px}
+.vr-facts em{font-style:normal;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1400px){ .vr-facts{grid-template-columns:repeat(2,minmax(0,1fr))} .vr-facts > div:nth-child(3){border-left:0} .vr-facts > div:nth-child(n+3){border-top:1px solid var(--edge)} }

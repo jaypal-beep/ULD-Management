@@ -1,0 +1,254 @@
+/* ── Flights ─────────────────────────────────────────────────────────
+   Two steps — overview, then one flight (shared pattern in worklist.css).
+   Overview: six tiles · Departures | Arrivals | All · flight cards with
+   their ULD checks. One flight: checks · summary · ULD table (left) ·
+   fixes per problem unit: swap · remove · inspect (right). */
+#ov .iov-k{grid-template-columns:repeat(6,minmax(0,1fr))}
+.iov-bar .sp{flex:1}
+.iov-bar .seg .n{font-family:var(--f-mono);font-size:11.5px;color:var(--ink-3);margin-left:3px}
+.iov-bar .seg [aria-pressed="true"] .n{color:inherit}
+.iov-bar .wsrch input{width:220px}
+.ihint{font-size:11px;color:var(--ink-3)} .ihint b{font-family:var(--f-mono);color:var(--ink)}
+.iq-empty b.none{color:var(--ink)}   /* "no matching flights" is not good news, so not green */
+.p1{color:var(--ink-p1)} .gap{color:var(--ink-gap)} .ok{color:var(--ink-ok)}
+
+/* cards */
+.flq .fmeta{font-size:11px;color:var(--ink-3)}
+.flq .fcnt{font-size:11.5px;color:var(--ink-2)} .flq .fcnt b{font-family:var(--f-mono);color:var(--ink)}
+.flq .qu.red{color:var(--ink-p1)} .flq .qu.gap{color:var(--ink-gap)}
+
+/* one flight */
+.fv{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;height:calc(var(--vh) - var(--top-h) - 24px)}
+.fv[hidden]{display:none}
+.fv > .panel{min-height:0}
+.fm-b{flex:1;min-height:0;overflow-y:auto;padding:0 16px 16px;display:grid;gap:16px;align-content:start;grid-auto-rows:max-content}
+.fchk{display:grid;gap:6px}
+.fchk > div{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 15px;border-radius:var(--r-card);font-size:12px;background:var(--card)}
+.fchk > div::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--p1)}
+.fchk > div.gap::before{background:var(--gap)}
+.fchk .ci{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--on-solid);background:var(--p1)}
+.fchk .gap .ci{background:var(--gap)}
+.fsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fsum > div{display:grid;gap:2px;padding:10px 12px;border-radius:var(--r-card);background:var(--card)}
+.fsum span{font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-3)}
+.fsum b{font:700 18px/1.1 var(--f-mono)}
+.fsum .p1 b{color:var(--ink-p1)} .fsum .gap b{color:var(--ink-gap)}
+.ftbl{width:100%} .ftbl td{vertical-align:middle;font-size:12px}
+.ftbl tr.blk td{background:color-mix(in srgb,var(--p1) 6%,transparent)}
+.ftbl tr.sus td{background:color-mix(in srgb,var(--gap) 6%,transparent)}
+.ftbl .sub{display:block;font-size:11px;margin-top:2px}
+.fd-b{display:grid;gap:14px;align-content:start;grid-auto-rows:max-content;overflow-y:auto;padding:0 16px 16px}
+.fd-b a.obtn{text-decoration:none;color:inherit}
+.aown{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--r-card);background:var(--card);font-size:12px}
+.aown .dot{flex:none;width:10px;height:10px;margin-top:3px;border-radius:50%;background:var(--ok)}
+.aown span{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+
+@media (max-width:1400px){ .fv{grid-template-columns:minmax(0,1fr) 330px} }
+@media (max-width:1280px){ #ov .iov-k{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:1180px){ .fv{grid-template-columns:1fr;height:auto} .fv > .panel{min-height:auto} .iov-bar{flex-wrap:wrap} .ftbl th:nth-child(7),.ftbl td:nth-child(7){display:none} }
+@media (max-width:820px){
+  #ov .iov-k{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .iov-bar .wsrch,.iov-bar .wsrch input{width:100%} .ihint{display:none}
+  .fsum{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ftbl th:nth-child(2),.ftbl td:nth-child(2),.ftbl th:nth-child(5),.ftbl td:nth-child(5),.ftbl th:nth-child(6),.ftbl td:nth-child(6){display:none}
+}
+
+/* ── flight card v2 (27 Oct 2026): who · when → route → ULDs → issue ── */
+.fcards{grid-template-columns:repeat(auto-fill,minmax(300px,1fr)) !important;gap:12px !important}
+.flc{display:flex !important;flex-direction:column;gap:0 !important;padding:0 !important;border-radius:12px;background:var(--panel) !important;
+  box-shadow:inset 0 0 0 1px var(--edge-2) !important;cursor:pointer;transition:box-shadow .15s,transform .15s}
+.flc::before{display:none !important}
+.flc:hover{box-shadow:inset 0 0 0 1px var(--ink-3),0 6px 18px -10px rgba(var(--shade) / .25) !important;transform:translateY(-1px)}
+.flc:focus-visible{box-shadow:inset 0 0 0 2px var(--accent) !important}
+/* who · when */
+.fc-top{display:flex;align-items:center;gap:10px;padding:14px 16px 0}
+.fc-al{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font:800 12.5px var(--f-ui);letter-spacing:.02em;color:var(--accent);background:var(--accent-dim)}
+.fc-id{display:grid;gap:1px;min-width:0}
+.fc-id b{font:700 15px var(--f-mono);letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+.fc-id span{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-when{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:7px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink-2);background:var(--card)}
+.fc-when svg{color:var(--ink-3)}
+.fc-when.soon{color:var(--ink-p2);background:var(--tint-p2)} .fc-when.soon svg{color:currentColor}
+/* where: the route is the hero */
+.fc-route{display:flex;align-items:center;gap:12px;padding:16px 16px 2px}
+.fc-route > b{font:800 22px/1 var(--f-ui);letter-spacing:-.01em;color:var(--ink)}
+.fc-path{position:relative;flex:1;height:14px;display:grid;place-items:center;color:var(--accent)}
+.fc-path::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed color-mix(in srgb,var(--ink-3) 55%,transparent)}
+.fc-path::after{content:'';position:absolute;right:-2px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--ink-3)}
+.fc-path svg{position:relative;padding:0 6px;background:var(--panel);box-sizing:content-box}
+.fc-sub{display:flex;justify-content:space-between;gap:10px;padding:0 16px;font-size:12px;color:var(--ink-3)}
+.fc-sub span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* what: the linked ULDs as one bar */
+.fc-ulds{display:flex;align-items:center;gap:12px;margin:14px 16px 0;padding-top:14px;border-top:1px solid var(--rule)}
+.fc-n{flex:none;font-size:12.5px;color:var(--ink-2)} .fc-n b{font-size:15px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:2px}
+.fc-bar{flex:1;display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:var(--track)}
+.fc-bar i{min-width:4px}
+.b-ld{background:var(--f-asg)} .b-bu{background:color-mix(in srgb,var(--f-asg) 62%,var(--panel))} .b-as{background:color-mix(in srgb,var(--f-asg) 30%,var(--panel))} .b-ot{background:var(--idle)}
+.fc-lg{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 16px 0;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.fc-lg span{display:inline-flex;align-items:center;gap:5px}
+.fc-lg i{width:8px;height:8px;border-radius:2px}
+/* is anything wrong */
+.fc-lg,.fc-ulds:last-of-type{margin-bottom:14px}
+.fc-foot{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:3px 8px;margin-top:auto;min-height:42px;padding:10px 16px;border-top:1px solid var(--rule);border-radius:0 0 12px 12px;font-size:12.5px}
+.flc.s-p1 .fc-foot{background:var(--tint-p1);border-top-color:color-mix(in srgb,var(--p1) 22%,transparent)}
+.flc.s-gap .fc-foot{background:var(--tint-gap);border-top-color:color-mix(in srgb,var(--gap) 22%,transparent)}
+.ff-n{flex:none;font-weight:700}
+.flc.s-p1 .ff-n{color:var(--ink-p1)} .flc.s-gap .ff-n{color:var(--ink-gap)}
+.ff-t{grid-column:1 / -1;grid-row:2;min-width:0;color:var(--ink-2);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ff-ok{font-weight:600;color:var(--ink-ok)}
+.fc-foot .go{grid-column:3;grid-row:1;justify-self:end;font-weight:700;color:var(--accent)}
+/* Night: on a dark track the light steps need more of the hue to stay visible */
+:root:not([data-view]) .b-bu{background:color-mix(in srgb,var(--f-asg) 74%,var(--panel))}
+:root:not([data-view]) .b-as{background:color-mix(in srgb,var(--f-asg) 46%,var(--panel))}
+
+/* ── flight card v2.2 (27 Oct 2026): plain white card, one grey border all round; hover = brand edge + glow + lift,
+   the plane flies the route, the destination pulses, Open → slides ── */
+.iqc.flc{padding:0 !important;gap:0 !important;background:var(--panel) !important;box-shadow:inset 0 0 0 1px var(--edge-2) !important;
+  transition:box-shadow .2s ease,transform .2s cubic-bezier(.2,.7,.3,1) !important}
+.iqc.flc:hover{transform:translateY(-3px) !important;box-shadow:inset 0 0 0 1.5px var(--accent),0 12px 28px -14px var(--btn-pri-glow),0 2px 6px -2px rgba(var(--shade) / .08) !important}
+.iqc.flc:focus-visible{box-shadow:inset 0 0 0 2px var(--accent) !important}
+.fc-al{color:var(--btn-pri-ink);background:var(--btn-pri);transition:transform .25s cubic-bezier(.2,.7,.3,1)}
+.flc:hover .fc-al{transform:scale(1.06)}
+.fc-head .fc-when:not(.soon){background:var(--card);box-shadow:none}
+.fc-route{padding-bottom:6px}
+/* the route: the plane rests mid-path; on hover it flies origin → destination and loops */
+.fc-path svg{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:0 6px;background:var(--panel);box-sizing:content-box;transition:color .2s}
+.flc:hover .fc-path svg{animation:fc-fly 1.8s cubic-bezier(.45,.05,.4,.95) infinite}
+@keyframes fc-fly{0%{left:0;transform:translateX(0);opacity:0} 12%{opacity:1} 85%{opacity:1} 100%{left:100%;transform:translateX(-100%);opacity:0}}
+.fc-path::before{transition:border-color .2s}
+.flc:hover .fc-path::before{border-top-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.flc:hover .fc-path::after{background:var(--accent);animation:fc-pulse 1.8s ease-out infinite}
+@keyframes fc-pulse{0%,60%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent)} 100%{box-shadow:0 0 0 7px transparent}}
+/* the ULDs: a rule above, count left, share on board right, the bar full width under them */
+.fc-ulds{display:grid !important;grid-template-columns:1fr auto;align-items:baseline;gap:8px 12px;margin:14px 16px 0 !important;padding:14px 0 0 !important;border:0 !important;border-top:1px solid var(--rule) !important}
+.fc-bar{grid-column:1 / -1;height:8px}
+.fc-bar i{transition:filter .2s} .flc:hover .fc-bar i{filter:saturate(1.15) brightness(1.04)}
+.fc-pct{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums} .fc-pct b{font-size:13px;font-weight:800;color:var(--ink);margin-right:2px}
+.fc-foot .go i{display:inline-block;font-style:normal;transition:transform .2s cubic-bezier(.2,.7,.3,1)}
+.flc:hover .fc-foot .go i{transform:translateX(4px)}
+@media (prefers-reduced-motion:reduce){
+  .iqc.flc,.iqc.flc:hover,.flc:hover .fc-al{transform:none}
+  .flc:hover .fc-path svg,.flc:hover .fc-path::after{animation:none}
+}
+/* issue footer: one line like "No ULD issues", on a light tint of its colour (red · purple for AI to confirm) */
+.flc.s-p1 .fc-foot{background:var(--tint-p1);border-top-color:color-mix(in srgb,var(--p1) 20%,transparent)}
+.flc.s-gap .fc-foot{background:var(--tint-gap);border-top-color:color-mix(in srgb,var(--gap) 20%,transparent)}
+/* the border is a layer above the content, so the tinted footer can't paint over it (it hid the bottom edge on hover) */
+.iqc.flc{box-shadow:none !important}
+.iqc.flc:hover{box-shadow:0 12px 28px -14px var(--btn-pri-glow),0 2px 6px -2px rgba(var(--shade) / .08) !important}
+.iqc.flc::after{content:'';position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px var(--edge-2);transition:box-shadow .2s ease}
+.iqc.flc:hover::after{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.iqc.flc:focus-visible::after{box-shadow:inset 0 0 0 2px var(--accent)}
+
+/* ── flight card ULD block v2 (27 Oct 2026): theme-aware — one ramp of the theme's primary (--btn-pri), so Forest,
+   Teal, Petrol and Slate recolour it with the airline tile and the plane ── */
+.flc{--fc-1:var(--btn-pri);--fc-2:color-mix(in srgb,var(--btn-pri) 58%,var(--panel));--fc-3:color-mix(in srgb,var(--btn-pri) 26%,var(--panel))}
+:root:not([data-view]) .flc{--fc-2:color-mix(in srgb,var(--btn-pri) 70%,var(--panel));--fc-3:color-mix(in srgb,var(--btn-pri) 42%,var(--panel))}
+.b-ld{background:var(--fc-1) !important} .b-bu{background:var(--fc-2) !important} .b-as{background:var(--fc-3) !important} .b-ot{background:var(--idle) !important}
+.fc-ulds{align-items:center !important}
+.fc-n{font-size:12.5px;color:var(--ink-3)} .fc-n b{font-size:16px;font-weight:800;color:var(--ink);margin-right:3px}
+.fc-pct{display:inline-flex;align-items:baseline;gap:4px;height:22px;align-items:center;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-dim)}
+.fc-pct b{font-size:12.5px;font-weight:800;color:inherit;margin:0}
+.fc-bar{height:4px !important;gap:2px;border-radius:2px !important;background:var(--track)}
+.fc-bar i{min-width:6px;border-radius:2px}
+.fc-lg{display:none !important}
+/* the stages: number first, then a dot and the name; equal columns, so every card lines up */
+.fc-st{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin:12px 16px 16px}
+.fc-st > span{display:grid;gap:2px;min-width:0}
+.fc-st b{font-size:15px;font-weight:800;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.fc-st em{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-st em i{flex:none;width:8px;height:8px;border-radius:50%}
+.fc-st .z b{color:var(--ink-3);font-weight:600}
+.fc-st > span + span{padding-left:10px;border-left:1px solid var(--rule)}
+/* a real airline mark: the image is the tile (its own colours, no theme fill), same 34px and 9px radius */
+.fc-al.logo{padding:0;overflow:hidden;background:none;box-shadow:inset 0 0 0 1px rgba(var(--shade) / .06)}
+.fc-al.logo img{display:block;width:100%;height:100%;object-fit:cover}
+.fc-al.logo{outline:1px solid var(--edge);outline-offset:-1px}   /* marks on white (EY, QR, BA, LH) keep an edge on the white card */
+.fc-al.logo img{background:#fff}
+/* figure tiles: no colour dot on Flights — the cards carry no category chips for a dot to match (other worklists keep theirs) */
+#app[data-page="flights"] .itile .tl::before{display:none}
+
+/* ── one flight v3 (27 Oct 2026): the card's language at full size, no boxes in boxes —
+   one-line header with the airline mark · a soft flight strip (route with time on the path · bay · aircraft) ·
+   a one-line ULD progress (count · stages · % loaded, 4px bar) · check rows · the ULD table with stage tabs ── */
+.fdh{gap:12px !important}
+.fdh .fc-al{width:36px;height:36px}
+.fdh .ihd-1{flex-wrap:nowrap;min-width:0}
+.fdh-al{font-size:14px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fdh-dir{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:6px;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--card);box-shadow:inset 0 0 0 1px var(--edge)}
+.fdh .vtag{flex:none}
+.fm-b{gap:20px !important}
+/* the flight strip */
+.fd-strip{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;border-radius:12px;background:var(--card)}
+.fd-route{display:flex;align-items:center;gap:18px;padding:18px 20px}
+.fd-pt{display:grid;gap:4px} .fd-pt.r{text-align:right}
+.fd-pt b{font:800 30px/1 var(--f-ui);letter-spacing:-.01em;color:var(--ink)}
+.fd-pt em{font-style:normal;font-size:12px;color:var(--ink-3);white-space:nowrap}
+.fd-mid{flex:1;min-width:0;display:grid;justify-items:center;gap:8px;margin-top:-4px}
+.fd-mid .fc-when{margin:0;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge)}
+.fd-mid .fc-when.soon{box-shadow:none}
+.fd-mid .fc-path{width:100%;flex:none}
+.fd-mid .fc-path svg{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:0 6px;background:var(--card);box-sizing:content-box}
+.fd-z{display:grid;gap:4px;min-width:120px;padding:4px 20px;border-left:1px solid var(--edge)}
+.fd-z b{font-size:16px;font-weight:800;color:var(--ink);white-space:nowrap}
+.fd-z em{font-style:normal;font-size:12px;color:var(--ink-3);white-space:nowrap}
+/* ULD progress */
+.fd-prog{display:grid;gap:10px;--fc-1:var(--btn-pri);--fc-2:color-mix(in srgb,var(--btn-pri) 58%,var(--panel));--fc-3:color-mix(in srgb,var(--btn-pri) 26%,var(--panel))}
+:root:not([data-view]) .fd-prog{--fc-2:color-mix(in srgb,var(--btn-pri) 70%,var(--panel));--fc-3:color-mix(in srgb,var(--btn-pri) 42%,var(--panel))}
+.fd-ph{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.fd-prog .fc-n b{font-size:18px}
+.fd-lg{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-3)}
+.fd-lg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.fd-lg b{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.fd-lg i{width:8px;height:8px;border-radius:50%}
+.fd-lg .z b{color:var(--ink-3);font-weight:600}
+.fd-ph .fc-pct{margin-left:auto}
+.fd-prog .fc-bar{display:flex;height:4px !important}
+/* the checks */
+.fck{display:grid;gap:8px}
+.fck > div{display:flex;align-items:center;gap:12px;min-height:54px;padding:9px 16px 9px 12px;border-radius:10px;color:var(--ink);background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.fck .ci{flex:none;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:700}
+.fck .p1 .ci{color:var(--ink-p1);background:var(--tint-p1)} .fck .gap .ci{color:var(--ink-gap);background:var(--tint-gap)} .fck .ok .ci{color:var(--ink-ok);background:var(--tint-ok)}
+.fck .ct{flex:1;min-width:0;display:grid;gap:2px;font-size:12.5px}
+.fck .ct > a{justify-self:start;color:var(--ink);font-size:13px}
+.fck .ct > span{color:var(--ink-2);line-height:1.4}
+.fck .ct > b{font-size:13px;color:var(--ink)}
+.fck .ctag{flex:none;font-size:12px;font-weight:700}
+.fck .p1 .ctag{color:var(--ink-p1)} .fck .gap .ctag{color:var(--ink-gap)}
+/* the ULD table: title + stage tabs, then the table framed like a panel */
+.fd-uh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.fd-us h4{margin:0 !important}
+.fd-tw{border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--edge-2)}
+.fd-tw .ftbl{margin:0}
+.fd-tw .ftbl tr:last-child td{border-bottom:0}
+.ftbl tr.blk td{background:var(--tint-p1)} .ftbl tr.sus td{background:var(--tint-gap)}
+#fd-tf .n{font-family:var(--f-ui);font-size:11.5px;color:var(--ink-3);margin-left:3px}
+@media (max-width:1400px){ .fd-pt b{font-size:24px} .fd-z{min-width:0;padding:4px 14px} }
+@media (max-width:1180px){ .fd-strip{grid-template-columns:1fr 1fr} .fd-route{grid-column:1 / -1} .fd-z{padding:12px 20px;border-left:0;border-top:1px solid var(--edge)} .fd-z + .fd-z{border-left:1px solid var(--edge)} }
+@media (max-width:820px){ .fdh-al{display:none} .fd-ph .fc-pct{margin-left:0} }
+.fd-mid{align-self:start;margin-top:8px;gap:10px}
+/* problem ULD rows: no fill — a 3px left edge in the issue colour (red · purple for AI to confirm) */
+.ftbl tr.blk td,.ftbl tr.sus td{background:none !important}
+.ftbl tr.blk td:first-child{box-shadow:inset 3px 0 0 var(--p1)}
+.ftbl tr.sus td:first-child{box-shadow:inset 3px 0 0 var(--gap)}
+/* "Needs attention" rows: a light tint of their colour */
+.fck .p1{background:var(--tint-p1);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p1) 22%,transparent)}
+.fck .gap{background:var(--tint-gap);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gap) 22%,transparent)}
+.fck .p1 .ci,.fck .gap .ci{background:var(--panel)}
+
+/* ── one flight v3.1 (27 Oct 2026): the fixes live on the "Needs attention" row — no separate Next step panel,
+   the flight takes the full width ── */
+.fv{grid-template-columns:minmax(0,1fr) !important}
+.fck > div{display:grid !important;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:12px;padding:12px 16px 12px 12px !important}
+.cact{grid-column:2 / -1;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid color-mix(in srgb,currentColor 0%,transparent)}
+.fck .p1 .cact{border-top-color:color-mix(in srgb,var(--p1) 20%,transparent)} .fck .gap .cact{border-top-color:color-mix(in srgb,var(--gap) 20%,transparent)}
+.cact .abtn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;font-size:12.5px;text-decoration:none}
+.cact .abtn.sec{background:var(--panel)}
+.cact .abtn.danger{color:var(--ink-p1)}
+.cact .csw{font-size:12px;color:var(--ink-3);margin-right:6px}
+/* Needs attention side by side: two cards a row (one when narrow); actions sit on the bottom so a row lines up */
+.fck{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.fck > div{grid-template-rows:auto 1fr}
+.fck > div > .cact{align-self:end}
+.fck > .ok{grid-column:1 / -1}
+@media (max-width:900px){ .fck{grid-template-columns:1fr} }

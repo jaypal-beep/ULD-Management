@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-view="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Live Map · ULD Control Console</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/console.css">
+  <link rel="stylesheet" href="../css/pages/map.css">
+  <link rel="stylesheet" href="../css/v2.css">
+  <script>
+    try { if (localStorage.getItem('uld.skin') === 'night') document.documentElement.removeAttribute('data-view'); } catch (e){}
+  </script>
+</head>
+<body>
+<div id="app" data-page="map" data-root="">
+
+  <main class="stage console" id="stage">
+    <!-- ── the airport plan: core view ───────────────────────────────── -->
+    <div class="maps" id="maps">
+      <svg id="map" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Airport plan with ULD locations"></svg>
+      <canvas id="gl" aria-label="3D view of the airport with ULD locations"></canvas>
+      <div class="pins" id="pins"></div>
+
+      <button class="kburger" id="b-kpi" type="button" aria-expanded="false" aria-controls="side" title="Core KPIs · I">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        Core KPIs
+      </button>
+
+      <div class="maplegend closed" id="maplegend">
+        <button class="mlhead" id="ml-toggle" type="button" aria-expanded="false">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          Map key &amp; overlays<span class="ch">&#9662;</span>
+        </button>
+        <div class="mlbody">
+          <div class="legend" id="legend"></div>
+          <div class="mltog" id="ml-toggles"></div>
+        </div>
+      </div>
+
+      <div class="mapctl">
+        <span class="dims" id="viewdim" role="group" aria-label="Map view dimension"></span>
+        <button class="rbtn" id="b-reset" type="button" title="Whole airport, north up, no selection · R"><span class="g">&#8634;</span>Reset view</button>
+        <span class="rotgrp" role="group" aria-label="Rotate the view">
+          <button class="rotb" id="b-rotl" type="button" aria-label="Rotate view left" title="Rotate view left · [">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button class="rotb" id="compass" type="button" aria-label="North indicator — click to face north" title="North · click to face north">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
+              <g id="compass-n"><path d="M12 3.5L15.2 12H8.8z" fill="var(--p1)"/><path d="M12 20.5L8.8 12h6.4z" fill="currentColor" opacity=".5"/></g>
+            </svg>
+          </button>
+          <button class="rotb" id="b-rotr" type="button" aria-label="Rotate view right" title="Rotate view right · ]">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          </button>
+        </span>
+        <button class="mapfs" id="b-mapfs" type="button" title="Expand the map to the full window · E">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 00-2 2v3M16 3h3a2 2 0 012 2v3M8 21H5a2 2 0 01-2-2v-3M16 21h3a2 2 0 002-2v-3"/></svg>
+          <span id="mapfs-l">Expand map</span>
+        </button>
+      </div>
+      <div class="mapctl2">
+        <span class="dlbl">Lens</span>
+        <span class="dims" id="dims" role="group" aria-label="Map lens"></span>
+      </div>
+
+      <div class="mapnote" id="mapnote"></div>
+
+      <!-- Core KPIs drawer -->
+      <aside class="side" id="side" aria-label="Core KPIs">
+        <header>
+          <h2>Core KPIs</h2>
+          <button class="xbtn kclose" id="kpi-x" type="button" aria-label="Close Core KPIs" title="Close · Esc">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+          <div class="khint" id="khint">—</div>
+        </header>
+        <div class="kgrid" id="kgrid"></div>
+      </aside>
+    </div>
+
+    <aside class="inspector" id="inspector" aria-live="polite"></aside>
+  </main>
+
+  <!-- ── map exceptions queue, linked to the map ─────────────────────── -->
+  <section class="queue" aria-labelledby="h-q">
+    <header>
+      <span class="flbl">Priority</span>
+      <span class="seg sm" id="filters" role="group" aria-label="Priority filter"></span>
+      <div class="sp"></div>
+      <span class="cnt" id="qcnt">—</span>
+      <h2 id="h-q">Map exceptions</h2>
+      <span class="seg sm" id="qtabs" role="group" aria-label="Exception type"></span>
+    </header>
+    <div class="qwrap" id="qwrap">
+      <button class="qnav prev" id="qprev" type="button" aria-label="Previous cards">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="qscroll" id="qscroll"></div>
+      <button class="qnav next" id="qnext" type="button" aria-label="Next cards">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+  </section>
+</div>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>window.PAGE = { crumb:['Live Map'], ctl:'<button class="cbtn" id="b-queue" type="button" aria-pressed="true" title="Show or hide the exceptions queue · Q">Queue</button>' };</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+<script src="../data/master.js"></script>
+<script src="../data/ulds.js"></script>
+<script src="../data/ops.js"></script>
+<script src="../data/map.js"></script>
+<script src="../js/nav-config.js"></script>
+<script src="../js/session.js"></script>
+<script src="../js/render.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/shell.js"></script>
+<script src="../js/inventory.js"></script>
+<script src="../js/priority.js"></script>
+<script src="../js/queue.js"></script>
+<script src="../js/pages/map3d.js"></script>
+<script src="../js/pages/map.js"></script>
+</body>
+</html>

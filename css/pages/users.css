@@ -1,0 +1,35 @@
+/* ── User Management ─────────────────────────────────────────────────
+   The ULD Registry frame (uld-list.css + the standard tabs and filter bar in
+   components.css). Specific here: the person cell, the avatar, the form. */
+.us-tbl td{vertical-align:middle}
+.us-tbl .sub{display:block;font-size:11.5px;color:var(--ink-3)}
+.us-tbl .sub b.p1{color:var(--ink-p1)}
+.us-tbl tr[data-off] td{opacity:.6}
+.us-tbl .p2{color:var(--ink-p2,var(--ink))}
+.uwho{display:flex;align-items:center;gap:10px;min-width:0}
+.uwho b{font-weight:700}
+.uav{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font:700 11px var(--f-mono);font-style:normal;
+  color:color-mix(in srgb,var(--cc,var(--cat-grey)) 80%,var(--ink));background:color-mix(in srgb,var(--cc,var(--cat-grey)) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc,var(--cat-grey)) 32%,transparent)}
+.uav.lg{width:38px;height:38px;font-size:13px}
+.insp .ihp{display:flex;align-items:center;gap:11px;min-width:0}
+#us-det .iid{font:700 16px/1.2 var(--f-ui);letter-spacing:0}
+#us-det .iverdict .vi{font-size:11px}
+.p1{color:var(--ink-p1)}
+/* invite / edit form */
+.ufrm .isec{display:grid;gap:10px}
+.ufrm .fld .lbl{display:flex;align-items:center;justify-content:space-between}
+.ufrm .fhint{margin:0;font-size:11.5px;line-height:1.45;color:var(--ink-2)}
+.ferr{font-size:11px;font-weight:700;color:var(--ink-p1)}
+.flink{border:0;background:none;padding:0;font:700 11.5px var(--f-ui);letter-spacing:0;text-transform:none;color:var(--accent);cursor:pointer}
+.tchks{display:flex;flex-wrap:wrap;gap:6px}
+.tchk{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge-2);font-size:11.5px;font-weight:500;cursor:pointer;transition:box-shadow .15s}
+.tchk:hover{box-shadow:inset 0 0 0 1px var(--ink-3)}
+.tchk.on{background:var(--accent-bg);box-shadow:inset 0 0 0 1.5px var(--accent);font-weight:700}
+.tchk input{accent-color:var(--accent);margin:0}
+.fwhy{min-height:14px;font-size:11px;font-weight:700;color:var(--ink-p1)}
+.fwhy:empty{display:none}
+@media (max-width:1180px){ .us-tbl th:nth-child(4),.us-tbl td:nth-child(4){display:none} }
+@media (max-width:820px){ .us-tbl th:nth-child(3),.us-tbl td:nth-child(3),.us-tbl th:nth-child(5),.us-tbl td:nth-child(5){display:none} }
+/* people who need action get the state edge, not a tinted row (27 Oct 2026): locked red · needs review / invite expired amber */
+.us-tbl tr[data-st="p1"] td:first-child{box-shadow:inset 3px 0 0 var(--p1)}
+.us-tbl tr[data-st="p2"] td:first-child{box-shadow:inset 3px 0 0 var(--p2)}

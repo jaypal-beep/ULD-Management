@@ -1,0 +1,236 @@
+/* ── Alerts & Exceptions ─────────────────────────────────────────────
+   Two steps — overview, then one alert (shared pattern in worklist.css).
+   Overview: seven tiles (all + six categories) · status switch · cards.
+   One alert: what happened · response time · evidence · the ULD now ·
+   timeline (left) · question, recommended, acknowledge, fix, other (right).
+   Board, history and gate styles come from workshop.css. */
+#ov .iov-k{grid-template-columns:repeat(7,minmax(0,1fr))}
+.iov-bar .sp{flex:1}
+.iov-bar .seg .n{font-family:var(--f-mono);font-size:11.5px;color:var(--ink-3);margin-left:3px}
+.iov-bar .seg [aria-pressed="true"] .n{color:inherit}
+.iov-bar .wsrch input{width:200px}
+.ihint{font-size:11px;color:var(--ink-3)}
+.iq-empty b.none{color:var(--ink)}   /* "no matching alerts" is not good news, so not green */
+
+/* cards — four calm lines: unit + time left · what happened + severity · one fact · zone + owner.
+   No category chip (the coloured edge carries it); the fact is one line, never a paragraph. */
+.alq{gap:5px;padding:13px 14px 11px 17px;grid-template-rows:auto auto 1fr auto}
+.alq .q2{align-items:center}
+.alq .qid{font-size:15.5px}
+.alq .qid.zn{font:700 14px/1.2 var(--f-ui)}
+.alq .q2 .qdue{margin-left:auto}
+.alq .q1{margin-top:2px}
+.alq .q1 .qty{margin:0;font-size:12.5px;font-weight:700;color:var(--ink)}
+/* severity = the shared status chip in the FRD 13 words (Critical red, High amber, Medium blue) */
+.alq .qsev{margin-left:auto;flex:none}
+.alq .q3,.alq .qu{display:block;font-size:11.5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset}
+.alq .q3{color:var(--ink-3)}
+.alq .qu{font-weight:600}
+.alq .q4{margin-top:4px}
+.alq .qdue.ok{color:var(--ink-ok)}
+.alq .qown{flex:none;font-size:11px;font-weight:700;color:var(--ink-ok);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.alq .qown.none{color:var(--ink-p2)}
+.alq.closed{cursor:default}
+.alq.closed:hover{transform:none}
+.alq.closed .go{opacity:1;text-decoration:none}
+
+/* one alert */
+/* the alert view (scoped to #av — .av is also the profile picture in the header) */
+#av.av{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;height:calc(var(--vh) - var(--top-h) - 24px)}
+#av.av[hidden]{display:none}
+#av.av > .panel{min-height:0}
+.ihd .ihd-id.zn{font:700 18px/1.15 var(--f-ui) !important}
+.am-b{flex:1;min-height:0;overflow-y:auto;padding:0 16px 16px;display:grid;gap:16px;align-content:start;grid-auto-rows:max-content}
+.aresp{display:grid;gap:10px;padding:12px 14px;border-radius:var(--r-card);background:var(--card)}
+.asteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.asteps li{position:relative;display:grid;gap:2px;padding-left:22px}
+.asteps li i{position:absolute;left:0;top:1px;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--edge-2);background:var(--panel)}
+.asteps li b{font-size:12px} .asteps li span{font-size:11.5px;color:var(--ink-3);line-height:1.35}
+.asteps li.done i{background:var(--ok);box-shadow:none}
+.asteps li.done i::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--on-solid)}
+.asteps li.now i{box-shadow:inset 0 0 0 4px var(--accent)} .asteps li.now b{color:var(--accent)}
+.asteps li.late i{box-shadow:inset 0 0 0 4px var(--p1)} .asteps li.late b,.asteps li.late span{color:var(--ink-p1)}
+.abar{height:6px;border-radius:3px;background:var(--edge);overflow:hidden}
+.abar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.abar.p2 i{background:var(--p2)} .abar.p1 i{background:var(--p1)}
+.aunit{display:grid;gap:10px;padding:12px 14px;border-radius:var(--r-card);background:var(--card)}
+.ichips{display:flex;flex-wrap:wrap;gap:5px}
+.averd{font-size:12px;font-weight:700}
+.averd.ok{color:var(--ink-ok)} .averd.warn{color:var(--ink-p2)} .averd.no{color:var(--ink-p1)} .averd.busy{color:var(--ink-p3)}
+.afacts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.afacts > div{display:grid;gap:2px;min-width:0}
+.afacts span{font-size:11px;color:var(--ink-3)} .afacts b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am-b .whist li{grid-template-columns:90px minmax(0,1fr) auto}
+
+/* next step */
+.ad-b{display:grid;gap:14px;align-content:start;grid-auto-rows:max-content;overflow-y:auto;padding:0 16px 16px}
+.aown{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--r-card);background:var(--card);font-size:12px}
+.aown .dot{flex:none;width:10px;height:10px;margin-top:3px;border-radius:50%;background:var(--ok)}
+.aown span{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+
+/* tiles use the shared spacing (worklist.css); seven of them, so the long titles may wrap */
+@media (max-width:1600px){ #ov .itile .tl{font-size:11px;letter-spacing:.05em} }   /* seven titles on one row stay on one line */
+@media (max-width:1420px){ #ov .iov-k{grid-template-columns:repeat(4,minmax(0,1fr))} #ov .itile .tl{font-size:11px;letter-spacing:var(--ls-lbl)} }
+@media (max-width:1400px){ #av.av{grid-template-columns:minmax(0,1fr) 340px} .afacts{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:1180px){
+  #ov .iov-k{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #av.av{grid-template-columns:1fr;height:auto} #av.av > .panel{min-height:auto}
+  .iov-bar{flex-wrap:wrap}
+}
+@media (max-width:820px){
+  #ov .iov-k{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .iov-bar .seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap} .iov-bar .seg .fbtn{flex:none}
+  .iov-bar .wsrch{width:100%} .iov-bar .wsrch input{width:100%} .ihint{display:none}
+  .asteps{grid-template-columns:1fr} .aev.two{grid-template-columns:1fr} .afacts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* the right panel uses the shared building blocks in worklist.css (.aclk .anxs .afr .agobtn) */
+
+/* ── alert card v3 (27 Oct 2026) — the flight card's structure and spacing (css/pages/flights.css): white card, one grey
+   edge drawn above the content, 16px inset, a hairline before the columns and before the footer ── */
+#al-body .icards{grid-template-columns:repeat(auto-fill,minmax(300px,1fr)) !important;gap:12px !important}
+.iqc.alc{display:flex !important;flex-direction:column;gap:0 !important;padding:0 !important;border-radius:12px;background:var(--panel) !important;box-shadow:none !important;cursor:pointer;
+  transition:box-shadow .2s ease,transform .2s cubic-bezier(.2,.7,.3,1) !important}
+.iqc.alc::before{display:none !important}
+.iqc.alc::after{content:'';position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px var(--edge-2);transition:box-shadow .2s ease}
+.iqc.alc:not(.closed):hover{transform:translateY(-3px) !important;box-shadow:0 12px 28px -14px var(--btn-pri-glow),0 2px 6px -2px rgba(var(--shade) / .08) !important}
+.iqc.alc:not(.closed):hover::after{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.iqc.alc:focus-visible::after{box-shadow:inset 0 0 0 2px var(--accent)}
+.iqc.alc.closed{cursor:default}
+/* top: icon tile · type · severity (the flight card's airline tile · flight · time chip) */
+.ac-top{display:flex;align-items:center;gap:10px;padding:14px 16px 0}
+.ac-ic{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--ink-2);background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);transition:transform .25s cubic-bezier(.2,.7,.3,1)}
+.alc:not(.closed):hover .ac-ic{transform:scale(1.06)}
+.ac-ty{flex:1;min-width:0;font-size:14.5px;font-weight:700;line-height:1.25;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ac-top .qsev{flex:none;margin:0 !important}
+/* unit · zone, then the one fact */
+.ac-u{display:flex;align-items:baseline;gap:8px;min-width:0;padding:14px 16px 0}
+.ac-u .qid{font:700 15.5px var(--f-mono);letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+.ac-u .qid.zn{font:700 15px var(--f-ui)}
+.ac-z{min-width:0;font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-z::before{content:'· '}
+.ac-f{display:block;padding:4px 16px 0;font-size:12.5px;line-height:1.4;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-f.u{color:var(--ink-p2);font-weight:600}
+/* number-first columns (the flight card's Loaded · Built-up · Assigned) */
+.ac-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 16px 0;padding-top:12px;border-top:1px solid var(--rule)}
+.ac-st > span{display:grid;gap:2px;min-width:0}
+.ac-st > span + span{padding-left:10px;border-left:1px solid var(--rule)}
+.ac-st b{font-size:15px;font-weight:800;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ac-st em{font-style:normal;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-st .p1 b{color:var(--ink-p1)} .ac-st .p2 b{color:var(--ink-p2)}
+/* footer: who owns it · Open → */
+.ac-foot{display:flex;align-items:center;gap:10px;min-height:42px;margin-top:auto;padding:10px 16px;border-top:1px solid var(--rule);font-size:12.5px}
+.ac-st + .ac-foot,.ac-f + .ac-foot{margin-top:14px}
+.ff-ok{font-weight:600;color:var(--ink-ok);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ff-na{font-weight:600;color:var(--ink-p2);white-space:nowrap}
+.ff-by{color:var(--ink-3)}
+.ac-foot .go{margin-left:auto;flex:none;font-weight:700;color:var(--accent);text-decoration:none}
+.ac-foot .go i{display:inline-block;font-style:normal;transition:transform .2s cubic-bezier(.2,.7,.3,1)}
+.alc:not(.closed):hover .ac-foot .go i,.ac-foot a.go:hover i{transform:translateX(4px)}
+@media (prefers-reduced-motion:reduce){ .iqc.alc:hover,.alc:hover .ac-ic{transform:none !important} }
+
+/* ── alert card v3.1 refine (27 Oct 2026) ── */
+/* icon tile = the flight card's airline tile: the theme primary, white mark, a soft glow */
+.ac-ic{color:var(--btn-pri-ink) !important;background:var(--btn-pri) !important;box-shadow:0 2px 6px -2px var(--btn-pri-glow) !important;transition:transform .25s cubic-bezier(.2,.7,.3,1),box-shadow .25s}
+.alc:not(.closed):hover .ac-ic{transform:scale(1.06);box-shadow:0 6px 14px -4px var(--btn-pri-glow) !important}
+/* every card's rows start on the same line, whether the type takes one line or two */
+.ac-top{min-height:38px;box-sizing:content-box;align-items:center}
+/* the unit is the subject */
+.ac-u .qid{font-size:16px}
+/* the fact may take two lines rather than being cut */
+.ac-f{white-space:normal !important;display:-webkit-box !important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
+/* hover: a Critical card's severity dot pulses */
+.alc:not(.closed):hover .qsev.p1 i{animation:ac-pulse 1.4s ease-out infinite}
+@keyframes ac-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--p1) 55%,transparent)} 100%{box-shadow:0 0 0 6px transparent}}
+@media (prefers-reduced-motion:reduce){ .alc:hover .qsev.p1 i{animation:none} }
+.ac-f{height:2.8em;min-height:0 !important;box-sizing:content-box}   /* exactly two lines, so the columns line up across a row */
+.ac-f{line-height:17.5px !important;height:35px}   /* fixed line box — the ⏱ emoji made urgent lines taller */
+.ac-u{height:22px;align-items:center !important} .ac-u .qid,.ac-u .qid.zn,.ac-z{line-height:22px}   /* a zone name (UI font) and a ULD ID (mono) take the same row height */
+
+/* ── alert card v3.2: unit row + fact panel (27 Oct 2026) ── */
+/* unit left, zone right with a pin — the flight card's "Departure · Bay … / aircraft" row */
+.ac-u{justify-content:space-between}
+.ac-z{display:inline-flex;align-items:center;gap:4px;flex:none;max-width:55%;font-size:12.5px;color:var(--ink-3)}
+.ac-z::before{content:none !important}
+.ac-z svg{flex:none;color:var(--ink-3)}
+/* the fact: a soft panel, icon + up to two lines, fixed height so every card lines up */
+.ac-f{display:flex !important;align-items:center;gap:8px;height:52px !important;box-sizing:border-box;margin:10px 16px 0;padding:8px 12px !important;border-radius:8px;
+  background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);font-size:12.5px;color:var(--ink-2);white-space:normal !important;-webkit-line-clamp:unset}
+.ac-f > svg{flex:none;color:var(--ink-3)}
+.ac-f > span{min-width:0;line-height:17.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ac-f.u{background:var(--tint-p2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p2) 25%,transparent);color:var(--ink-p2);font-weight:600}
+.ac-f.u > svg{color:var(--ink-p2)}
+.ac-f.ok > svg{color:var(--ink-ok)}
+
+/* severity filter: the shared segmented switch; each severity carries a small dot in its colour */
+#al-sev .fbtn i{width:7px;height:7px;border-radius:50%;flex:none;background:var(--ink-3)}
+#al-sev .fbtn.sv-p1 i{background:var(--p1)} #al-sev .fbtn.sv-p2 i{background:var(--p2)} #al-sev .fbtn.sv-p3 i{background:var(--p3)}
+.iov-bar #al-sev{margin-left:8px}
+/* fact panel, compact (27 Oct 2026): one line, 34px — full text stays on hover */
+.ac-f{height:34px !important;padding:0 10px !important;gap:7px;border-radius:7px}
+.ac-f > svg{width:14px;height:14px}
+.ac-f > span{display:block;-webkit-line-clamp:unset;white-space:nowrap;text-overflow:ellipsis}
+
+/* ── one alert v2 (27 Oct 2026): the flight view's language — one-line header with the category icon tile ·
+   a soft strip (unit + zone · alert ID · raised · routed to · category) · what happened on a tinted panel ·
+   numbered response steps on one line · evidence beside the ULD now · a dotted timeline ── */
+.axh{gap:12px !important}
+.axh .ac-ic{width:36px;height:36px}
+.axh .ihd-1{flex-wrap:nowrap;min-width:0}
+.axh-t{margin:0;font:700 19px/1.2 var(--f-ui) !important;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.axh-t::before{display:none !important}
+.axh .qsev{flex:none}
+.axh-own{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.axh-own.ok{color:var(--ink-ok);background:var(--tint-ok)} .axh-own.na{color:var(--ink-p2);background:var(--tint-p2)} .axh-own.p1{color:var(--ink-p1);background:var(--tint-p1)}
+.am-b{gap:20px !important}
+/* the strip */
+.ax-strip{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr));align-items:center;border-radius:12px;background:var(--card)}
+.ax-unit{display:grid;gap:5px;min-width:0;padding:16px 20px}
+.ax-unit > a,.ax-unit > b{justify-self:start;font:700 22px/1.1 var(--f-mono);letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+.ax-unit > b{font-family:var(--f-ui)}
+.ax-unit em{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:12.5px;color:var(--ink-3)}
+.ax-z{display:grid;gap:4px;min-width:0;padding:4px 18px;border-left:1px solid var(--edge)}
+.ax-z b{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ax-z em{font-style:normal;font-size:12px;color:var(--ink-3)}
+/* what happened */
+.ax-what{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.ax-what > svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--accent)}
+.ax-what > div{display:grid;gap:8px;min-width:0}
+.ax-what p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink-2)} .ax-what p b{color:var(--ink)}
+.ax-what .urg{display:inline-flex;align-items:center;gap:6px;justify-self:start;padding:5px 10px;border-radius:7px;font-size:12.5px;font-weight:700;color:var(--ink-p2);background:var(--tint-p2)}
+/* response steps: numbered nodes on one line, joined */
+.ax-steps{list-style:none;margin:0;padding:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.ax-steps li{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:center}
+.ax-steps li:not(:last-child)::after{content:'';position:absolute;left:38px;right:4px;top:13px;border-top:2px dashed var(--edge-2);z-index:0}
+.ax-steps li.done:not(:last-child)::after{border-top-style:solid;border-top-color:var(--ok)}
+.ax-steps i{grid-row:1 / span 2;align-self:start;position:relative;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--f-ui);font-style:normal;color:var(--ink-3);background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--edge-2)}
+.ax-steps b{position:relative;z-index:1;justify-self:start;padding-right:8px;font-size:13px;background:var(--panel)}
+.ax-steps span{font-size:12px;color:var(--ink-3);line-height:1.35}
+.ax-steps .done i{color:var(--on-solid);background:var(--ok);box-shadow:none}
+.ax-steps .now i{color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)} .ax-steps .now b{color:var(--accent)}
+.ax-steps .late i{color:var(--ink-p1);background:var(--tint-p1);box-shadow:inset 0 0 0 2px var(--p1)} .ax-steps .late b,.ax-steps .late span{color:var(--ink-p1)}
+.ax-steps + .anote{margin-top:8px}
+/* evidence beside the ULD now */
+.ax-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+.ax-ev .aev{grid-template-columns:minmax(0,1fr)} .ax-ev .aev.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ax-ev .stillsvg{border-radius:12px}
+.ax-ev figcaption{font-size:12px}
+.ax-card{display:grid;gap:12px;padding:14px 16px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.ax-card .averd{display:grid;gap:2px;padding:10px 12px;border-radius:8px;font-weight:400}
+.ax-card .averd b{font-size:13px;font-weight:700} .ax-card .averd span{font-size:12.5px;color:var(--ink-2)}
+.ax-card .averd.ok{background:var(--tint-ok)} .ax-card .averd.warn{background:var(--tint-p2)} .ax-card .averd.no{background:var(--tint-p1)} .ax-card .averd.busy{background:var(--card)}
+.ax-dl{margin:0;display:grid}
+.ax-dl > div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--rule);font-size:12.5px}
+.ax-dl dt{color:var(--ink-3)} .ax-dl dd{margin:0;font-weight:600;color:var(--ink);text-align:right}
+/* the alert's timeline: dots on a line, newest first */
+.ax-tl{list-style:none;margin:0;padding:0 0 0 4px;display:grid}
+.ax-tl li{position:relative;display:grid;gap:2px;padding:0 0 14px 22px}
+.ax-tl li::before{content:'';position:absolute;left:4px;top:14px;bottom:-2px;border-left:2px solid var(--rule)}
+.ax-tl li:last-child{padding-bottom:0} .ax-tl li:last-child::before{display:none}
+.ax-tl i{position:absolute;left:0;top:4px;width:10px;height:10px;border-radius:50%;background:var(--panel);box-shadow:inset 0 0 0 2px var(--ink-3)}
+.ax-tl li:first-child i{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-dim)}
+.ax-tl .x{font-size:13px;font-weight:600;color:var(--ink)}
+.ax-tl .who{font-size:12px;color:var(--ink-3)}
+@media (max-width:1400px){ .ax-unit{padding:14px 14px} .ax-z{padding:4px 12px} .ax-unit > a,.ax-unit > b{font-size:18px} }
+@media (max-width:820px){ .ax-strip{grid-template-columns:1fr 1fr} .ax-unit{grid-column:1 / -1} .ax-steps{grid-template-columns:1fr} .ax-steps li::after{display:none} .axh-t{font-size:16px !important} }
+.ax-z b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}

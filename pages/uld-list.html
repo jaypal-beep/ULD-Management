@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-view="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>ULD Registry · ULD Control Console</title>
+  <!-- FRD: FR-001–007 identity & validation · FR-021 location hierarchy · FR-027 source & confidence · FR-040 inventory by
+       ID, owner, type, location, custodian, status · FR-003 / BR-015 owner · operator · custodian · BR-003 allocatable verdict ·
+       BR-006 reason dialog · FR-024 manual fallback · FR-047 adjustment -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/uld-list.css">
+  <link rel="stylesheet" href="../css/v2.css">
+  <script>
+    try { if (localStorage.getItem('uld.skin') === 'night') document.documentElement.removeAttribute('data-view'); } catch (e){}
+  </script>
+</head>
+<body>
+<div id="app" data-page="uld-list" data-root="">
+  <main class="stage" id="stage">
+    <div class="reg" id="reg">
+
+      <section class="panel reg-main" aria-labelledby="h-reg">
+        <header>
+          <h2 id="h-reg">ULD Registry</h2>
+          <span class="hint" id="reg-hint">—</span>
+          <span class="sp"></span>
+          <button class="abtn" type="button" id="b-export">Export CSV</button>
+          <button class="abtn prim" type="button" id="b-register">+ Register ULD</button>
+        </header>
+        <div class="pbody reg-body">
+          <!-- tabs: the dashboard groups -->
+          <div class="rtabs" id="views" role="tablist" aria-label="ULD groups"></div>
+          <!-- toolbar: search, then filters -->
+          <div class="rbar">
+            <label class="bigsearch" title="Search by ULD ID, flight, zone or owner — IDs tolerant to O/0, I/1, B/8, S/5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              <input id="rq" type="search" placeholder="Search ULD ID, flight or zone — e.g. AKE 12345 EK" autocomplete="off" aria-label="Search ULD ID, flight, zone or owner">
+              <kbd class="rkey" title="Press Enter on a full ID to open its ULD 360°">Enter ↵</kbd>
+            </label>
+            <div class="rfil" id="filters-bar"></div>
+          </div>
+          <div class="chips" id="chips"></div>
+          <div class="bulk" id="bulk" hidden></div>
+          <div class="tblwrap" id="tblwrap"></div>
+          <div class="pager" id="pager"></div>
+        </div>
+      </section>
+
+      <aside class="panel insp" id="insp" aria-label="ULD summary" hidden></aside>
+    </div>
+  </main>
+</div>
+
+<script>window.PAGE = { crumb:['ULD Registry'] };</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+<script src="../data/master.js"></script>
+<script src="../data/ulds.js"></script>
+<script src="../data/flights.js"></script>
+<script src="../data/ops.js"></script>
+<script src="../data/events.js"></script>
+<script src="../js/persist.js"></script>
+<script src="../js/nav-config.js"></script>
+<script src="../js/session.js"></script>
+<script src="../js/render.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/shell.js"></script>
+<script src="../js/inventory.js"></script>
+<script src="../js/uldactions.js"></script>
+<script src="../js/workshop.js"></script>
+<script src="../js/priority.js"></script>
+<script src="../js/vision.js"></script>
+<script src="../js/pages/uld-list.js"></script>
+</body>
+</html>

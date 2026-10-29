@@ -1,0 +1,143 @@
+/* ── Live Map: SVG plan styling ────────────────────────────────────
+   Strokes never scale with zoom, so the plan stays crisp at every level. */
+#map *{vector-effect:non-scaling-stroke}
+#map pattern *,#map marker *{vector-effect:none}
+
+/* massing */
+#map .grass{fill:url(#mown)}
+#map .rwy{fill:var(--m-taxi)}
+#map .rwy-cl{stroke:var(--m-mark);stroke-width:2;stroke-dasharray:14 12;fill:none}
+#map .rwy-th{fill:var(--m-mark)}
+#map .twy{fill:var(--m-taxi);stroke:var(--m-shoulder);stroke-width:3}
+#map .twy-cl{stroke:var(--m-line);stroke-width:1.4;fill:none}
+#map .apron{fill:var(--m-apron)}
+#map .road{fill:var(--m-road)}
+#map .yard{fill:var(--m-apron);opacity:.85}
+#map .bldg{fill:var(--m-bldg);stroke:var(--edge-2);stroke-width:1}
+#map .bldg.pier{fill:var(--m-bldg-2)}
+#map .roof{fill:var(--m-roof);opacity:.85}
+#map .stand{fill:none;stroke:var(--m-line);stroke-width:1.2}
+#map .stand-n{fill:var(--ink-3);font-family:var(--f-mono);font-weight:700}
+#map .bname{font-size:calc(var(--k,1) * 13px)}
+#map .cam .cs{transform:scale(var(--ck,1))}
+#map .bname{fill:var(--ink-3);font-family:var(--f-ui);font-weight:700;letter-spacing:0;text-transform:none;opacity:.7}
+
+/* zones */
+#map .zn{cursor:pointer;transition:opacity .2s}
+#map .zn .zfill{transition:fill-opacity .2s}
+#map .zn .zedge{fill:none;stroke:var(--edge-2);stroke-width:1.2;stroke-dasharray:5 4}
+#map .zn:hover .zedge{stroke:var(--accent);stroke-dasharray:none}
+#map .zn.hl .zedge{stroke:var(--accent);stroke-width:2;stroke-dasharray:none}
+#map .zn.sel .zedge{stroke:var(--accent);stroke-width:2.6;stroke-dasharray:none}
+#map .zn.dim,#map .tk.dim{opacity:.22}
+#map .zn .hatch{fill:url(#hatch);pointer-events:none}
+
+/* ULD tokens: true-shape top views (fill = the colour dimension) */
+#map .tk{cursor:pointer;transition:opacity .2s}
+#map .tk .bd{stroke:rgba(8,16,24,.45);stroke-width:.7}
+#map .tk .contour{fill:rgba(8,16,24,.2)}                 /* the contoured overhang of an LD3 */
+#map .tk .door{stroke:rgba(255,255,255,.8);stroke-width:1}
+#map .tk .reefer{fill:#2B3440}
+#map .tk .rib{fill:none;stroke:rgba(8,16,24,.3);stroke-width:.6}
+#map .tk .rail{fill:none;stroke:rgba(255,255,255,.6);stroke-width:.6}
+#map .tk .cargo{fill:rgba(8,16,24,.16);stroke:rgba(8,16,24,.35);stroke-width:.5}
+#map .tk .net{fill:none;stroke:rgba(8,16,24,.4);stroke-width:.45}
+#map .tk:hover .bd{stroke:var(--ink);stroke-width:1.5}
+/* lens glyphs: never colour alone */
+#map .tk .gl{fill:none;stroke:#fff;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#map .tk .gl.f{fill:#fff;stroke:none}
+#map .tk .gl.dk{stroke:var(--tk-gl-dk)} #map .tk .gl.f.dk{fill:var(--tk-gl-dk)}
+/* a missing ULD is a ghost at its last-seen position */
+#map .tk.ghost .bd{fill:none!important;stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:2 1.6}
+#map .tk.ghost > :not(.bd){display:none}
+/* camera blind spots: Tracking lens only */
+#map .zn .gapr{fill:url(#hatch);pointer-events:none;display:none}
+#map[data-lens="tracking"] .zn .gapr{display:block}
+#map .tk.sel .bd{stroke:var(--accent);stroke-width:2.8}
+#map .tkring{fill:none;stroke:var(--accent);stroke-width:2;pointer-events:none}
+
+/* operational furniture */
+#map .fu.belt{fill:var(--ink-3);fill-opacity:.55}
+#map .fu.pad{fill:var(--m-apron);stroke:var(--m-line);stroke-width:1;stroke-dasharray:3 2}
+#map .fu.bay{fill:none;stroke:var(--edge-2);stroke-width:1.1}
+#map .fu.dock{fill:var(--ink-3)}
+#map .fu.fence{fill:none;stroke:var(--ink-2);stroke-width:1.4;stroke-dasharray:5 3}
+#map .fu.tug{fill:var(--m-line);stroke:rgba(8,16,24,.5);stroke-width:.6}
+#map .fu.dolly{fill:none;stroke:var(--ink-3);stroke-width:.8}
+#map .truck .trl{fill:var(--m-bldg);stroke:var(--edge-2);stroke-width:.8}
+#map .truck .cab{fill:var(--ink-3)}
+#map .slotm{fill:none;stroke:var(--ink-3);stroke-width:.7;stroke-dasharray:2 2;opacity:.55}
+#map .furn{pointer-events:none}
+
+/* cameras */
+/* cameras are information, not warnings: neutral; a dead camera shows as a blind spot */
+#map .cam .cone{fill:var(--ink-3);fill-opacity:.09;stroke:none}
+#map .cam .cdot{fill:var(--ink-3);stroke:var(--panel);stroke-width:1}
+#map .cam.degraded .cdot{fill:var(--ink-2)}
+#map .cam.offline .cone{fill:url(#hatch);fill-opacity:1}
+#map .cam.offline .cdot{fill:var(--panel);stroke:var(--ink-2);stroke-width:1.2}
+#map .cam{cursor:help}
+
+/* movement flows */
+#map .flow{fill:none;stroke:var(--ink-2);stroke-linecap:round;stroke-dasharray:7 7;opacity:.5;
+  animation:flowmarch 1.3s linear infinite;cursor:help}
+#map .flow:hover{opacity:1;stroke:var(--accent)}
+@keyframes flowmarch{to{stroke-dashoffset:-14}}
+
+#map.lyr-nocams .cams,#map.lyr-noflows .flows{display:none}
+.pins.nolabels .zlab,.pins.noalerts .amark{display:none}
+
+/* ── 28 Oct 2026 · map overlays in the UI face (no mono), Area switch spaced from the breadcrumb ── */
+.zlab{align-items:center;padding:4px 9px;border-radius:7px;font-size:12px;font-weight:700}
+.zlab b{font-family:var(--f-ui);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;opacity:.85}
+.pmark{align-items:center;gap:4px;padding:4px 8px;border-radius:7px;font:700 11.5px/1 var(--f-ui);letter-spacing:0}
+.pmark b{font-weight:700;font-size:11px;opacity:.85}
+.xpin{font:700 11px/1 var(--f-ui);padding:3px 5px 4px}
+.mlt small{font-family:var(--f-ui);font-variant-numeric:tabular-nums}
+.topbar #zones{margin-left:14px}
+#map .bname{paint-order:stroke;stroke:var(--m-bldg);stroke-width:4px;stroke-linejoin:round}
+
+/* ── 28 Oct 2026 · inspector: one-line title + facts strip (no sub-line), white stat tiles and rows ── */
+.inspector .insp-head{gap:10px;padding:16px 16px 14px}
+.inspector .insp-head .fid{font-size:17px}
+.inspector .insp-head .fid.zt{font-family:var(--f-ui);font-size:18px;letter-spacing:-.01em}
+.ifacts{display:flex;border-radius:10px;box-shadow:inset 0 0 0 1px var(--edge);min-width:0}
+.ifacts > div{display:grid;gap:2px;min-width:0;flex:1 1 0;padding:8px 12px}
+.ifacts > div:first-child{flex-grow:1.6}
+.ifacts > div + div{border-left:1px solid var(--edge)}
+.ifacts span{font-size:11.5px;color:var(--ink-3)}
+.ifacts b{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inspector .ms{background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge);border-radius:10px;padding:10px 12px}
+.inspector .ms .k{font-size:11.5px;letter-spacing:0}
+.inspector .ms .t{font-family:var(--f-ui);font-size:18px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.inspector .insp-sec > .lbl span{font-family:var(--f-ui);font-variant-numeric:tabular-nums}
+.inspector .xrow{background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge);padding:9px 11px}
+.inspector .xrow .pri{letter-spacing:0;font-size:11.5px;font-weight:600}
+.inspector .xrow b{font-size:12.5px;font-weight:600}
+.inspector .xrow .why{font-size:12px}
+.inspector .xrow .br{font-family:var(--f-ui);font-size:12px;font-weight:600}
+.inspector .brow{font-size:12px}
+.inspector .brow .vv{font-family:var(--f-ui);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.inspector .mini .r{font-family:var(--f-ui)}
+
+/* ── 28 Oct 2026 · Core KPIs drawer: the shared KPI row (now one .kp-row) laid out 2 per row inside the
+      narrow drawer — it was squeezed into one 144px column; cards in the dashboard style (white, dot + label, UI face) ── */
+.kgrid .kp-row{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kgrid .kp{min-height:0;padding:12px 14px;gap:6px;background:var(--panel);border-radius:12px;box-shadow:inset 0 0 0 1px var(--edge)}
+.kgrid .kp:first-child{grid-column:1/-1}
+.kgrid .kp .kt{gap:7px;font-size:12.5px !important}
+.kgrid .kp .kt i{position:static;width:8px;height:8px;border-radius:50%;flex:none}
+.kgrid .kp:first-child .kt i{display:none}
+.kgrid .kp .kv,.kgrid .kp.hero .kv{font:700 24px/1 var(--f-ui);letter-spacing:-.02em}
+.kgrid .kp:first-child .kv{font-size:28px}
+.kgrid .kp .kp-s{font:600 12px var(--f-ui)}
+.kgrid .kp.alarm,.kgrid .kp.breach{background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge),inset 3px 0 0 var(--kc)}
+.kgrid .kp:hover{transform:translateY(-1px);box-shadow:inset 0 0 0 1.5px var(--accent),0 8px 18px -12px var(--btn-pri-glow)}
+.side .khint{font-size:12px}
+
+/* ── 28 Oct 2026 · map key: priority keys in the UI face on one wrapping row; overlay toggles as plain rows ── */
+.pkey{font:700 11.5px/1 var(--f-ui);letter-spacing:0;padding:4px 8px;border-radius:7px}
+.lrow.pk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px}
+.lrow.pk .lg{gap:6px}
+.mlt{background:none;box-shadow:inset 0 0 0 1px var(--edge);border-radius:9px;padding:7px 9px}
+.mlt:hover{background:var(--card)}
