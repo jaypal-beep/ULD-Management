@@ -274,15 +274,39 @@
           u.releasedH != null ? '<p class="u2-note">Returned to service ' + R.ago(u.releasedH * 60) + ' after ' + u.tatH + ' h in the workshop.</p>' : '') +
       '</div>';
   }
+  /* alert card (2 Nov 2026) — the Alerts worklist card, minus the unit (this page is the unit):
+     icon tile · type · severity chip · raised  →  what happened  →  the urgent fact  →  time left or over · target · raised  →  who has it · Handle in Alerts → */
+  var ACAT = { 'Unserviceable allocation':'damage', 'Damage detected':'damage', 'Repair SLA breach':'damage', 'Duplicate identity':'dup', 'Wrong location':'loc',
+    'Camera / sensor outage':'cam', 'Vision model drift':'cam', 'Missing ULD':'missing', 'Inventory mismatch':'missing', 'Custodian / operator mismatch':'custody', 'Inbound vs outbound operator':'custody' };
+  var AIC = {
+    damage:'<path d="M12 3l9.5 16.5h-19z"/><path d="M12 10v4M12 17.2v.3"/>',
+    dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',
+    loc:'<path d="M12 21s7-6.1 7-11.5a7 7 0 00-14 0C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    cam:'<path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M3 3l18 18"/>',
+    missing:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3M11 8.5v3M11 13.8v.2"/>',
+    custody:'<path d="M7 16l-4-4 4-4M3 12h12M17 8l4 4-4 4M21 12H9" transform="scale(.9) translate(1.3 1.3)"/>',
+    other:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.2"/>'
+  };
+  var aSvg = function(d, s){ return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var aShort = function(min){ min = Math.abs(Math.round(min)); return min < 60 ? min + ' min' : min < 1440 ? Math.round(min / 60) + ' h' : Math.round(min / 1440) + ' d'; };
   function alerts(E, mst, al){
     if (!al.length) return '<div class="u2-empty"><b>No open alerts for this ULD</b><span>New alerts for it show here and in Alerts.</span><a class="abtn" href="alerts.html">Open Alerts →</a></div>';
-    return al.map(function(a){
-      var ev = PRI.evaluate(a.type, a.ctx, a.min, a.acked);
-      return '<article class="alertcard ' + ev.p + '"><div class="r1"><span class="sev ' + ev.p + '">' + ev.sev + '</span><span class="ttl">' + a.type + '</span><span class="tm">' + R.ago(a.min) + '</span></div>' +
-        '<div class="bd">' + a.body + '</div>' + (ev.urgent ? '<div class="urg">⏱ ' + R.esc(ev.urgency) + '</div>' : '') +
-        '<div class="why">→ ' + R.esc(a.to) + (a.acked ? ' · acknowledged by ' + R.esc(a.ackBy) : '') + '</div>' +
-        '<div class="acts"><a class="abtn" href="alerts.html?id=' + a.id + '">Handle in Alerts →</a><span class="who sla' + (ev.breachIn < 0 ? ' late' : '') + '">' + ev.breach + '</span></div></article>';
-    }).join('');
+    return '<div class="u2-als">' + al.map(function(a){
+      var ev = PRI.evaluate(a.type, a.ctx, a.min, a.acked), over = ev.breachIn < 0, tone = over ? 'p1' : ev.breachIn < 15 ? 'p2' : '';
+      var col = function(v, k, cls){ return '<span' + (cls ? ' class="' + cls + '"' : '') + '><b>' + v + '</b><em>' + k + '</em></span>'; };
+      return '<article class="u2-al">' +
+        '<div class="al-top"><span class="al-ic">' + aSvg(AIC[ACAT[a.type]] || AIC.other, 17) + '</span><b class="al-ty">' + R.esc(a.type) + '</b>' +
+          '<span class="sb qsev ' + ev.p + '" title="Severity (FRD §13)"><i></i>' + ev.sev + '</span><span class="al-tm">' + R.ago(a.min) + '</span></div>' +
+        '<p class="al-bd">' + a.body + '</p>' +
+        (ev.urgent ? '<p class="al-u">' + aSvg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 15) + R.esc(ev.urgency) + '</p>' : '') +
+        '<div class="al-st">' +
+          col(aShort(ev.breachIn), over ? 'Overdue' : ev.toward === 'ack' ? 'To acknowledge' : 'To resolve', tone) +
+          col(aShort(ev.toward === 'ack' ? ev.sla.ack : ev.sla.res), 'Target') +
+          col(aShort(a.min), 'Raised') + '</div>' +
+        '<div class="al-foot"><span class="al-to">' + R.esc(a.to) + '</span>' +
+          (a.acked ? '<span class="al-ok">✓ ' + R.esc(a.assignee || a.ackBy) + '</span>' : '<span class="al-na">Not acknowledged</span>') +
+          '<a class="abtn prim" href="alerts.html?id=' + a.id + '">Handle in Alerts →</a></div></article>';
+    }).join('') + '</div>';
   }
   function audit(E, mst, al, au){
     return '<table class="tbl"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Old → new</th><th>Reason</th></tr></thead><tbody>' +

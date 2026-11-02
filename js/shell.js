@@ -19,7 +19,7 @@
   /* colour themes: Blue keeps the token set; any other colour (solid, gradient or picked) derives the accent family
      from one base colour — darkened just enough that white button text and accent text stay readable (4.5:1) */
   var THEMES = [
-    { k:'blue', n:'Blue', c:'#3068FC' }, { k:'magenta', n:'Magenta', c:'#FF33E0' }, { k:'orange', n:'Orange', c:'#FF5A30' },
+    { k:'green', n:'Green', c:'#2E7D26' }, { k:'blue', n:'Blue', c:'#3068FC' }, { k:'magenta', n:'Magenta', c:'#FF33E0' }, { k:'orange', n:'Orange', c:'#FF5A30' },
     { k:'purple', n:'Purple', c:'#8F33FC' }, { k:'pink', n:'Pink', c:'#FF3399' }, { k:'red', n:'Red', c:'#FF3333' },
     { k:'ocean', n:'Ocean', c:'#2F55B8', g:['#5E86E0', '#0F2A6E'] }, { k:'copper', n:'Copper', c:'#C0703A', g:['#E8A060', '#9A4A20'] },
     { k:'dusk', n:'Dusk', c:'#883C95', g:['#7B5FE6', '#951A44'] }, { k:'twilight', n:'Twilight', c:'#6752C0', g:['#B064EA', '#1E3F96'] },
@@ -35,14 +35,14 @@
   var fit = function(c, bg, min, to){ for (var t = 0; t <= 1; t += .02){ var m = mix(c, to, t); if (contrast(m, bg) >= min) return m; } return to; };
   var rgba = function(c, a){ return 'rgba(' + c.map(Math.round).join(',') + ',' + a + ')'; };
   function themeOf(){
-    if (theme === 'custom') return { k:'custom', n:'Custom', c:store.get('uld.themeC') || '#3068FC' };
+    if (theme === 'custom') return { k:'custom', n:'Custom', c:store.get('uld.themeC') || '#2E7D26' };
     return THEMES.filter(function(x){ return x.k === theme; })[0] || THEMES[0];
   }
   function applyTheme(){
     var h = document.documentElement, t = themeOf();
     h.removeAttribute('data-theme');
     TVARS.forEach(function(v){ h.style.removeProperty(v); });
-    if (t.k === 'blue') return;                                  /* the default: tokens.css as designed */
+    if (t.k === 'green') return;                                 /* the default: tokens.css as designed */
     var b = hx(t.c), W = [255, 255, 255], K = [0, 0, 0], day = skin === 'day', panel = day ? W : hx('#161925');
     var btn = fit(b, W, 4.5, K), V = {};
     V['--btn-pri'] = toHex(btn); V['--btn-pri-ink'] = '#FFFFFF'; V['--btn-pri-glow'] = rgba(b, .35);
@@ -62,7 +62,7 @@
     Object.keys(V).forEach(function(k){ h.style.setProperty(k, V[k]); });
   }
   var SIZES = [['xs', 'Extra small', .9], ['s', 'Small', .95], ['m', 'Default', 1], ['l', 'Large', 1.08], ['xl', 'Extra large', 1.16]];
-  var theme = store.get('uld.theme') || 'blue', fsz = store.get('uld.fs') || 'm';
+  var theme = store.get('uld.theme') || 'green', fsz = store.get('uld.fs') || 'm';
   function applyPrefs(){
     var h = document.documentElement, z = (SIZES.filter(function(x){ return x[0] === fsz; })[0] || SIZES[2])[2];
     applyTheme();
@@ -80,6 +80,7 @@
   };
 
   /* ── top bar ─────────────────────────────────────────────────────── */
+  var HOME = '<button class="home hm" type="button" data-href="dashboard.html" title="Go to the Dashboard">Dashboard</button><span class="ar ar0">›</span> ';
   var crumb = (P.crumb || []).map(function(c, i, a){
     return i === a.length - 1 ? '<b>' + c + '</b>' : c + ' <span class="ar">›</span>';
   }).join(' ');
@@ -91,7 +92,8 @@
     '<div class="brand"><span class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">' +
       '<path d="M4 15h16v5H4z"/><path d="M6 9h12v6"/><path d="M8 4h8v5"/></svg></span><div><div class="nm">ULD Control Console</div>' +
       '<div class="sub">Tracking · Inventory · Maintenance</div></div></div>' +
-    '<span class="crumb"><button class="home hm" type="button" data-href="dashboard.html" title="Home">Home</button><span class="ar ar0">›</span> ' + crumb + '</span>' +
+    /* the first crumb is the Dashboard, by name (it was "Home"); on the Dashboard itself the crumb is just its name (29 Oct 2026) */
+    '<span class="crumb">' + (page === 'dashboard' ? '' : HOME) + crumb + '</span>' +
     '<span id="zones" class="seg" hidden></span>' +
     '<div class="sp"></div>' +
     '<div class="tcount" id="tcount"></div>' +
@@ -135,7 +137,7 @@
   /* live breadcrumb: items are strings or {t, k}; k makes it a link back up */
   SHELL.crumb = function(items, onClick){
     var c = tb.querySelector('.crumb');
-    c.innerHTML = '<button class="home hm" type="button" title="Home">Home</button><span class="ar ar0">›</span> ' +
+    c.innerHTML = (page === 'dashboard' ? '' : HOME) +
       items.map(function(it, i){
         var t = typeof it === 'string' ? it : it.t;
         if (i === items.length - 1) return '<b>' + t + '</b>';
@@ -204,7 +206,7 @@
     noteT = setTimeout(function(){ note.classList.remove('on'); }, 2200);
   }
   nav.addEventListener('click', function(e){ var b = e.target.closest('.nv-i'); if (b) go(b); });
-  tb.querySelector('.home').addEventListener('click', function(){ location.href = root + 'dashboard.html'; });
+  var homeB = tb.querySelector('.home'); if (homeB) homeB.addEventListener('click', function(){ location.href = root + 'dashboard.html'; });   /* none on the Dashboard itself */
   $('b-bell').addEventListener('click', function(){ go(nav.querySelector('[data-href="alerts.html"]')); });
   /* once the page has loaded the severity engine, the bell shows open Critical + High alerts */
   function badges(){
@@ -254,37 +256,74 @@
   paintTz(); setInterval(tick, 1000);
 
   /* ── search ─────────────────────────────────────────────────────── */
+  /* results are .sres rows (not .sr — that is the screen-reader-only class in worklist.css, which hid them on half the pages) */
   var q = $('q');
-  function doSearch(){
-    var v = q.value.replace(/\s+/g, '').toUpperCase();
-    if (v.length < 2){ UI.closePop(); return; }
-    /* Enter on a full ID goes straight to its ULD 360° */
-    var hits = (M.ulds || []).filter(function(u){ return u.id.indexOf(v) >= 0; }).slice(0, 8);
-    var fl = (M.flights || []).filter(function(f){ return f.no.replace(/\s+/g, '').indexOf(v) >= 0; }).slice(0, 4);
-    /* records by their IDs: work orders, alerts, approvals, transfers, audits */
-    var key = function(x){ return (x || '').replace(/[^A-Z0-9]/gi, '').toUpperCase(); };
-    var REC = [], vk = key(v);
-    if (/^(WO|AL|AP|TR|AU|LUC)/.test(vk) || /^\d{3,}$/.test(vk)){
-      (M.workOrders || []).forEach(function(w){ if (key(w.id).indexOf(vk) >= 0) REC.push(['workshop.html?wo=' + w.id, w.id, w.defect + ' · ' + w.stage, 'Work order']); });
-      (M.alerts || []).forEach(function(a){ if (key(a.id).indexOf(vk) >= 0) REC.push(['alerts.html?id=' + a.id, a.id, a.type + (a.uld ? ' · ' + R.uldId(a.uld) : ''), 'Alert']); });
-      (M.approvals || []).forEach(function(a){ if (key(a.id).indexOf(vk) >= 0) REC.push(['admin/approvals.html?id=' + a.id, a.id, a.kind + (a.uld ? ' · ' + R.uldId(a.uld) : ''), 'Approval']); });
-      (M.transfers || []).forEach(function(t){ if (key(t.id).indexOf(vk) >= 0 || key(t.luc).indexOf(vk) >= 0) REC.push(['transfers.html?id=' + t.id, t.id, t.from + ' → ' + t.to + ' · ' + t.status, 'Transfer']); });
-      (M.auditSessions || []).forEach(function(a){ if (key(a.id).indexOf(vk) >= 0) REC.push(['audit-session.html?id=' + a.id, a.id, R.zoneName(a.zone) + ' · ' + a.status, 'Audit']); });
-      REC = REC.slice(0, 6);
+  var cmp = function(x){ return (x || '').replace(/[^A-Z0-9]/gi, '').toUpperCase(); };
+  /* OCR look-alikes: O/Q/D↔0 · I/L↔1 · S↔5 · B↔8 · Z↔2 · G↔6 */
+  var LOOK = { O:'0', Q:'0', D:'0', I:'1', L:'1', S:'5', B:'8', Z:'2', G:'6' };
+  var ocr = function(s){ return s.replace(/[OQDILSBZG]/g, function(c){ return LOOK[c]; }); };
+  /* fewest edits to turn p into some part of t */
+  function near(p, t){
+    var n = p.length, prev = [], cur, j, best = n;
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (var i = 0; i < t.length; i++){
+      cur = [0];
+      for (j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (p[j - 1] === t[i] ? 0 : 1));
+      if (cur[n] < best) best = cur[n]; prev = cur;
     }
-    var html = (REC.length ? '<div class="ph">Records · ' + REC.length + '</div>' + REC.map(function(r){
-        return '<button type="button" class="sr" data-go="' + R.esc(r[0]) + '"><b>' + R.esc(r[1]) + '</b><span>' + R.esc(r[2]) + '</span><span class="tag">' + r[3] + '</span></button>';
-      }).join('') + '<div class="psep"></div>' : '') + (fl.length ? '<div class="ph">Flights · ' + fl.length + '</div>' + fl.map(function(f){
-        return '<button type="button" class="sr" data-flight="' + f.no + '"><b>' + f.no + '</b><span>' + (f.dir === 'D' ? 'BOM → ' + f.port + ' · STD in ' : f.port + ' → BOM · STA in ') +
-          R.mins(f.t) + ' · Bay ' + f.bay + '</span><span class="tag">' + f.ulds.length + ' ULDs</span></button>';
-      }).join('') + '<div class="psep"></div>' : '') +
-      (REC.length && !hits.length ? '' : '<div class="ph">ULDs · ' + hits.length + (hits.length === 8 ? '+' : '') + '</div>') +
-      (REC.length && !hits.length ? '' : hits.length ? hits.map(function(u){
-        return '<button type="button" class="sr" data-id="' + u.id + '"><b>' + R.uldId(u.id) + '</b><span>' +
-          R.zoneName(u.zone) + (u.zone === 'FLT' ? (u.flight ? ' · ' + u.flight : '') : ' · ' + R.opsName(u.ops)) + '</span>'   /* in the air the zone already says it */ + R.serv(u.serv) + '</button>';
-      }).join('') : '<div class="empty">No ULD matches “' + R.esc(q.value) + '”. Check O/0 and I/1 — OCR often confuses them.</div>');
-    var SEP = '<div class="psep"></div>'; if (html.slice(-SEP.length) === SEP) html = html.slice(0, -SEP.length);
-    UI.pop(q.closest('.search'), html, function(b){
+    return best;
+  }
+  var SI = { uld:ICONS.box, flight:ICONS.plane, wo:ICONS.wrench, al:ICONS.alert, ap:ICONS.stamp, tr:ICONS.transfer, au:ICONS.audit, owner:ICONS.owner, zone:ICONS.map };
+  function row(k, attr, id, meta, right){
+    return '<button type="button" class="sres" ' + attr + '><i class="si">' + icon(SI[k], 14) + '</i><b>' + R.esc(id) + '</b><span>' + meta + '</span>' + (right || '') + '</button>';
+  }
+  var stag = function(t){ return '<em class="stag">' + R.esc(t) + '</em>'; };
+  function uldRow(u){
+    return row('uld', 'data-id="' + u.id + '"', R.uldId(u.id), R.esc(R.zoneName(u.zone) + (u.zone === 'FLT' ? (u.flight ? ' · ' + u.flight : '') : ' · ' + R.opsName(u.ops))), R.serv(u.serv));   /* in the air the zone already says it */
+  }
+  function flightRow(f){
+    return row('flight', 'data-flight="' + f.no + '"', f.no, (f.dir === 'D' ? 'BOM → ' + f.port + ' · STD in ' : f.port + ' → BOM · STA in ') + R.mins(f.t) + ' · Bay ' + f.bay, stag(f.ulds.length + ' ULDs'));
+  }
+  /* records by their IDs: work orders, alerts, approvals, transfers, audits */
+  function records(){
+    var out = [];
+    (M.workOrders || []).forEach(function(w){ out.push(['wo', w.id, 'workshop.html?wo=' + w.id, w.defect + ' · ' + w.stage, 'Work order']); });
+    (M.alerts || []).forEach(function(a){ out.push(['al', a.id, 'alerts.html?id=' + a.id, a.type + (a.uld ? ' · ' + R.uldId(a.uld) : ''), 'Alert']); });
+    (M.approvals || []).forEach(function(a){ out.push(['ap', a.id, 'admin/approvals.html?id=' + a.id, a.kind + (a.uld ? ' · ' + R.uldId(a.uld) : ''), 'Approval']); });
+    (M.transfers || []).forEach(function(t){ out.push(['tr', t.id, 'transfers.html?id=' + t.id, t.from + ' → ' + t.to + ' · ' + t.status, 'Transfer', t.luc]); });
+    (M.auditSessions || []).forEach(function(a){ out.push(['au', a.id, 'audit-session.html?id=' + a.id, R.zoneName(a.zone) + ' · ' + a.status, 'Audit']); });
+    return out;
+  }
+  var recRow = function(r){ return row(r[0], 'data-go="' + R.esc(r[2]) + '"', r[1], R.esc(r[3]), stag(r[4])); };
+  var sec = function(t, n, body){ return '<div class="ph"><span>' + t + '</span>' + (n != null ? '<span>' + n + '</span>' : '') + '</div>' + body; };
+
+  function doSearch(){
+    var raw = q.value.trim(), v = cmp(raw);
+    if (v.length < 2){ UI.closePop(); return; }
+    var all = (M.ulds || []).filter(function(u){ return u.id.indexOf(v) >= 0; });
+    var hits = all.slice(0, 8);
+    var fl = (M.flights || []).filter(function(f){ return cmp(f.no).indexOf(v) >= 0; }).slice(0, 4);
+    var REC = [];
+    if (/^(WO|AL|AP|TR|AU|LUC)/.test(v) || /^\d{3,}$/.test(v))
+      REC = records().filter(function(r){ return cmp(r[1]).indexOf(v) >= 0 || cmp(r[5]).indexOf(v) >= 0; }).slice(0, 6);
+    /* owners and zones by name or code: open the Registry filtered to them */
+    var lw = raw.toLowerCase(), NM = [];
+    if (raw.length >= 2){
+      (M.owners || []).forEach(function(o){ if (o.name.toLowerCase().indexOf(lw) >= 0 || o.code === v)
+        NM.push(row('owner', 'data-go="uld-list.html?owner=' + o.code + '"', o.code, R.esc(o.name) + ' · owner', stag((M.ulds || []).filter(function(u){ return u.owner === o.code; }).length + ' ULDs'))); });
+      (M.zones || []).forEach(function(z){ if (z.name.toLowerCase().indexOf(lw) >= 0 || z.short.toLowerCase().indexOf(lw) >= 0 || cmp(z.id) === v)
+        NM.push(row('zone', 'data-go="uld-list.html?zone=' + z.id + '"', z.short, R.esc(z.name), stag((M.ulds || []).filter(function(u){ return u.zone === z.id; }).length + ' ULDs'))); });
+      NM = NM.slice(0, 4);
+    }
+    var parts = [];
+    if (REC.length) parts.push(sec('Records', REC.length, REC.map(recRow).join('')));
+    if (fl.length) parts.push(sec('Flights', fl.length, fl.map(flightRow).join('')));
+    if (hits.length) parts.push(sec('ULDs', all.length, hits.map(uldRow).join('') +
+      (all.length > hits.length ? '<button type="button" class="sall" data-go="uld-list.html?q=' + encodeURIComponent(raw) + '">See all ' + all.length + ' in the ULD Registry →</button>' : '')));
+    if (NM.length) parts.push(sec('Owners & zones', null, NM.join('')));
+    if (!parts.length) parts.push(suggest(raw, v));
+    UI.pop(q.closest('.search'), parts.join('<div class="psep"></div>'), function(b){
+      if (b.dataset.fill){ q.value = b.dataset.fill; q.focus(); doSearch(); return; }
       UI.closePop();
       if (b.dataset.go){ location.href = root + b.dataset.go; return; }
       if (b.dataset.flight){
@@ -292,15 +331,44 @@
         location.href = root + 'flights.html?no=' + encodeURIComponent(b.dataset.flight); return;
       }
       location.href = root + 'uld-detail.html?id=' + encodeURIComponent(b.dataset.id);
-    });
+    }).classList.add('srch');
     pop_w();
   }
-  /* search results: at least 360 px, and starting under the search box (re-placed after widening) */
-  function pop_w(){ var p = document.querySelector('.pop'); if (!p) return; p.style.minWidth = '360px';
+  /* nothing matched: the closest IDs (OCR look-alikes first, then one or two typing slips), else real examples to try */
+  function suggest(raw, v){
+    var POOL = [], ov = ocr(v), tol = v.length <= 4 ? 1 : 2;
+    if (v.length >= 3){
+      (M.ulds || []).forEach(function(u){ POOL.push({ key:u.id, html:function(){ return uldRow(u); } }); });
+      (M.flights || []).forEach(function(f){ POOL.push({ key:cmp(f.no), html:function(){ return flightRow(f); } }); });
+      records().forEach(function(r){ POOL.push({ key:cmp(r[1]), html:function(){ return recRow(r); } }); });
+      POOL.forEach(function(p){ p.d = ocr(p.key).indexOf(ov) >= 0 ? 0 : near(v, p.key); });
+      var best = Math.min.apply(null, POOL.map(function(p){ return p.d; }).concat(tol + 1));   /* only the closest tier — one slip beats two */
+      POOL = POOL.filter(function(p){ return p.d === best; }).sort(function(a, b){ return a.key < b.key ? -1 : 1; }).slice(0, 6);
+    }
+    var head = '<div class="sempty">No match for <b>“' + R.esc(raw) + '”</b></div>';
+    if (POOL.length) return head + sec('Did you mean', null, POOL.map(function(p){ return p.html(); }).join(''));
+    var ex = [(M.ulds || [])[0] && R.uldId(M.ulds[0].id), (M.flights || [])[0] && M.flights[0].no, (M.workOrders || [])[0] && M.workOrders[0].id,
+              (M.alerts || [])[0] && M.alerts[0].id, (M.owners || [])[0] && M.owners[0].name, (M.zones || [])[0] && M.zones[0].short].filter(Boolean);
+    return head + sec('Try', null, '<div class="stry">' + ex.map(function(x){ return '<button type="button" data-fill="' + R.esc(x) + '">' + R.esc(x) + '</button>'; }).join('') + '</div>');
+  }
+  /* search results: 480 px wide, starting under the search box (re-placed after widening) */
+  function pop_w(){ var p = document.querySelector('.pop.srch'); if (!p) return;
     var z = UI.zoom(), r = q.closest('.search').getBoundingClientRect();
     p.style.left = Math.max(8, Math.min(window.innerWidth / z - p.offsetWidth - 8, r.left / z)) + 'px'; }
   q.addEventListener('input', doSearch);
   q.addEventListener('focus', doSearch);
+  /* ↑ ↓ move through the results · Enter opens the highlighted one (or the first) */
+  q.addEventListener('keydown', function(e){
+    var p = document.querySelector('.pop.srch'); if (!p) return;
+    var bs = [].slice.call(p.querySelectorAll('button')), i = bs.indexOf(p.querySelector('button.act'));
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      e.preventDefault(); if (!bs.length) return;
+      i = e.key === 'ArrowDown' ? (i + 1) % bs.length : (i <= 0 ? bs.length - 1 : i - 1);
+      bs.forEach(function(b, k){ b.classList.toggle('act', k === i); }); bs[i].scrollIntoView({ block:'nearest' });
+    } else if (e.key === 'Enter'){
+      var b = bs[i] || p.querySelector('.sres'); if (b){ e.preventDefault(); b.click(); }
+    }
+  });
 
   /* ── profile menu: who you are · language · display preferences · approvals · view as role · session ── */
   var VIEWAS_OPEN = false;
@@ -308,7 +376,7 @@
     var ic = function(d){ return '<span class="pi">' + icon(d, 15) + '</span>'; };
     var curSize = (SIZES.filter(function(x){ return x[0] === fsz; })[0] || SIZES[2]);
     var sw = function(x){ var on = theme === x.k;
-      return '<button type="button" class="ptb' + (on ? ' on' : '') + '" data-theme="' + x.k + '" role="radio" aria-checked="' + on + '" title="' + x.n + (x.k === 'blue' ? ' (default)' : '') + '">' +
+      return '<button type="button" class="ptb' + (on ? ' on' : '') + '" data-theme="' + x.k + '" role="radio" aria-checked="' + on + '" title="' + x.n + (x.k === 'green' ? ' (default)' : '') + '">' +
         '<i style="background:' + (x.g ? 'linear-gradient(180deg,' + x.g[0] + ',' + x.g[1] + ')' : x.c) + '">' + (on ? icon('<path d="M20 6L9 17l-5-5"/>', 14) : '') + '</i></button>'; };
     return '<div class="pmh"><span class="av">' + SESSION.initials + '</span><div><b>' + SESSION.user + '</b><span>' + SESSION.scope + '</span></div></div>' +
       '<div class="pms prow2"><span class="plbl">Language</span><label class="ufs psel"><select id="pf-lang" aria-label="Language"><option value="en" selected>English</option><option value="hi" disabled>हिन्दी — not in the prototype</option></select></label></div>' +
@@ -322,7 +390,7 @@
         '<div class="pthg"><span class="pthl">Gradient</span><div class="pth" role="radiogroup" aria-label="Gradient colours">' + THEMES.filter(function(x){ return x.g; }).map(sw).join('') +
           '<label class="ptb pcus' + (theme === 'custom' ? ' on' : '') + '" title="Custom colour"><i style="' + (theme === 'custom' ? 'background:' + themeOf().c : '') + '">' +
             (theme === 'custom' ? icon('<path d="M20 6L9 17l-5-5"/>', 14) : icon('<path d="M12 5v14M5 12h14"/>', 14)) + '</i>' +
-            '<input type="color" id="pf-color" value="' + (store.get('uld.themeC') || '#3068FC') + '" aria-label="Pick a custom colour"></label></div></div>' +
+            '<input type="color" id="pf-color" value="' + (store.get('uld.themeC') || '#2E7D26') + '" aria-label="Pick a custom colour"></label></div></div>' +
         (theme === 'custom' ? '<div class="pcusv"><span>Custom colour</span><b>' + themeOf().c.toUpperCase() + '</b></div>' : '') +
         '<div class="pfh"><span>Appearance</span><i class="pkey">Press <kbd>D</kbd></i></div>' +
         '<div class="pap" role="radiogroup" aria-label="Appearance">' +

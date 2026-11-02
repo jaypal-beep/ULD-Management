@@ -40,6 +40,7 @@
 
   window.NAV = [
     { sec:'Operations', items:[
+      /* the fixed dashboard before customisation is kept only as a backup: pages/dashboard_old.html, not in the menu (29 Oct 2026) */
       { k:'dashboard', label:'Dashboard', ic:'dashboard', href:'dashboard.html', built:true },
       { k:'flights', label:'Flights', ic:'plane', href:'flights.html', built:true },
       { k:'alerts', label:'Alerts & Exceptions', ic:'alert', href:'alerts.html', badge:'alerts', built:true }

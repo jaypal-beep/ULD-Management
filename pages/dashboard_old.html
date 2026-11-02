@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en" data-view="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Dashboard (old) · ULD Control Console</title>
+  <!-- FRD: FR-70 live inventory · FR-71 distribution (no map, PRD A19) · FR-72 flight view (aircraft level + search) · FR-040/046 ownership & custody · FR-73 maintenance ·
+       FR-74 reconciliation · FR-60–66 + §13 alerts · FR-044 ageing · BR-003, BR-005, BR-006, BR-010, BR-011 · AC-014, AC-016 -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/dashboard.css">
+  <link rel="stylesheet" href="../css/v2.css">
+  <script>
+    /* paint the saved skin before first render so night users get no white flash */
+    try { if (localStorage.getItem('uld.skin') === 'night') document.documentElement.removeAttribute('data-view'); } catch (e){}
+  </script>
+</head>
+<body>
+<div id="app" data-page="dashboard-old" data-root="">
+
+  <main class="stage" id="stage">
+    <!-- page header: title on the left, the live status of the figures on the right -->
+    <header class="dhd">
+      <div class="dhd-t">
+        <h1>Dashboard (old)</h1>
+      </div>
+      <!-- NFR: refreshes on the interval set in Thresholds Management (default 10 s) -->
+      <div class="dhd-a">
+        <span class="live" id="live"><i></i>Live</span>
+        <span class="upd" id="kpi-upd" aria-live="off"><span>Updated <b id="upd-t">—</b></span><span class="upd-n" id="upd-n"></span></span>
+        <button class="rbtn" type="button" id="upd-p" aria-pressed="false">Pause</button>
+      </div>
+    </header>
+    <div class="dash">
+
+      <!-- ── live inventory (FR-70, AC-016): one summary card of figures ── -->
+      <section class="panel a-kpi" aria-labelledby="h-kpi">
+        <h2 id="h-kpi" class="vh">Live inventory</h2>
+        <div class="pbody">
+          <div class="comp" id="kpis"></div>
+        </div>
+      </section>
+
+      <!-- ── needs attention: FRD §13 alerts + vision reviews + approvals,
+           one list, one acknowledge — right column, in view without scrolling ── -->
+      <section class="panel a-alerts" aria-labelledby="h-al">
+        <div class="inner">
+          <header class="ch">
+            <div class="ch-t"><h2 id="h-al">Needs attention</h2></div>
+            <div class="ch-a"><label class="zsel" id="al-sevw"><span class="sr">Severity</span><select id="al-sev" aria-label="Severity"></select></label><label class="zsel" id="al-catw"><span class="sr">Alert type</span><select id="al-cat" aria-label="Alert type"></select></label><span class="seg sm" id="al-kind" role="group" aria-label="Item type"></span><span class="al-pos" id="al-pos" aria-live="polite"></span><span class="al-nav"><button type="button" class="al-pv" id="al-prev" aria-label="Previous cards" title="Previous"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" class="al-pv" id="al-next" aria-label="Next cards" title="Next"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button></span></div>
+          </header>
+          <span class="seg sm" id="al-tabs" role="group" aria-label="Task filter" hidden></span>
+          <div class="pbody scroll" id="alerts" aria-label="Drag or scroll sideways for more"></div>
+        </div>
+      </section>
+
+      <!-- ── distribution by location level (FR-71): terminal / area · zone · stand / aircraft — no map ── -->
+      <section class="panel a-loc" aria-labelledby="h-loc">
+        <header class="ch">
+          <div class="ch-t"><h2 id="h-loc">ULD by zone</h2></div>
+          <div class="ch-a">
+            <label class="zsel"><span class="sr">Level</span><select id="loc-by" aria-label="Level"></select></label>
+            <label class="zsel"><span class="sr">Zone type</span><select id="lvl" aria-label="Zone type"></select></label>
+          </div>
+        </header>
+        <div class="pbody">
+          <div class="chart" id="ch-loc"></div>
+          <div class="lg-row"><div class="lgs" id="loc-lg"></div><div class="lgs lg-cap" id="loc-key"></div></div>
+          <div class="loc-src" id="loc-src"></div>
+        </div>
+      </section>
+
+      <!-- ── idle stock ageing (FR-044 ageing, dwell limit) ────────── -->
+      <section class="panel a-dwell" aria-labelledby="h-dw">
+        <header class="ch">
+          <div class="ch-t"><h2 id="h-dw">Idle stock ageing</h2></div>
+        </header>
+        <div class="pbody"><div class="chart" id="ch-dwell"></div></div>
+      </section>
+
+      <!-- ── ownership & custody (FR-040, FR-046, FR-003, BR-015) ────── -->
+      <section class="panel a-own" aria-labelledby="h-own">
+        <header class="ch">
+          <div class="ch-t"><h2 id="h-own">Ownership &amp; custody</h2></div>
+          <div class="ch-a"><label class="zsel"><span class="sr">Group by</span><select id="own-by" aria-label="Group by"></select></label></div>
+        </header>
+        <div class="pbody">
+          <div class="chart" id="ch-own"></div>
+          <div class="lgs" id="own-lg"></div>
+        </div>
+      </section>
+
+      <!-- ── variant B only: what changed this shift (A/B test, T3.1i) ── -->
+      <section class="panel a-shift" aria-labelledby="h-sh" hidden>
+        <header class="ch">
+          <div class="ch-t"><h2 id="h-sh">This shift</h2></div>
+        </header>
+        <div class="pbody">
+          <div class="msgrid" id="sh-ms"></div>
+          <div class="sh-hand" id="sh-hand"></div>
+        </div>
+      </section>
+
+      <!-- ── reconciliation (FR-041–047, FR-74, BR-011) ────────────── -->
+      <section class="panel a-rec" aria-labelledby="h-rec">
+        <header class="ch">
+          <div class="ch-t"><h2 id="h-rec">Reconciliation</h2></div>
+          <div class="ch-a"><button class="rbtn pri" type="button" id="b-rec">Open reconciliation</button></div>
+        </header>
+        <div class="pbody rc">
+          <div class="rc-acc" id="rec-acc"></div>
+          <div class="rc-list" id="rec-list"></div>
+        </div>
+      </section>
+
+      <!-- ── maintenance (FR-73, BR-005, BR-010) ───────────────────── -->
+      <section class="panel a-mnt" aria-labelledby="h-mnt">
+        <header class="ch">
+          <div class="ch-t"><h2 id="h-mnt">Maintenance</h2></div>
+          <div class="ch-a"><button class="rbtn pri" type="button" id="b-wsh">Open workshop</button></div>
+        </header>
+        <div class="pbody">
+          <ol class="mf" id="mnt-flow" aria-label="Repair flow"></ol>
+          <div class="mg">
+            <div class="mcol"><div class="ch-h"><b>Repair SLA</b><span id="sla-h">—</span></div><div id="mnt-sla"></div></div>
+            <div class="mcol"><div class="ch-h"><b>Most common damage</b><span id="dmg-h">—</span></div><div id="mnt-dmg"></div></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+</div>
+
+<script>window.PAGE = { crumb:['Dashboard (old)'] };</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+<script src="../data/master.js"></script>
+<script src="../data/ulds.js"></script>
+<script src="../data/flights.js"></script>
+<script src="../data/ops.js"></script>
+<script src="../data/events.js"></script>
+<script src="../js/persist.js"></script>
+<script src="../js/nav-config.js"></script>
+<script src="../js/session.js"></script>
+<script src="../js/render.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/shell.js"></script>
+<script src="../js/inventory.js"></script>
+<script src="../js/uldactions.js"></script>
+<script src="../js/workshop.js"></script>
+<script src="../js/priority.js"></script>
+<script src="../js/vision.js"></script>
+<script src="../js/pages/dashboard.js"></script>
+</body>
+</html>

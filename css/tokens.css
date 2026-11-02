@@ -10,15 +10,15 @@
   --void:#0E1018; --panel:#161925; --panel-2:#1E2233; --card:#1E2232; --sheet:#161925;
   --edge:#2B3145; --edge-2:#3D4560; --rule:rgba(61,69,96,.55); --track:#262B3E;
   --ink:#F4F5F9; --ink-2:#C9CCD9; --ink-3:#8E93A8;
-  --accent:#6B93FF; --accent-dim:#1A2647; --accent-bg:rgba(107,147,255,.16);
-  --btn-pri:#3068FC; --btn-pri-h:#4377FF; --btn-pri-a:#2558E0; --btn-pri-ink:#FFFFFF; --btn-pri-glow:rgba(67,119,255,.35);
-  --btn-sec-bd:#4C72E0; --btn-sec-bg:rgba(48,104,252,.16); --btn-sec-h:rgba(48,104,252,.26); --btn-sec-ink:#B8CBFF; --btn-ring:rgba(107,147,255,.45);
+  --accent:#4F9249; --accent-dim:#1B2D25; --accent-bg:rgba(46,125,38,.16);   /* primary = green #2E7D26 (default since 2 Nov 2026; was blue #3068FC) */
+  --btn-pri:#2E7D26; --btn-pri-h:#438A3C; --btn-pri-a:#24621E; --btn-pri-ink:#FFFFFF; --btn-pri-glow:rgba(46,125,38,.35);
+  --btn-sec-bd:#275F26; --btn-sec-bg:rgba(46,125,38,.20); --btn-sec-h:rgba(46,125,38,.32); --btn-sec-ink:#97BE93; --btn-ring:rgba(79,146,73,.45);
   /* status — solid (dots, bars, edges) · ink (chip text) · tint (chip background) */
   --p1:#F04452; --p2:#FF810E; --p3:#00B4F8; --ok:#7DD590; --idle:#A3A8B8; --gap:#8A7CFB; --risk:#FDBA1A;
   --ink-p1:#FF8A95; --ink-p2:#FFAE66; --ink-p3:#5CCFFA; --ink-ok:#8BDB9E; --ink-gap:#A99EFF; --ink-idle:#B3B7C6; --ink-risk:#FFD25E;
   --tint-p1:#39202C; --tint-p2:#3B2A21; --tint-p3:#123247; --tint-ok:#263736; --tint-gap:#292947; --tint-idle:#2D303D; --tint-risk:#3B3323;
   --bar-a:#161925; --bar-b:#161925;
-  --hover:rgba(255,255,255,.04); --sel:rgba(107,147,255,.14); --scrim:rgba(5,6,12,.62);
+  --hover:rgba(255,255,255,.04); --sel:rgba(46,125,38,.18); --scrim:rgba(5,6,12,.62);
   --badge:rgba(22,25,37,.92); --badge-edge:#343A4F;
   /* space and a soft shadow separate — borders are the exception */
   --r-panel:16px; --r-card:12px; --r-ctl:10px; --r-chip:6px;
@@ -38,13 +38,13 @@
   --sh-2:0 4px 12px rgba(16,19,40,.06), 0 24px 48px -16px rgba(16,19,40,.16);
   --sh-card:0 1px 2px rgba(16,19,40,.04);
   --ink:#101328; --ink-2:#3D4256; --ink-3:#656A7D;
-  --accent:#3068FC; --accent-dim:#EEF3FF; --accent-bg:rgba(48,104,252,.10);
-  --btn-pri:#3068FC; --btn-pri-h:#2558E0; --btn-pri-a:#1F4FD1; --btn-pri-ink:#FFFFFF; --btn-pri-glow:rgba(48,104,252,.30);
-  --btn-sec-bd:#3068FC; --btn-sec-bg:#EEF3FF; --btn-sec-h:#E0E9FF; --btn-sec-ink:#2D5BD8; --btn-ring:rgba(48,104,252,.35);
+  --accent:#2E7D26; --accent-dim:#EAF2E9; --accent-bg:rgba(46,125,38,.12);
+  --btn-pri:#2E7D26; --btn-pri-h:#286E21; --btn-pri-a:#24621E; --btn-pri-ink:#FFFFFF; --btn-pri-glow:rgba(46,125,38,.30);
+  --btn-sec-bd:#2E7D26; --btn-sec-bg:#F2F7F2; --btn-sec-h:#E6EFE5; --btn-sec-ink:#2E7D26; --btn-ring:rgba(46,125,38,.35);
   --ink-p1:#C8202F; --ink-p2:#A3540C; --ink-p3:#1A7391; --ink-ok:#23773A; --ink-gap:#5A47E6; --ink-idle:#5E6378; --ink-risk:#8C6200;
   --tint-p1:#FEEEEF; --tint-p2:#FFF2E6; --tint-p3:#E6F7FD; --tint-ok:#ECF8EF; --tint-gap:#F2F0FF; --tint-idle:#F1F2F5; --tint-risk:#FFF7E1;
   --bar-a:#FFFFFF; --bar-b:#FFFFFF;
-  --hover:rgba(16,19,40,.035); --sel:rgba(48,104,252,.08); --scrim:rgba(16,19,40,.32);
+  --hover:rgba(16,19,40,.035); --sel:rgba(46,125,38,.08); --scrim:rgba(16,19,40,.32);
   --badge:rgba(255,255,255,.95); --badge-edge:#D3D8E1;
   --smooth:antialiased; --ls-lbl:.04em;
   --gauge-track:#E9EDF2;
@@ -54,7 +54,7 @@
    Night lifts the selected tab lighter than the panel (it was darker = looked pressed in). */
 :root{ --top-h:60px; }   /* top bar height — the nav, #app grid and full-height pages all read it */
 :root{ --seg-edge:#3D4560; --seg-track:#0F1220; --seg-on:#272C40; --seg-on-edge:rgba(255,255,255,.07); --seg-n:rgba(255,255,255,.08); --seg-n-on-ink:#0B0E1A; }
-:root[data-view="day"]{ --seg-edge:#C9CFDA; --seg-track:#EBEEF3; --seg-on:#FFFFFF; --seg-on-edge:rgba(16,19,40,.10); --seg-n:rgba(16,19,40,.07); --seg-n-on-ink:#FFFFFF; }
+:root[data-view="day"]{ --seg-edge:#C9CFDA; --seg-track:#F4F6F9; --seg-on:#FFFFFF; --seg-on-edge:rgba(16,19,40,.10); --seg-n:rgba(16,19,40,.07); --seg-n-on-ink:#FFFFFF; }
 :root{ --f-done:#7DD590; --f-prog:#00B4F8; --f-risk:#FDBA1A; --f-warn:#FF810E; --f-late:#F04452;
        --f-wait:#A3A8B8; --f-gap:#8A7CFB; --f-na:#343A4F;
        --r-p1:#F04452; --r-p2:#FF810E; --r-p3:#00B4F8; --r-ok:#7DD590;

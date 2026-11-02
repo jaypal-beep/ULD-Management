@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/pages/dashboard.css">
   <link rel="stylesheet" href="../css/v2.css">
+  <link rel="stylesheet" href="../css/pages/dashboard-v2.css">
   <script>
     /* paint the saved skin before first render so night users get no white flash */
     try { if (localStorage.getItem('uld.skin') === 'night') document.documentElement.removeAttribute('data-view'); } catch (e){}
@@ -30,16 +31,29 @@
         <h1>Dashboard</h1>
       </div>
       <!-- NFR: refreshes on the interval set in Thresholds Management (default 10 s) -->
+      <div class="dv-hr">
       <div class="dhd-a">
         <span class="live" id="live"><i></i>Live</span>
         <span class="upd" id="kpi-upd" aria-live="off"><span>Updated <b id="upd-t">—</b></span><span class="upd-n" id="upd-n"></span></span>
         <button class="rbtn" type="button" id="upd-p" aria-pressed="false">Pause</button>
       </div>
+        <!-- Dashboard V2: arrange the dashboard (js/pages/dashboard-v2.js) — its own primary button, outside the live status -->
+        <button class="dv-cust" type="button" id="dv-cust"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg>Customise</button>
+      </div>
     </header>
-    <div class="dash">
+    <!-- edit mode: shown while customising -->
+    <div class="dv-bar" id="dv-bar" hidden>
+      <b class="dv-bt">Customise dashboard</b>
+      <span class="sp"></span>
+      <button class="rbtn" type="button" id="dv-add">+ Add widget</button>
+      <button class="rbtn" type="button" id="dv-reset">Reset to default</button>
+      <button class="rbtn" type="button" id="dv-cancel">Cancel</button>
+      <button class="rbtn pri" type="button" id="dv-save">Save</button>
+    </div>
+    <div class="dash dv2" id="dash">
 
       <!-- ── live inventory (FR-70, AC-016): one summary card of figures ── -->
-      <section class="panel a-kpi" aria-labelledby="h-kpi">
+      <section class="panel a-kpi" data-wid="kpi" aria-labelledby="h-kpi">
         <h2 id="h-kpi" class="vh">Live inventory</h2>
         <div class="pbody">
           <div class="comp" id="kpis"></div>
@@ -48,7 +62,7 @@
 
       <!-- ── needs attention: FRD §13 alerts + vision reviews + approvals,
            one list, one acknowledge — right column, in view without scrolling ── -->
-      <section class="panel a-alerts" aria-labelledby="h-al">
+      <section class="panel a-alerts" data-wid="alerts" aria-labelledby="h-al">
         <div class="inner">
           <header class="ch">
             <div class="ch-t"><h2 id="h-al">Needs attention</h2></div>
@@ -60,7 +74,7 @@
       </section>
 
       <!-- ── distribution by location level (FR-71): terminal / area · zone · stand / aircraft — no map ── -->
-      <section class="panel a-loc" aria-labelledby="h-loc">
+      <section class="panel a-loc" data-wid="loc" aria-labelledby="h-loc">
         <header class="ch">
           <div class="ch-t"><h2 id="h-loc">ULD by zone</h2></div>
           <div class="ch-a">
@@ -76,7 +90,7 @@
       </section>
 
       <!-- ── idle stock ageing (FR-044 ageing, dwell limit) ────────── -->
-      <section class="panel a-dwell" aria-labelledby="h-dw">
+      <section class="panel a-dwell" data-wid="dwell" aria-labelledby="h-dw">
         <header class="ch">
           <div class="ch-t"><h2 id="h-dw">Idle stock ageing</h2></div>
         </header>
@@ -84,7 +98,7 @@
       </section>
 
       <!-- ── ownership & custody (FR-040, FR-046, FR-003, BR-015) ────── -->
-      <section class="panel a-own" aria-labelledby="h-own">
+      <section class="panel a-own" data-wid="own" aria-labelledby="h-own">
         <header class="ch">
           <div class="ch-t"><h2 id="h-own">Ownership &amp; custody</h2></div>
           <div class="ch-a"><label class="zsel"><span class="sr">Group by</span><select id="own-by" aria-label="Group by"></select></label></div>
@@ -107,7 +121,7 @@
       </section>
 
       <!-- ── reconciliation (FR-041–047, FR-74, BR-011) ────────────── -->
-      <section class="panel a-rec" aria-labelledby="h-rec">
+      <section class="panel a-rec" data-wid="rec" aria-labelledby="h-rec">
         <header class="ch">
           <div class="ch-t"><h2 id="h-rec">Reconciliation</h2></div>
           <div class="ch-a"><button class="rbtn pri" type="button" id="b-rec">Open reconciliation</button></div>
@@ -119,7 +133,7 @@
       </section>
 
       <!-- ── maintenance (FR-73, BR-005, BR-010) ───────────────────── -->
-      <section class="panel a-mnt" aria-labelledby="h-mnt">
+      <section class="panel a-mnt" data-wid="mnt" aria-labelledby="h-mnt">
         <header class="ch">
           <div class="ch-t"><h2 id="h-mnt">Maintenance</h2></div>
           <div class="ch-a"><button class="rbtn pri" type="button" id="b-wsh">Open workshop</button></div>
@@ -145,6 +159,8 @@
 <script src="../data/flights.js"></script>
 <script src="../data/ops.js"></script>
 <script src="../data/events.js"></script>
+<script src="../data/cameras.js"></script>
+<script src="../data/transfers.js"></script>
 <script src="../js/persist.js"></script>
 <script src="../js/nav-config.js"></script>
 <script src="../js/session.js"></script>
@@ -158,5 +174,7 @@
 <script src="../js/priority.js"></script>
 <script src="../js/vision.js"></script>
 <script src="../js/pages/dashboard.js"></script>
+<script src="../js/pages/dashboard-v2-widgets.js"></script>
+<script src="../js/pages/dashboard-v2.js"></script>
 </body>
 </html>

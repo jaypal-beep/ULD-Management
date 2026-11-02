@@ -409,7 +409,7 @@
       });
     }, function(p){
       var g = C[p.dataIndex]; if (g == null) return;
-      openList(by + ' ' + full(g), S.filter(match(g)));
+      openList(OWN_BY.filter(function(o){ return o.k === ST.own; })[0].label + ' ' + full(g), S.filter(match(g)));
     }, { rows:true });
   }
   $('own-by').innerHTML = OWN_BY.map(function(o){ return '<option value="' + o.k + '">By ' + o.label.toLowerCase() + '</option>'; }).join('');

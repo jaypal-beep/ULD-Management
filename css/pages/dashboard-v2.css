@@ -1,0 +1,134 @@
+/* Dashboard V2 — the customisable dashboard (29 Oct 2026). Loaded after dashboard.css + v2.css.
+   The grid is 12 columns; js/pages/dashboard-v2.js sets each card's span (rows always filled). */
+
+/* ── grid: rows from the saved order, not named areas ── */
+.dash.dv2,#app[data-v] .dash.dv2{grid-template-areas:none !important;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:row}
+.dash.dv2 > .panel{min-width:0}   /* span set inline by dashboard-v2.js (grid-area: auto / span n) */
+@media (max-width:1300px){ .dash.dv2,#app[data-v] .dash.dv2{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:900px){ .dash.dv2,#app[data-v] .dash.dv2{grid-template-columns:minmax(0,1fr)} }
+
+/* ── header button + edit bar ── */
+/* Customise: a primary button of its own, beside the live-status pill (same height) */
+.dv-hr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dv-cust{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 14px;border:0;border-radius:9px;cursor:pointer;
+  background:var(--btn-pri);color:var(--btn-pri-ink);font:700 12.5px var(--f-ui);transition:background .15s,box-shadow .15s}
+.dv-cust:hover{background:var(--btn-pri-h);box-shadow:0 4px 12px -4px var(--btn-pri-glow)}
+.dv-cust:active{background:var(--btn-pri-a);box-shadow:none}
+.dv-cust:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dv-cust[hidden]{display:none}
+.dv-bar{position:sticky;top:8px;z-index:30;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:10px 12px 10px 16px;border-radius:14px;
+  background:var(--panel);box-shadow:var(--sh-2),inset 0 0 0 1.5px var(--btn-pri)}
+.dv-bar .dv-bt{font-size:13.5px;font-weight:800;color:var(--ink)}
+.dv-bar .sp{flex:1}
+@media (max-width:700px){
+  .dv-bar{top:4px;padding:10px} .dv-bar .sp{display:none} .dv-bar .dv-bt{flex-basis:100%}
+  .dv-bar .rbtn{flex:1 1 calc(50% - 8px)}
+}
+
+/* ── a card while customising: dashed outline, its content cannot be clicked, a toolbar on top ── */
+.dash.editing > .panel{position:relative;padding-top:46px;outline:2px dashed color-mix(in srgb,var(--btn-pri) 55%,transparent);outline-offset:3px;transition:outline-color .15s,transform .15s,opacity .15s}
+.dash.editing > .panel:hover,.dash.editing > .panel:focus-within{outline-color:var(--btn-pri)}
+.dash.editing > .panel > :not(.dv-tools){pointer-events:none;user-select:none}
+.dash.editing > .panel > :not(.dv-tools){opacity:.55}
+.dash.editing > .panel.dv-drag{opacity:.4;transform:scale(.98)}
+.dv-tools{position:absolute;inset:0 0 auto 0;z-index:5;display:flex;align-items:center;gap:4px;padding:8px 8px 8px 10px;border-radius:var(--r-panel) var(--r-panel) 0 0;
+  background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:0 1px 0 var(--edge);backdrop-filter:blur(4px)}
+.dv-tools .sp{flex:1}
+.dv-tools .dv-nm{font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dv-h{display:grid;place-items:center;width:24px;height:28px;flex:none;border-radius:6px;color:var(--ink-3);cursor:grab}
+.dv-h:hover{background:var(--hover);color:var(--ink)} .dv-h:active{cursor:grabbing}
+.dv-tb{display:grid;place-items:center;width:28px;height:28px;flex:none;padding:0;border:1px solid var(--edge-2);border-radius:8px;background:var(--panel);color:var(--ink-2);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.dv-tb:hover:not([disabled]){border-color:var(--btn-pri);color:var(--btn-pri)}
+.dv-tb[disabled]{opacity:.35;cursor:default}
+.dv-tb[data-act="x"]:hover{border-color:var(--p1);color:var(--ink-p1)}
+.dv-tb:focus-visible,.dv-w select:focus-visible{outline:2px solid var(--btn-pri);outline-offset:1px}
+.dv-w select{height:28px;padding:0 8px;border:1px solid var(--edge-2);border-radius:8px;background:var(--panel);color:var(--ink);font:600 12px var(--f-ui);cursor:pointer}
+/* the width menu is named for screen readers only */
+.dv-w .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dv-w{flex:none}
+.dv-fill{flex:none;padding:3px 8px;border-radius:99px;background:var(--accent-dim);font:600 11px/1.3 var(--f-ui);color:var(--ink-2);white-space:nowrap}
+/* one column (phone): order and hide only */
+@media (max-width:900px){ .dv-w,.dv-tb[data-act="l"],.dv-tb[data-act="r"],.dv-h{display:none !important} }
+/* just added: one soft pulse */
+.panel.dv-new{animation:dvNew 1.6s ease-out}
+@keyframes dvNew{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--btn-pri) 55%,transparent),var(--sh-1)}100%{box-shadow:0 0 0 14px transparent,var(--sh-1)}}
+
+/* ── popups (Add widget, settings, reset): title only ── */
+.dv-scrim{position:fixed;inset:0;z-index:900;background:rgba(10,16,30,.45)}
+.dv-modal{position:fixed;z-index:901;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 48px);display:flex;flex-direction:column;
+  border-radius:18px;background:var(--panel);box-shadow:var(--sh-2);overflow:hidden}
+.dv-modal.wide{width:min(760px,calc(100vw - 32px))}
+.dv-modal > header{display:flex;align-items:center;gap:10px;padding:16px 16px 12px 20px;border-bottom:1px solid var(--edge)}
+.dv-modal > header h2{flex:1;margin:0;font-size:16px;font-weight:800;color:var(--ink)}
+.dv-mb{padding:16px 20px 20px;overflow:auto}
+.dv-modal > footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--edge)}
+.dv-modal > footer .rbtn{height:34px;padding:0 16px;font-size:13px}
+/* the main action (Save · Add · Apply) is primary — dashboard.css only styles .rbtn.pri inside a card header */
+.dv-bar .rbtn.pri,.dv-modal .rbtn.pri:not(.danger){background:var(--btn-pri);border-color:var(--btn-pri);color:var(--btn-pri-ink);box-shadow:none}
+.dv-bar .rbtn.pri:hover,.dv-modal .rbtn.pri:not(.danger):hover{background:var(--btn-pri-h);color:var(--btn-pri-ink);box-shadow:0 4px 12px -4px var(--btn-pri-glow)}
+.dv-bar .rbtn.pri:active,.dv-modal .rbtn.pri:not(.danger):active{background:var(--btn-pri-a);box-shadow:none}
+.dv-bar .rbtn.pri:focus-visible,.dv-modal .rbtn.pri:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rbtn.danger.pri{background:var(--p1);border-color:var(--p1);color:#fff}
+.dv-p{margin:0;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.dv-p.warn{margin-bottom:12px;padding:10px 12px;border-radius:10px;background:var(--p2-s, var(--card));color:var(--ink)}
+.dv-h3{margin:4px 0 10px;font-size:12px;font-weight:800;color:var(--ink-3)}
+.dv-h3 ~ .dv-h3{margin-top:20px}
+.dv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.dv-card{display:grid;gap:4px;align-content:start;padding:14px;border:1px solid var(--edge-2);border-radius:12px;background:var(--panel);
+  text-align:left;color:var(--ink);cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.dv-card:hover:not([disabled]){border-color:var(--btn-pri);box-shadow:var(--sh-1);transform:translateY(-1px)}
+.dv-card:focus-visible{outline:2px solid var(--btn-pri);outline-offset:2px}
+.dv-card b{font-size:13.5px;font-weight:800}
+.dv-card span{font-size:12px;line-height:1.4;color:var(--ink-3)}
+.dv-card i{justify-self:start;margin-top:6px;padding:2px 8px;border-radius:99px;background:var(--card);font:600 11px/1.6 var(--f-ui);font-style:normal;color:var(--ink-2)}
+.dv-card[disabled]{opacity:.5;cursor:default}
+.dv-fld{display:grid;gap:6px;margin-bottom:14px}
+.dv-fld > span{font-size:12px;font-weight:700;color:var(--ink-3)}
+.dv-fld select{height:38px;padding:0 10px;border:1px solid var(--edge-2);border-radius:10px;background:var(--panel);color:var(--ink);font:600 13px var(--f-ui)}
+.dv-fld select:disabled{background:var(--card);color:var(--ink-3);cursor:not-allowed}
+.dv-note{font-size:12px;font-style:normal;color:var(--ink-3)}
+
+/* ── the new widgets, in the Dashboard's language ── */
+.dw .pbody{display:flex;flex-direction:column;gap:12px}
+.dw-since{font-size:12px;font-weight:600;color:var(--ink-3)}
+.dw-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}
+.dw-f{display:grid;gap:6px;padding:12px 14px;border-radius:12px;background:var(--card);min-width:0}
+.dw-f.go{cursor:pointer;transition:box-shadow .15s}
+.dw-f.go:hover,.dw-f.go:focus-visible{box-shadow:inset 0 0 0 1.5px var(--btn-pri);outline:0}
+.dw-f b{font:800 22px/1 var(--f-ui);letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.dw-f b.p1{color:var(--ink-p1)} .dw-f b.p2{color:var(--ink-p2)} .dw-f b.ok{color:var(--ink-ok, var(--ok))}
+.dw-f span{font-size:12px;font-weight:600;color:var(--ink-3)}
+.dw-rows .fz-r{padding:10px 4px}
+.dw-rows .fz-r .n{font-size:16px}
+.dw-rows .fz-r .dot.ok{background:var(--ok)} .dw-rows .fz-r .dot.p3{background:var(--btn-pri)}
+/* a type's dot wears its category colour, the same as on Vision Review and Inspections */
+.dw-rows .fz-r .dot.cat{background:var(--cc)}
+.dw-empty{padding:24px 8px;text-align:center;font-size:13px;color:var(--ink-3)}
+/* tables: white rows, primary bold header (v2.css), state as a 3 px left edge */
+.dw-tw{overflow-x:auto;margin:0 -4px}
+.dw-tbl td{vertical-align:middle;padding:10px 8px;font-size:12.5px}
+.dw-tbl td:first-child{white-space:nowrap}
+.dw-tbl tbody tr{cursor:pointer}
+.dw-tbl tbody tr td:first-child{box-shadow:inset 3px 0 0 transparent}
+.dw-tbl tbody tr.st-p1 td:first-child{box-shadow:inset 3px 0 0 var(--p1)}
+.dw-tbl tbody tr.st-p2 td:first-child{box-shadow:inset 3px 0 0 var(--p2)}
+.dw-tbl tbody tr:focus-visible{outline:2px solid var(--btn-pri);outline-offset:-2px}
+.dw-pg{display:flex;align-items:center;gap:8px;min-width:120px}
+.dw-pb{position:relative;flex:1;height:6px;border-radius:99px;background:var(--track);overflow:hidden}
+.dw-pb i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,var(--pri-g1, var(--btn-pri)),var(--pri-g2, var(--btn-pri)))}
+.dw-pb.p1 i{background:var(--p1)} .dw-pb.p2 i{background:var(--p2)}
+/* headline figure */
+.dw-hero{display:grid;gap:4px}
+.dw-hero b{font:800 30px/1 var(--f-ui);letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.dw-hero b.p2{color:var(--ink-p2)}
+.dw-hero span{font-size:12px;font-weight:600;color:var(--ink-3)}
+.dw-ch{height:170px;cursor:pointer}
+/* status tile */
+/* the status wears a dot, as on the Live inventory tiles — the 3 px left edge is kept for states */
+.dw-tile{display:grid;gap:8px;padding:18px;border-radius:14px;background:var(--card);cursor:pointer;transition:box-shadow .15s}
+.dw-tile:hover,.dw-tile:focus-visible{box-shadow:inset 0 0 0 1.5px var(--btn-pri);outline:0}
+.dw-tile .cap{display:flex;align-items:center;gap:6px}
+.dw-tile .cap::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--kc)}
+.dw-tile b{font:800 40px/1 var(--f-ui);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.dw-tile span{font-size:12.5px;font-weight:600;color:var(--ink-3)}
+.dw-tile .dw-pb{flex:none}

@@ -755,3 +755,95 @@ Values not present in the reference, derived from existing tokens:
   - KPI tiles (Dashboard, Inventory): Title · Total ULD · Breakdown, each row number then its share of the tile ("<1%" for a small non-zero share; "Whole fleet" for the Total tile).
   Data, counts and clicks unchanged.
 - 29 Oct 2026 · Reports charts rebuilt as the Dashboard bar chart (the first pass only restyled colours and tooltips, so they still looked old): a light full-length track behind every bar (deepens on hover, no fading of the other bars), theme gradient fill, 16 px rows / 44 % columns, rounded ends, the value at the end of each bar (the bar's total when stacked), no legend for a single series, rows on their side get 34 px each so labels never squeeze. Values written the way people read them: ₹19,900 (was 19900), 98.8% / 99.0% with the same decimals, 1,234. Line reports with up to 12 points show every point and its value. Checked: all 9 report charts in the side panel (day + night), the full report view, phone 390 px — tooltips correct, no console errors. Data unchanged.
+- 29 Oct 2026 · Count badges are true circles with the number centred (css/v2.css, css/mobile.css): the bell (notification) badge, side-menu counts, profile-menu count, close-button counts and the mobile tab badge. Width = height (20 px; 16 px on close buttons, 19 px on the mobile tabs), 2 px side padding so 1–2 digits fit inside the circle (3+ digits grow into a short pill), tabular figures, line-height 1, no letter-spacing. Measured: every badge 20 × 20 px, digits centred left–right (3.2 px each side on 2 digits), checked zoomed in day and night.
+- 29 Oct 2026 · **Dashboard V2 — customisable dashboard** (new page pages/dashboard_V2.html, side menu "Dashboard V2" under Dashboard, shown to every role that sees the Dashboard; the original Dashboard is unchanged). Files: js/pages/dashboard-v2.js (layout), js/pages/dashboard-v2-widgets.js (widget catalogue), css/pages/dashboard-v2.css.
+  - Default = today's Dashboard (Live inventory · ULD by zone ⅔ + Idle stock ageing ⅓ · Needs attention · Ownership / Reconciliation / Maintenance ⅓ each). Same data and drawing code (js/pages/dashboard.js); V2 only arranges the cards.
+  - **Customise** (header) → edit mode: a sticky bar (+ Add widget · Reset to default · Cancel · Save); each card gets a dashed outline, its content is not clickable, and a toolbar: ⠿ drag handle · name · ← ↑ ↓ → · width (Full · Wide ⅔ · Half · Narrow ⅓) · ⚙ settings (configurable widgets) · ✕ hide.
+  - Layout = rows on a 12-column grid: a row takes cards until the next does not fit; the last card in a row stretches to fill it (no holes; tagged "fills row" when it is wider than chosen). 1300–900 px: two columns (Full / Wide = both columns); under 900 px: one column, edit = up / down / hide only.
+  - Drag by the handle: the other cards make room live. Keyboard: every move is a button, focus stays on the moved card.
+  - Save keeps the layout per user (browser storage, key uld.dash2.<user>); Cancel restores what was there; Reset (confirm popup) restores the default — Save to keep it. Max 16 cards.
+  - + Add widget popup (title only): hidden Dashboard sections, then new widgets — This shift · Next departures (table, primary header, left-edge state when ULDs are not loaded in time) · Vision Review queue · Camera health · Inspections due · Headline figure (OCR accuracy / damage precision 7 d, ULDs observed 24 h; can be added more than once) · Status tile (status + area; more than once). A widget is offered only if the role can open the screen it leads to. New widgets land at the top and pulse once.
+  - Every widget reads existing data only and opens the existing screens (ULD list sheet, flight sheet, Vision Review, Camera & Model Health, Inspections, Reconciliation). Counts match the nav badges (Vision 23, Inspections 28).
+  - Checked: default layout, move ← ↑ ↓ →, width, hide, drag, add all 7 widgets with settings, Save → reload keeps it, Cancel, Reset, day / night, phone 390 px (no sideways scroll); no console errors; full audit 64 pages · 0 issues.
+- 29 Oct 2026 · Dashboard V2: **Customise** moved out of the Live / Updated / Pause pill to stand beside it, as a primary button (theme fill, white text, 32 px like the pill, hover / pressed / focus states). On a phone it drops to its own line under the pill. Hidden while customising, back on Save / Cancel.
+- 29 Oct 2026 · **Dashboard V2 is now the Dashboard.** pages/dashboard.html = the customisable dashboard (was dashboard_V2.html; title, crumb and menu "Dashboard"); the fixed one moved to pages/dashboard_old.html (title, heading, crumb and menu "Dashboard (old)", data-page dashboard-old), listed under Dashboard for every role that sees it. Every existing link to dashboard.html (Home crumb, logo, other pages) now opens the customisable one. Saved layouts are unaffected (same storage key). Checked: both pages load with no console errors, the right menu item is active, the dashboard alert-actions regression passes, full audit clean.
+- 29 Oct 2026 · Dashboard (old) removed from the side menu (js/nav-config.js item and the role-menu addition taken out). pages/dashboard_old.html is kept unchanged as the only backup of the fixed dashboard and still opens by URL (no menu item is highlighted there). Checked: menu shows Dashboard only; dashboard, dashboard_old and flights load with no console errors.
+- 29 Oct 2026 · Breadcrumb: "Home" is the Dashboard, so on the Dashboard the crumb is just "Dashboard" (js/shell.js); every other page keeps "Home › …" as the way back. The Home click handler now skips pages without the button (first version threw on the Dashboard — caught in the check, fixed). Checked: Dashboard / Dashboard (old) / Flights / User Management crumbs, no console errors, dashboard alert-actions regression and the customise test pass.
+- 29 Oct 2026 · Breadcrumb's first item renamed "Home" → "Dashboard" (same link, tooltip "Go to the Dashboard"), in the page crumb and the live crumb of inner views (js/shell.js, one shared HOME string). On the Dashboard itself it is just "Dashboard". Checked all 33 pages + inner views (ULD 360°, one camera, report full view, reconciliation trend, workshop, alerts): every crumb starts with Dashboard, none says Home, none repeats Dashboard; clicking it opens the Dashboard; no console errors. The mobile app's Home tab is not a breadcrumb and is unchanged.
+- 29 Oct 2026 · New file UI_Standard.md (root): the product-neutral UI standard for reuse in other products — principles, colour (day / night), all 7 status colours (solid · ink · tint · strong · flow), category colours, theme rules + generator, type scale, spacing, grid and breakpoints, radius and shadows, app shell (top bar, side menu, page header, breadcrumb), buttons, cards, tables, chips and badges, forms and controls, meters, charts and tooltip card, overlays, states, icons, motion, responsive, accessibility, writing rules, review checklist, and a copy-paste token sheet + component CSS. Values measured from the running product in day and night (29 Oct 2026); two items not yet in the product (loading skeleton, invalid-field ring) are marked as new-product standards.
+- 30 Oct 2026 · Dashboard · Add widget review fixes (js/pages/dashboard-v2-widgets.js, js/pages/dashboard-v2.js, css/pages/dashboard-v2.css). Every widget now matches the screen it opens:
+  - **Camera health:** counts cameras the way Camera & Model Health does (switched-off left out, restored = online); its first figure is now "Coverage uptime 7 d" with the same value (99.67%), not a separate 98.9% "Coverage". Each figure and row opens that filter or camera (?view=zones · ?f=Offline / Degraded / manual · ?id=).
+  - **Status tile:** In flight is always for all areas (units in the air have no area). In the settings popup, Area is greyed out with "In the air — not in any area". Total ULD shows "Whole fleet", or for one area "n% of the 620 ULD fleet" (no more "100% of …").
+  - **Next departures:** the red / amber row rule is removed; the product has no departure-readiness rule.
+  - **Vision Review queue · Inspections due:** row dots use the category colours of those screens. Each row opens its type (?kind=…). Every figure tile is clickable (Oldest, Urgent, Due soon / late too).
+  - **Headline figure:**
+    - each figure can be added once ("· on the dashboard" in the list; the card shows "All on the dashboard" when none are left);
+    - figures are offered only to roles that can open their screen;
+    - the ULDs observed scale shows whole numbers (380–460).
+  - **This shift:** offered only to roles that can open Alerts.
+  - **Buttons:** Save (edit bar) and Add / Apply (settings popup) are primary-coloured; the style applied only inside card headers before.
+  - **Catalogue cards:** the 3 px coloured left edge is removed (that edge is kept for states).
+  - **Checks:** all numbers checked against Vision Review, Inspections and Camera & Model Health in the browser; full audit 64 pages 0 issues; dashboard regression passes; no console errors.
+- 30 Oct 2026 · Dashboard · three new widgets in + Add widget (js/pages/dashboard-v2-widgets.js, descriptions + role gating in js/pages/dashboard-v2.js). Each counts the way its own screen does and opens it on the matching filter:
+  - **Approvals waiting** (Approvals role):
+    - waiting · overdue · next due, against the inbox's 2 h target;
+    - one row per kind (repair cost, write-off & retirement, damage override, inventory adjustment) with Approvals' category colours;
+    - opens admin/approvals.html?kind=….
+  - **Transfers & custody** (Transfers role):
+    - waiting for acceptance · disputed · custody mismatch;
+    - the 4 oldest open transfers, disputed first (Transfers' order), red when waiting over 2 h (Transfers' rule);
+    - opens transfers.html?f=… / ?id=…, and custody mismatch opens alerts.html?cat=custody.
+    - pages/dashboard.html now loads data/transfers.js (before js/persist.js, as on the Transfers page) so the counts are real.
+  - **Missing ULDs** (Registry role, FR-044 / FR-060):
+    - missing · longest missing · open Missing alerts;
+    - the units, longest first, with last-seen place and custodian;
+    - opens ULD 360°, uld-list.html?v=missing and alerts.html?cat=missing.
+  - **Checked against the screens:**
+    - Approvals 4 (1 overdue);
+    - Transfers 4 waiting / 2 disputed / 1 mismatch;
+    - Registry Missing 2;
+    - Alerts Missing 3.
+  - **Also checked:** full audit 64 pages 0 issues, dashboard regression passes, no console errors.
+  - **Kept as they were (user's decision):** the core sections stay hideable, and the catalogue cards keep their one-line descriptions.
+- 30 Oct 2026 · Dashboard · Status tile gets an **Owner** setting (FRD §4: Airline / ULD Owner — view owned fleet). Its settings popup now asks Status · Area · Owner (All owners, or one airline as "EK · Emirates").
+  - The tile title follows the setting (e.g. "Missing · AI", "Total ULD · EK · Terminal 2").
+  - A status shows its share of that owner's units ("1 · 0.7% of 140 AI ULDs").
+  - Total shows "Whole EK fleet", or its share of it for one area.
+  - Clicking opens the same filtered list.
+  - Tiles saved before keep showing all owners. It only filters the tile; no data changes.
+  - Checked against the Registry filtered by owner (EK 92 units, 30 in flight); full audit 64 pages 0 issues; no console errors.
+- 30 Oct 2026 · Dashboard widgets · UX pass with every widget on the page (1440 day / night, 1024, 390):
+  - **This shift:** the "Since 06:00 IST" sub-line moved into the title ("This shift · since 06:00 IST"), following the no-sub-line rule.
+  - **Status tile:** the 3 px coloured left edge is replaced by a status dot before the caption, as on the Live inventory tiles; the left edge stays for states only.
+  - **Headline figure chart:** the last date was cut at the card edge ("30 Oc"); the chart's right margin is now 22 px. ECharts 5.4.3 has no alignMaxLabel.
+  - **Next departures:** the flight number no longer wraps on a phone.
+  - **Checks:** no horizontal overflow at any width; no console errors; full audit 64 pages 0 issues.
+- 30 Oct 2026 · **Fix:** clicking a column of the Ownership & custody chart (By owner / custodian / type) opened nothing. The click handler built the panel title from an undefined variable (`by`), so it threw before the side panel opened. It now uses the "By" label ("Owner AI · Air India") (js/pages/dashboard.js, ownBars). This fixes the Dashboard and Dashboard (old), which share the file. Checked with real mouse clicks for all three options on both pages: the panel opens with the right list, no console errors.
+- 30 Oct 2026 · Dashboard · **This shift** widget hidden for now (not in the FRD; an operational extra for handover). It is marked `off:true` in js/pages/dashboard-v2-widgets.js and filtered out in js/pages/dashboard-v2.js: it is not offered in + Add widget, and is dropped from saved layouts. The code is kept, so it can come back.
+- 30 Oct 2026 · **Fix (global):** the verdict icon in the side panel (Allocatable ✓ · Not allocatable 🔒 · In use ↻) was invisible: contrast 1.1–1.2 in day.
+  - **Cause:** v2.css fills the icon tile with the solid status colour (!important), but the side panel coloured the icon in the same status ink.
+  - **Fix:** the icon on a solid status tile is now white (`--on-solid`; svg uses currentColor) for every `.iverdict` state (v2.css, next to the solid-fill rules). It applies wherever the verdict card is used.
+  - **Checked:** a scan of every small icon on all 33 pages plus open drawers, ULD 360°, flight panel and alerts, in day and night, now finds no icon below 2:1 against its background. The remaining flags were checked by hand: a sort arrow and a button icon on gradient fills, and the deliberate faint "no access" dot. Verdict cards checked visually in day and night; full audit 64 pages 0 issues.
+
+### Tab component — track #F4F6F9, no border (2 Nov 2026)
+- Every tab row and segmented switch (`.tabs`, `.seg`, `.rtabs`, Dashboard `.ch .seg`): day track token `--seg-track` changed #EBEEF3 → **#F4F6F9** (css/tokens.css); the 1px inset hairline border is removed (css/v2.css segmented switch v2.1 rule → `box-shadow:none; border:0`). Selected tab keeps its white lifted pill. Night keeps its own track colour, also without the border.
+
+### Active tab — primary fill, no border/shadow (2 Nov 2026)
+- Selected tab / pressed segment (`.tab[aria-selected]`, `.seg .fbtn|.zbtn[aria-pressed]`, `.rtab.on`, Dashboard `.ch .seg`): background `--btn-pri` (primary, follows the theme), text `--btn-pri-ink` (white); box-shadow and border removed. Its count badge becomes white text on a 22% white chip so it reads on the blue. css/v2.css segmented switch v2.1 rule.
+
+### Header search — fixed, themed results, suggestions (2 Nov 2026)
+- **Bug:** result rows used class `.sr`, which worklist.css defines as screen-reader-only (1 px, clipped). On every page that loads worklist.css (Alerts, Audit log, CV health, all Admin pages…) the results collapsed to 19 px and could not be read or clicked. Rows are now `.sres` inside `.pop.srch` (js/shell.js, css/v2.css; old `.pop .sr` rules removed from components.css).
+- **Results UI:** 480 px panel; each row = primary icon tile (ULD / flight / work order / alert / approval / transfer / audit / owner / zone) · ID in fixed column so IDs line up · detail · status chip or count chip. Section headers with the count on the right. Hover and keyboard highlight = 3 px primary left edge. "See all N in the ULD Registry →" when more than 8 ULDs match (uld-list.html?q=).
+- **Keyboard:** ↑ ↓ move through results, Enter opens the highlighted one (or the first).
+- **Owners & zones:** typing an owner name/code or a zone name shows them; click opens the Registry filtered (?owner= / ?zone=) with the ULD count.
+- **No match → suggestions instead of "no result":** "Did you mean" lists the closest ULDs, flights and records — OCR look-alikes first (O/0, I/1, S/5, B/8, Z/2, G/6), else IDs one or two keystrokes away; only the closest tier is shown. If nothing is close, "Try" chips with real example IDs/names fill the box and search.
+- Search data and matching rules for exact hits are unchanged.
+
+### ULD 360° — Alerts tab card redesigned (2 Nov 2026)
+- Old `.alertcard` (grey fill, orange left border, "→ ULD Control" line, ⏱ emoji, outline button, mono SLA text) replaced by `.u2-al`, the same anatomy as the Alerts worklist card: white panel with hairline edge · primary icon tile by alert category · type · severity chip · "22 min ago" → body text → urgent fact in an amber panel with a clock icon → three number columns (To resolve / To acknowledge / Overdue · Target · Raised, overdue red, <15 min amber) → footer: routed-to team · ✓ acknowledged by / Not acknowledged · primary "Handle in Alerts →".
+- Cards sit in a grid (min 420 px), so several alerts line up. Same data and link (alerts.html?id=); js/pages/uld-detail.js `alerts()`, css/pages/uld-detail.css.
+
+### Default primary colour → green #2E7D26 (2 Nov 2026)
+- css/tokens.css base tokens (day + night) now green: day `--accent`/`--btn-pri` #2E7D26 (hover #286E21, active #24621E, dim #EAF2E9, secondary bg #F2F7F2); night `--btn-pri` #2E7D26, `--accent` #4F9249 (lifted to 4.5:1 on the dark panel), secondary ink #97BE93. Values come from the same contrast rules js/shell.js uses for colour themes. `--sel` tints follow.
+- js/shell.js: new "Green" theme first in the picker and marked (default); default theme 'green' (= tokens.css as designed); Blue stays selectable and is now computed like the other themes; custom-colour fallback #2E7D26. js/mobile.js: default check updated.
+- Unchanged on purpose: `--f-asg` (Assigned in charts) stays brand blue — it is a data colour, fixed so a theme never repaints it. A user who had picked a theme before keeps it.

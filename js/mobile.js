@@ -285,7 +285,7 @@
     var scr = $('screen'), u = me(), P = pending().length, F = failed().length, keep = $('mtoast'), sh = $('msh'), shs = $('mss');
     if (ss.get('uld.mob.skin') === 'night') document.documentElement.removeAttribute('data-view'); else document.documentElement.setAttribute('data-view', 'day');
     var th = null; try { th = localStorage.getItem('uld.theme'); } catch (e){}   /* the colour theme chosen in the console */
-    if (th && th !== 'blue') document.documentElement.setAttribute('data-theme', th); else document.documentElement.removeAttribute('data-theme');
+    if (th && th !== 'green') document.documentElement.setAttribute('data-theme', th); else document.documentElement.removeAttribute('data-theme');
     var T = u ? top() : null, depth = u ? ST.stacks[ST.tab].length : 1, dark = u && (T.s === 'home' || T.s === 'scan');
     var bar = '<div class="sbar' + (dark ? ' on-dark' : '') + '"><span>' + hhmm(Date.now()) + '</span><button class="sig' + (ST.online ? '' : ' off') + '" type="button" data-x="sync" aria-label="Signal and sending">' +
       (F ? '<em class="p1">' + F + ' failed</em>' : P ? '<em>' + P + ' waiting</em>' : '') + '<span class="bars' + (ST.online ? '' : ' none') + '"><i></i><i></i><i></i><i></i></span><b>' + (ST.online ? '4G' : 'No signal') + '</b></button></div>';

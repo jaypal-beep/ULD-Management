@@ -582,3 +582,7 @@ button{font-family:var(--f-ui)}
 .zfig b.mono,.cexp b.mono,.ctabs b,.cnum b,.cline b,.cbreak b,.htoday b{font-family:var(--f-ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .hlast{display:flex;align-items:center;gap:8px;margin:-2px 0 10px;font-size:14px;color:var(--ink-ok,var(--ok))}
 .hlast svg{flex:none;width:18px;height:18px} .hlast b{color:var(--ink)}
+
+/* count badges: true circles (29 Oct 2026) — width = height for 1–2 digits, number centred */
+.mtab .nb{box-sizing:border-box;display:grid;place-items:center;min-width:19px;height:19px;padding:0 2px;border-radius:999px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:0}
+.mtab .nb.w{min-width:26px;padding:0 3px}
