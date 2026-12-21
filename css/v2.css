@@ -506,7 +506,7 @@ thead th,.tbl tr:first-child > th{background:linear-gradient(180deg,var(--pri-g1
 .checks2 li.bad i,.snum.bad,.cvdot.s-offline,.ians .r-def[aria-pressed="true"],.iverdict.no .vi,.uh.v-no .vi,.insp .ih.v-no .vi,.fchk .ci,
 .cbtn .bdg,.hib .bdg,.topbar .hib .bdg,.nv-i .nb,.pmenu .pc,.pmark.p1,.xpin.p1,.pkey.p1{background:var(--p1-s) !important}
 .checks2 li.warn i,.snum.warn,.cvdot.s-degraded,.iverdict.warn .vi,.uh.v-warn .vi,.insp .ih.v-warn .vi,.pmark.p2,.xpin.p2,.pkey.p2{background:var(--p2-s) !important}
-.iverdict.busy .vi,.uh.v-busy .vi,.insp .ih.v-busy .vi,.pmark.p3,.xpin.p3,.pkey.p3{background:var(--p3-s) !important}
+.iverdict.busy .vi,.uh.v-busy .vi,.insp .ih.v-busy .vi{background:var(--prog-s) !important} .pmark.p3,.xpin.p3,.pkey.p3{background:var(--p3-s) !important}
 /* the verdict icon on those solid fills is white (30 Oct 2026) — the side panel's tile coloured it in the same
    status ink, so ✓ / 🔒 / ↻ vanished into green / red / blue */
 .iverdict.ok .vi,.iverdict.no .vi,.iverdict.warn .vi,.iverdict.busy .vi{color:var(--on-solid) !important}
@@ -579,3 +579,55 @@ select.cs-open{box-shadow:inset 0 0 0 1.5px var(--accent),0 0 0 3px var(--accent
 .pop.srch .stry{display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 10px}
 .pop.srch .stry button{height:28px;padding:0 10px;border-radius:7px;background:var(--card);font:600 12px/1 var(--f-ui);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--edge)}
 .pop.srch .stry button:hover,.pop.srch .stry button.act{color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-bg)}
+
+/* ── status badges · subtle (2 Nov 2026, "Status Colors Light.html") — every status badge is a pill: the family's 100 fill + 700 text,
+   no border, no dot (severity chips keep their dot). Family classes .sc-<family> carry the ULD statuses; the tone classes
+   (.ok .p1 .p2 .p3 .idle .gap) read the same families through css/tokens.css ── */
+.sb{border-radius:999px !important;padding:0 10px;font-weight:600;box-shadow:none}
+.sb.sc-charcoal{background:var(--sc-charcoal-bgs);color:var(--sc-charcoal-tx)}
+.sb.sc-crimson{background:var(--sc-crimson-bgs);color:var(--sc-crimson-tx)}
+.sb.sc-orange{background:var(--sc-orange-bgs);color:var(--sc-orange-tx)}
+.sb.sc-forest{background:var(--sc-forest-bgs);color:var(--sc-forest-tx)}
+.sb.sc-teal{background:var(--sc-teal-bgs);color:var(--sc-teal-tx)}
+.sb.sc-ocean{background:var(--sc-ocean-bgs);color:var(--sc-ocean-tx)}
+.sb.sc-amber{background:var(--sc-amber-bgs);color:var(--sc-amber-tx)}
+.sb.sc-slate{background:var(--sc-slate-bgs);color:var(--sc-slate-tx)}
+.sb.sc-violet{background:var(--sc-violet-bgs);color:var(--sc-violet-tx)}
+/* info (P4 / reference, ocean) and prog (in progress, teal) tones — status colours v4 */
+.sb.info,.chip.info{background:var(--tint-info);color:var(--ink-info)} .sb.prog,.chip.prog{background:var(--tint-prog);color:var(--ink-prog)}
+.dot.info{background:var(--info)} .dot.prog{background:var(--prog)}
+
+/* ── KPI tiles, every page (3 Nov 2026): the card hover — white, lift 3px, 1.5px brand edge, brand glow (as the Alerts
+      cards, queue cards, Reports figures, Admin overview). Tiles with nothing to open (.none) stay still. ── */
+.itile,.kp,.a-mnt .fz-st,.dw-tile{transition:background-color .2s ease,box-shadow .2s ease,transform .2s cubic-bezier(.2,.7,.3,1) !important}
+:is(.itile,.kp,.a-mnt .fz-st,.dw-tile):not(.none):hover{background:var(--panel) !important;transform:translateY(-3px) !important;
+  box-shadow:inset 0 0 0 1.5px var(--accent),0 12px 28px -14px var(--btn-pri-glow),0 2px 6px -2px rgba(var(--shade) / .08) !important}
+:is(.itile,.kp,.a-mnt .fz-st,.dw-tile):not(.none):active{transform:translateY(-1px) !important;box-shadow:inset 0 0 0 1.5px var(--accent) !important}
+@media (prefers-reduced-motion:reduce){ :is(.itile,.kp,.a-mnt .fz-st,.dw-tile):hover,:is(.itile,.kp,.a-mnt .fz-st,.dw-tile):active{transform:none !important} }
+
+/* 4 Nov 2026 — every search field takes the header search's focus look: primary 1.5px edge + 4px soft ring.
+   It also wins over :hover — clicking left the pointer on the field, and the later grey hover rule
+   (components.css) was replacing the focus ring on .bigsearch. */
+.search:focus-within,.search:focus-within:hover,.bigsearch:focus-within,.bigsearch:focus-within:hover,
+.wsrch input:focus,.wsrch input:focus:hover,.ufq:focus,.ufq:focus:hover,input[type=search]:not(.bigsearch input):not(.search input):focus{
+  background-color:var(--panel) !important;box-shadow:inset 0 0 0 1.5px var(--accent),0 0 0 4px var(--accent-bg) !important;outline:none}
+.bigsearch:focus-within,.search:focus-within{color:var(--accent)}
+
+/* ── skeleton screens (4 Nov 2026) — drawn by UI.skeleton in js/ui.js from the real layout ──
+   surfaces keep their own colour and edge; text, controls, icons and charts become neutral grey shapes
+   with one soft sweep across the screen. Day and night from the ink token; still under reduced motion. */
+:root{--sk:color-mix(in srgb,var(--ink) 9%,transparent);--sk-hi:color-mix(in srgb,var(--ink) 3.5%,transparent)}
+html.skl-boot #stage > *{visibility:hidden}
+.skl{isolation:isolate}
+.skl > :not(.skx){visibility:hidden}
+.skk :is([role=tab],.rtab,.tab,.fbtn,.zbtn,.seg button,.seg4 button,select,input,textarea,.bigsearch,.wsrch){visibility:visible}
+.skx{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;overflow:hidden;transition:opacity .24s ease}
+.skx.out{opacity:0}
+.skx i{position:absolute;display:block;box-sizing:border-box}
+.skx i.t,.skx i.c,.skx i.i,.skx i.m,.skx i.g{background:linear-gradient(100deg,var(--sk) 38%,var(--sk-hi) 50%,var(--sk) 62%) fixed;background-size:200vw 100%;animation:sk-sweep 1.3s linear infinite}
+.skx i.t{border-radius:4px}
+.skx i.m{opacity:.7}
+@keyframes sk-sweep{from{background-position:100vw 0}to{background-position:-100vw 0}}
+.skin > :not(.skx){animation:sk-in .24s ease-out}
+@keyframes sk-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){ .skx i{animation:none !important} .skin > :not(.skx){animation:none} .skx{transition:none} }

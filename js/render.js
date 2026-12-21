@@ -63,9 +63,9 @@
   };
 
   /* state dimension → colour class (Design.md §7.6) */
-  R.servCls = { 'Serviceable':'ok', 'Damage suspected':'gap', 'Unserviceable':'p1', 'Quarantine':'p1', 'Condemned':'idle' };
-  R.opsCls = { 'Unknown':'p1', 'Empty':'idle', 'Available':'ok', 'Assigned':'p3', 'Built-up':'p3', 'Loaded':'p3', 'In-flight':'p3', 'In-transit':'p3', 'Retired':'idle' };
-  R.maintCls = { 'None':'idle', 'Awaiting inspection':'p2', 'WO open':'p2', 'Under repair':'p3', 'Awaiting RTS':'p2', 'Released':'ok' };
+  R.servCls = { 'Serviceable':'sc-forest', 'Unserviceable':'sc-crimson', 'Quarantine':'sc-crimson', 'Condemned':'sc-charcoal', 'Damage suspected':'sc-amber' };   /* status colour families (css/tokens.css "status colours v4") */
+  R.opsCls = { 'Available':'sc-forest', 'Assigned':'sc-teal', 'Built-up':'sc-teal', 'Loaded':'sc-teal', 'In-flight':'sc-ocean', 'In-transit':'sc-ocean', 'Empty':'sc-slate', 'Unknown':'sc-slate', 'Retired':'sc-charcoal' };
+  R.maintCls = { 'None':'sc-slate', 'Awaiting inspection':'sc-amber', 'WO open':'sc-violet', 'Under repair':'sc-crimson', 'Awaiting RTS':'sc-violet', 'Released':'sc-forest' };
 
   R.chip = function(text, cls){ return '<span class="chip ' + (cls || 'ghost') + '">' + R.esc(text) + '</span>'; };
   /* on screen the states read "In flight" / "In transit"; the stored values keep their hyphen */
@@ -75,10 +75,9 @@
     var lock = v === 'Quarantine' ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>' : '';
     return '<span class="sb ' + (R.servCls[v] || 'idle') + '">' + (lock || '<i></i>') + R.esc(v) + '</span>';
   };
-  /* derived flags are chips, never states (IA §4). AI suspicion is purple and
+  /* derived flags are chips, never states (IA §4). AI suspicion is amber (pending inspection) and
      marked "suggested" until a human confirms it (BR-005) */
-  R.flagCls = { 'Missing':'p1', 'Duplicate identity':'p1', 'Custody mismatch':'p1', 'Damage suspected':'gap',
-    'Misplaced':'p2', 'Overdue return':'p2', 'Dwell exceeded':'p2' };
+  R.flagCls = { 'Missing':'sc-orange', 'Duplicate identity':'sc-crimson', 'Custody mismatch':'sc-amber', 'Damage suspected':'sc-amber', 'Misplaced':'sc-orange', 'Overdue return':'sc-orange', 'Dwell exceeded':'sc-orange' };
   R.flag = function(f){
     return '<span class="sb ' + (R.flagCls[f] || 'p2') + '">' + (f === 'Damage suspected' ? '✦ AI damage suspected' : R.esc(f)) + '</span>';
   };
@@ -109,7 +108,7 @@
   };
   R.sevLabel = { p1:'CRITICAL', p2:'HIGH', p3:'MEDIUM', p4:'INFO' };
   /* colour token behind each priority (P4 Low uses the reference's p4 → ok) */
-  R.priVar = { p1:'--p1', p2:'--p2', p3:'--p3', p4:'--ok' };
+  R.priVar = { p1:'--p1', p2:'--p2', p3:'--p3', p4:'--info' };
 
 
   /* ── one event timeline: ULD 360° Timeline tab and Vision Review "This ULD recently" ──

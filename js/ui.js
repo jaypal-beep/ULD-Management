@@ -105,6 +105,7 @@
         Array.prototype.forEach.call(tabs.children, function(b, j){ b.setAttribute('aria-selected', String(j === i)); });
         body.innerHTML = opts.tabs[i].render(); body.scrollTop = 0;
         if (opts.onRender) opts.onRender(body);
+        if (UI.skeleton && $('drill').classList.contains('on')) UI.skeleton(body, { ms:Math.round(UI.SK_MS * .8) });   /* a tab change in an open sheet */
       };
       tabs.onclick = function(e){ var b = e.target.closest('.tab'); if (b) show(+b.dataset.i); };
       show(0);
@@ -113,6 +114,7 @@
       if (opts.onRender) opts.onRender(body);
     }
     $('scrim').classList.add('on'); $('drill').classList.add('on');
+    if (UI.skeleton) UI.skeleton(body, { ms:Math.round(UI.SK_MS * .8) });   /* skeleton while the sheet slides in */
     $('drill-x').focus();
   };
   UI.closeDrill = function(){
@@ -302,6 +304,138 @@
   window.addEventListener('resize', function(){ csClose(false); });
   document.addEventListener('scroll', function(e){ if (CS && !(e.target.closest && e.target.closest('.cs-pop'))) csClose(false); }, true);
   document.addEventListener('focusin', function(e){ if (CS && e.target !== CS.sel && !e.target.closest('.cs-pop')) csClose(false); });
+
+  /* ── skeleton screens (4 Nov 2026) ──────────────────────────────────
+     UI.skeleton(el, {ms, keep}) covers el with grey placeholders drawn from its real layout — each surface,
+     line of text, control, icon and chart sits where the content will be — then fades the content in.
+     Shown when a page opens, when a tab or filter in the page changes (only the part that changes, its
+     controls stay live: keep) and when a side sheet opens or changes tab. Not on the Dashboard's 10 s live
+     refresh, the header, the menu or small menus. The data is local, so the wait is simulated (UI.SK_MS);
+     ?nosk in the address turns it off. */
+  UI.SK_MS = 420;
+  var SK_ON = !/[?&]nosk\b/.test(location.search);
+  var SK_KEEP = '[role=tab],.rtab,.tab,.fbtn,.zbtn,.seg button,.seg4 button,select,input,textarea,.bigsearch,.wsrch,.search';
+  var SK_CTL = 'button,input,select,textarea,kbd,.sb,.chip,.abtn,.rbtn,.bigsearch,.wsrch';
+  var skLive = [];
+  function skPaint(c){ return c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c); }
+  /* a colour with a hue (theme blue, status tints) — the skeleton stays neutral, so it becomes grey */
+  function skHue(s){
+    return (String(s).match(/rgba?\([^)]+\)|color\(srgb[^)]+\)/g) || []).some(function(c){
+      var v = c.replace('srgb', '').match(/[\d.]+(e-?\d+)?/g).map(Number);
+      if (c.indexOf('color(') === 0) v = [v[0] * 255, v[1] * 255, v[2] * 255, v[3]];   /* color-mix() results: 0–1 channels */
+      return (v[3] == null || v[3] > 0) && Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) > 28;
+    });
+  }
+  function skBuild(region, keep){
+    var z = UI.zoom(), rr = region.getBoundingClientRect();
+    var ox = rr.left + region.clientLeft * z - region.scrollLeft * z, oy = rr.top + region.clientTop * z - region.scrollTop * z;
+    var vTop = Math.max(rr.top, 0) - 40, vBot = Math.min(rr.bottom, window.innerHeight) + 320;
+    var out = [], range = document.createRange();
+    var box = function(cls, r, st){
+      if (out.length > 2600 || r.bottom < vTop || r.top > vBot || r.width < 2 || r.height < 2) return;
+      out.push('<i class="' + cls + '" style="left:' + ((r.left - ox) / z).toFixed(1) + 'px;top:' + ((r.top - oy) / z).toFixed(1) + 'px;width:' + (r.width / z).toFixed(1) + 'px;height:' + (r.height / z).toFixed(1) + 'px' + (st || '') + '"></i>');
+    };
+    var rad = function(cs, min){ var v = cs.borderRadius; return (!v || v === '0px') ? (min ? ';border-radius:' + min + 'px' : '') : ';border-radius:' + v; };
+    (function walk(el, clip){
+      for (var n = el.firstChild; n; n = n.nextSibling){
+        if (n.nodeType === 3){
+          if (!/\S/.test(n.nodeValue)) continue;
+          range.selectNodeContents(n);
+          Array.prototype.forEach.call(range.getClientRects(), function(t){
+            var l = Math.max(t.left, clip.left), rgt = Math.min(t.right, clip.right), h = Math.max(6, Math.min(t.height * .56, 13 * z));
+            if (rgt - l > 2) box('t', { left:l, right:rgt, width:rgt - l, top:t.top + (t.height - h) / 2, bottom:t.top + (t.height + h) / 2, height:h });
+          });
+          continue;
+        }
+        if (n.nodeType !== 1 || n.classList.contains('skx')) continue;
+        var cs = getComputedStyle(n);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
+        if (cs.display === 'contents'){ walk(n, clip); continue; }
+        var r = n.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1 || r.bottom < vTop || r.top > vBot) continue;
+        var tag = n.tagName;
+        if (n.matches(SK_CTL) && r.height <= 56){
+          if (!(keep && n.matches(SK_KEEP))) box('c', r, rad(cs, 7));
+          continue;
+        }
+        if (tag === 'svg' || tag === 'CANVAS' || tag === 'IMG' || tag === 'VIDEO' || n.hasAttribute('_echarts_instance_')){
+          box(r.width >= 56 && r.height >= 40 ? 'm' : 'i', r, rad(cs, r.width >= 56 ? 8 : 5));
+          continue;
+        }
+        var bw = ['Top', 'Right', 'Bottom', 'Left'].map(function(s){ return parseFloat(cs['border' + s + 'Width']) || 0; });
+        var img = /gradient/.test(cs.backgroundImage) ? cs.backgroundImage : '';
+        if ((skPaint(cs.backgroundColor) && skHue(cs.backgroundColor)) || (img && skHue(img))){
+          box('g', r, rad(cs, r.height < 16 ? 0 : 6));   /* a coloured surface (header row, icon tile, tint, dot) → a grey shape */
+        } else if (skPaint(cs.backgroundColor) || img || cs.boxShadow !== 'none' || bw.some(Boolean)){
+          var st = ';background-color:' + cs.backgroundColor + (img ? ';background-image:' + img : '') + (cs.boxShadow !== 'none' && !skHue(cs.boxShadow) ? ';box-shadow:' + cs.boxShadow : '') + rad(cs);
+          ['Top', 'Right', 'Bottom', 'Left'].forEach(function(s, i){ if (bw[i] && !skHue(cs['border' + s + 'Color'])) st += ';border-' + s.toLowerCase() + ':' + cs['border' + s + 'Width'] + ' ' + cs['border' + s + 'Style'] + ' ' + cs['border' + s + 'Color']; });
+          box('s', r, st);
+        }
+        var cl = /hidden|clip|auto|scroll/.test(cs.overflowX) ? { left:Math.max(clip.left, r.left), right:Math.min(clip.right, r.right) } : clip;
+        walk(n, cl);
+      }
+    })(region, { left:rr.left, right:rr.right });
+    return out.join('');
+  }
+  UI.skeleton = function(region, opts){
+    opts = opts || {};
+    if (!SK_ON || !region || !region.isConnected) return;
+    skLive.filter(function(s){ return s.region === region; }).forEach(function(s){ s.end(true); });
+    var html = skBuild(region, !!opts.keep);
+    var pos = getComputedStyle(region).position === 'static';
+    if (pos) region.style.position = 'relative';
+    var ov = document.createElement('div'); ov.className = 'skx'; ov.setAttribute('aria-hidden', 'true');
+    ov.style.width = region.scrollWidth + 'px'; ov.style.height = region.scrollHeight + 'px'; ov.innerHTML = html;
+    region.appendChild(ov);
+    region.classList.add('skl'); if (opts.keep) region.classList.add('skk');
+    region.setAttribute('aria-busy', 'true');
+    var s = { region:region, timer:0 };
+    s.end = function(now){
+      clearTimeout(s.timer); skLive = skLive.filter(function(x){ return x !== s; });
+      region.classList.remove('skl', 'skk'); region.removeAttribute('aria-busy');
+      if (now){ ov.remove(); if (pos) region.style.position = ''; return; }
+      region.classList.add('skin'); ov.classList.add('out');
+      setTimeout(function(){ ov.remove(); region.classList.remove('skin'); if (pos) region.style.position = ''; }, 260);
+    };
+    s.timer = setTimeout(function(){ s.end(false); }, opts.ms || UI.SK_MS);
+    skLive.push(s);
+  };
+  /* the page opens: the content stays hidden until its skeleton is drawn (no flash of the real page first) */
+  if (SK_ON) document.documentElement.classList.add('skl-boot');
+  document.addEventListener('DOMContentLoaded', function(){
+    var done = false;
+    var go = function(){
+      if (done) return; done = true;
+      var st = document.getElementById('stage');
+      document.documentElement.classList.remove('skl-boot');
+      if (st) UI.skeleton(st, { ms:UI.SK_MS });
+    };
+    requestAnimationFrame(go); setTimeout(go, 80);   /* frames pause in a background tab; the timer still runs */
+  });
+  /* a tab or filter in the page: only the panel that changes (or the page) re-draws; its controls stay live */
+  var SK_TRIG = '[role=tab],.rtab,.tab,.fbtn,.zbtn,.seg button,.seg4 button';
+  var skWas = null;
+  function skAfter(ctl){
+    requestAnimationFrame(function(){
+      var st = document.getElementById('stage'); if (!st) return;
+      var p = ctl.isConnected && ctl.closest('.panel');
+      var region = p && st.contains(p) && p.offsetHeight < st.clientHeight * .9 ? p : st;
+      UI.skeleton(region, { keep:true, ms:Math.round(UI.SK_MS * .75) });
+    });
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest(SK_TRIG);
+    skWas = b ? { b:b, on:b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on') } : null;
+  }, true);
+  document.addEventListener('click', function(e){
+    var w = skWas; skWas = null;
+    if (!w || w.on || !w.b.closest('#stage') || w.b.closest('.skx,[data-nosk],.ds-demo')) return;   /* data-nosk / design-system samples: none */
+    skAfter(w.b);
+  });
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if (t.tagName === 'SELECT' && t.closest('#stage') && !t.closest('[data-nosk],.ds-demo')) skAfter(t);
+  });
 
   window.UI = UI;
 })();

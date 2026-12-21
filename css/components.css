@@ -57,7 +57,7 @@
 .fbtn.p4[aria-pressed="true"],.fbtn.p4[aria-pressed="true"] .n{color:var(--ink-ok)}
 /* priority dot inside a filter segment */
 .fbtn .pd{width:6px;height:6px;border-radius:50%;flex:none}
-.fbtn .pd.p1{background:var(--p1)} .fbtn .pd.p2{background:var(--p2)} .fbtn .pd.p3{background:var(--p3)} .fbtn .pd.p4{background:var(--ok)}
+.fbtn .pd.p1{background:var(--p1)} .fbtn .pd.p2{background:var(--p2)} .fbtn .pd.p3{background:var(--p3)} .fbtn .pd.p4{background:var(--info)}
 .seg.sm .zbtn,.seg.sm .fbtn{height:22px;font-size:11px;padding:0 10px}
 .zlvl{flex:none;margin:0 2px 0 7px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-3)}
 .zsep{width:1px;align-self:stretch;margin:4px 3px;background:var(--edge-2);flex:none}
@@ -228,7 +228,7 @@ h3.sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(
 .alertcard{border:1px solid var(--edge-2);border-left-width:3px;border-radius:var(--r-card);padding:11px 13px;
   margin-bottom:9px;background:var(--card);transition:opacity .2s}
 .alertcard.p1{border-left-color:var(--p1)} .alertcard.p2{border-left-color:var(--p2)} .alertcard.p3{border-left-color:var(--p3)}
-.alertcard.gap{border-left-color:var(--gap)} .alertcard.p4{border-left-color:var(--ok)}
+.alertcard.gap{border-left-color:var(--gap)} .alertcard.p4{border-left-color:var(--info)}
 .alertcard.ack{opacity:.5}
 .alertcard .r1{display:flex;align-items:center;gap:9px;margin-bottom:5px}
 .alertcard .ttl{font-size:12.5px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -363,8 +363,8 @@ h3.sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(
 .s-dir{fill:none;stroke:var(--cam-text);stroke-width:1.6;opacity:.85} .s-dirt{font:700 11px var(--f-mono);fill:var(--cam-text);opacity:.85}
 
 /* ── ULD link: any ULD ID opens its ULD 360° ───────────────────────── */
-.ulink{color:inherit;font-family:var(--f-mono);font-weight:700;text-decoration:none;border-bottom:1px dotted var(--edge-2)}
-.ulink:hover,.ulink:focus-visible{color:var(--accent);border-bottom-color:var(--accent)}
+.ulink{color:inherit;font-family:var(--f-mono);font-weight:700;text-decoration:none}   /* no underline (3 Nov 2026, user): the ID turns the primary colour on hover */
+.ulink:hover,.ulink:focus-visible{color:var(--accent)}
 .dact{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:11px;color:var(--ink-3)}
 
 /* ── empty state ───────────────────────────────────────────────────── */
@@ -518,13 +518,13 @@ body:has(.reg.with-insp) .toasts{right:auto;left:50%;transform:translateX(-50%)}
 /* ── event timeline (shared: ULD 360°, Vision Review) — rendered by R.timeline in render.js ── */
 .dir{display:inline-flex;align-items:center;gap:3px;font:700 11px var(--f-mono);letter-spacing:.03em;padding:1px 6px;border-radius:var(--r-chip);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--edge-2)}
 .dir.d-in{color:var(--ink-ok);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 55%,transparent)}
-.dir.d-out{color:var(--ink-p3);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p3) 55%,transparent)}
-.dir.d-pass{color:var(--ink-p3);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p3) 55%,transparent)}
+.dir.d-out{color:var(--sc-ocean-tx);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc-ocean-chart) 55%,transparent)}
+.dir.d-pass{color:var(--sc-ocean-tx);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc-ocean-chart) 55%,transparent)}
 .tg.cur{color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .tg{font:700 11px var(--f-mono);padding:1px 6px;border-radius:var(--r-chip)}
 .tg.ok{color:var(--ink-ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
 .tg.late{color:var(--ink-p2);box-shadow:inset 0 0 0 1px var(--p2)}
-.tg.gf{color:var(--ink-p3);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p3) 55%,transparent)}
+.tg.gf{color:var(--sc-ocean-tx);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc-ocean-chart) 55%,transparent)}
 .tlv{list-style:none;margin:0;padding:0;display:grid}
 .tlv .tday{padding:14px 0 6px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-3)}
 .tlv .tday:first-child{padding-top:2px}
@@ -538,9 +538,9 @@ body:has(.reg.with-insp) .toasts{right:auto;left:50%;transform:translateX(-50%)}
 .tle .tt i{font-style:normal;font-size:11.5px;color:var(--ink-3)}
 .tle .ti{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--ink-3);box-shadow:inset 0 0 0 1.5px var(--edge-2)}
 .tle.k-cam .ti{color:var(--accent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent)}
-.tle.k-tag .ti{color:var(--ink-p3);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--p3) 45%,transparent)}
+.tle.k-tag .ti{color:var(--sc-ocean-tx);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sc-ocean-chart) 45%,transparent)}
 .tle.k-ai .ti{color:var(--ink-gap);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gap) 50%,transparent)}
-.tle.k-geo .ti{color:var(--ink-p3);background:color-mix(in srgb,var(--p3) 10%,var(--panel));box-shadow:none}
+.tle.k-geo .ti{color:var(--sc-ocean-tx);background:color-mix(in srgb,var(--sc-ocean-chart) 10%,var(--panel));box-shadow:none}
 .tle.k-mob .ti,.tle.k-man .ti{color:var(--ink-2)}
 .tle.bad .ti{color:var(--ink-p1);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--p1) 50%,transparent)}
 .tle.now .ti{color:var(--on-solid);background:var(--accent);box-shadow:0 0 0 4px var(--accent-bg)}
@@ -557,9 +557,9 @@ body:has(.reg.with-insp) .toasts{right:auto;left:50%;transform:translateX(-50%)}
 .tle .mv b{color:var(--ink);font-weight:700}
 .tle .mv .dir,.tle .mv .tg{font-family:var(--f-ui);font-size:11.5px;letter-spacing:0;padding:2px 8px;border-radius:6px}
 .tle .mv .dir.d-in{background:color-mix(in srgb,var(--ok) 12%,transparent);box-shadow:none}
-.tle .mv .dir.d-out,.tle .mv .dir.d-pass{background:color-mix(in srgb,var(--p3) 12%,transparent);box-shadow:none}
+.tle .mv .dir.d-out,.tle .mv .dir.d-pass{background:color-mix(in srgb,var(--sc-ocean-chart) 12%,transparent);box-shadow:none}
 .tle .mv .tg.cur{background:var(--accent);color:var(--on-solid);box-shadow:none} :root:not([data-view]) .tle .mv .tg.cur{color:var(--on-bright)}
-.tle .mv .tg.gf{background:color-mix(in srgb,var(--p3) 12%,transparent);box-shadow:none}
+.tle .mv .tg.gf{background:color-mix(in srgb,var(--sc-ocean-chart) 12%,transparent);box-shadow:none}
 .tle .mv.sup b,.tle .mv.sup > span:first-child{text-decoration:line-through;color:var(--ink-3)}
 .tle.sup .t1{color:var(--ink-3)}
 .tle .t1 .tg{font-family:var(--f-ui);font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px}
@@ -887,7 +887,7 @@ h3.sec::before,h3.sec::after{display:none}
 /* ══ Chart tooltip card (v2.2, Design.md §8.3) — appended to <body> by ECharts ══
    Title and total on top, rows keyed by a short colour stroke, the value strong and right-aligned,
    then what a click does. The row of the segment under the pointer is marked. */
-.ctip-box{pointer-events:none;z-index:9000 !important}
+.ctip-box{pointer-events:none;z-index:9000 !important;will-change:auto !important;transform:none !important}   /* no GPU layer: crisp text (js/charts.js places it with left / top) */
 .ctip-box:not(:has(.ctip)){padding:10px 12px !important}       /* other pages' plain tooltips keep their padding */
 .ctip{min-width:220px;max-width:300px;font:500 12.5px/1.35 var(--f-ui);color:var(--ink-2);white-space:normal}
 .ct-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 14px 0}
@@ -905,11 +905,12 @@ h3.sec::before,h3.sec::after{display:none}
 .ct-r em{min-width:34px;font-style:normal;font-size:11.5px;color:var(--ink-3);text-align:right;font-variant-numeric:tabular-nums}
 .ct-r.on{background:var(--card);box-shadow:inset 0 0 0 1px var(--edge)}
 .ct-r.on span{color:var(--ink);font-weight:600}
+.ct-r.z span,.ct-r.z b{color:var(--ink-3);font-weight:500} .ct-r.z i{opacity:.4}   /* a status with none here steps back */
 .ct-n{margin:8px 14px 0;font-size:11.5px;color:var(--ink-3)}
 .ct-n.warn{display:flex;align-items:center;gap:6px;padding:6px 9px;margin:8px 8px 0;border-radius:8px;background:var(--tint-p2);color:var(--ink-p2);font-weight:600}
 .ct-f{margin-top:10px;padding:9px 14px 10px;border-top:1px solid var(--rule);background:var(--card);font-size:11.5px;font-weight:600;color:var(--ink-3)}
 .ctip > :last-child:not(.ct-f){margin-bottom:12px}
-.ct-mb i.ok{background:var(--f-asg)} .ct-mb i.p2{background:var(--p2)} .ct-mb i.p1{background:var(--p1)}
+.ct-mb i.ok{background:var(--idle)} .ct-mb i.p2{background:var(--p2)} .ct-mb i.p1{background:var(--p1)}
 /* dashboard layout (29 Oct 2026): title · Total ULD (label left, count right) · breakdown · extras under a hairline */
 .ct-t{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:10px 6px 0;padding:8px 8px;border-radius:8px;background:var(--card)}
 .ct-t span{font-size:12px;font-weight:600;color:var(--ink-3)}

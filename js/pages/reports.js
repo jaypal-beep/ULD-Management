@@ -101,7 +101,7 @@
         var G = byKey(F, key), rows = Object.keys(G).map(function(k){ var L = G[k];
           return [k, L.length, L.filter(INV.IS.serviceable).length, L.filter(INV.IS.available).length, L.filter(function(u){ return u.zone === 'FLT'; }).length, L.filter(INV.IS.maint).length]; }).sort(function(a, b){ return b[1] - a[1]; });
         return { fig:[['ULDs', F.length], ['Serviceable', Math.round(pct(F.filter(INV.IS.serviceable).length, F.length)) + '%'], ['Available', F.filter(INV.IS.available).length], ['Groups', rows.length]],
-          chart:bars(rows.slice(0, 14).map(function(r){ return r[0]; }), [['Available', rows.slice(0, 14).map(function(r){ return r[3]; }), '--ok'], ['Assigned or in flight', rows.slice(0, 14).map(function(r){ return r[1] - r[3] - r[5]; }), '--f-asg'], ['Under repair', rows.slice(0, 14).map(function(r){ return r[5]; }), '--p1']], true),
+          chart:bars(rows.slice(0, 14).map(function(r){ return r[0]; }), [['Available', rows.slice(0, 14).map(function(r){ return r[3]; }), '--st-unasg'], ['Assigned or in flight', rows.slice(0, 14).map(function(r){ return r[1] - r[3] - r[5]; }), '--st-asg'], ['Under repair', rows.slice(0, 14).map(function(r){ return r[5]; }), '--st-repair']], true),
           cols:[{ owner:'Owner', type:'Type', zone:'Zone' }[ST.by], 'ULDs', 'Serviceable', 'Available', 'In flight', 'Under repair'], rows:rows };
       } },
     { k:'dwell', cat:'inv', title:'Dwell & ageing', q:'How long do available units sit before they are used?', params:['owner', 'zone'],
@@ -110,7 +110,9 @@
         var G = byKey(A, function(u){ return zn(u.zone); }), rows = Object.keys(G).map(function(k){ var L = G[k], avg = L.reduce(function(s, u){ return s + u.dwellH; }, 0) / L.length;
           return [k, L.length, Math.round(avg) + ' h', L.filter(function(u){ return u.dwellH >= 48; }).length, Math.round(Math.max.apply(null, L.map(function(u){ return u.dwellH; }))) + ' h']; }).sort(function(a, b){ return b[3] - a[3] || b[1] - a[1]; });
         return { fig:[['Available', A.length], ['Over 48 h', A.filter(function(u){ return u.dwellH >= 48; }).length], ['Avg idle', Math.round(A.reduce(function(s, u){ return s + u.dwellH; }, 0) / Math.max(1, A.length)) + ' h'], ['Over 7 days', B[5]]],
-          chart:bars(ZB.map(function(b){ return b[0]; }), [['Available units', B, '--accent', B.map(function(v, i){ return i >= 3 ? '--p2' : null; })]]),
+          /* the Dashboard's ageing scale: green → amber → orange → crimson */
+          chart:Object.assign(bars(ZB.map(function(b){ return b[0]; }), [['Available units', B, '--f-done', ['--f-done', '--f-done', '--f-risk', '--f-warn', '--f-late', '--f-late']]]),
+            { lg:[['--f-done', 'Under 24 h'], ['--f-risk', '1–2 days'], ['--f-warn', 'Over 48 h limit'], ['--f-late', 'Over 3 days']] }),
           cols:['Zone', 'Available', 'Avg idle', 'Over 48 h', 'Longest'], rows:rows };
       } },
     { k:'loss', cat:'inv', title:'Missing & loss rate', q:'How many units are lost, and where were they last seen?', params:['owner', 'zone'],
@@ -126,7 +128,7 @@
         var vis = comps.map(function(c){ return G[c].filter(function(w){ return w.found === 'Vision'; }).length; }), man = comps.map(function(c, i){ return G[c].length - vis[i]; });
         var tv = vis.reduce(function(a, b){ return a + b; }, 0);
         return { fig:[['Work orders', W.length], ['Found by vision', Math.round(pct(tv, W.length)) + '%'], ['Damage rate', pct(W.length, fleet().length).toFixed(1) + '%'], ['Top part', comps[0] || '—']],
-          chart:bars(comps, [['✦ Vision', vis, '--gap'], ['Inspection', man, '--ink-3']], true),
+          chart:bars(comps, [['✦ Vision', vis, '--sc-amber-chart'], ['Inspection', man, '--sc-slate-chart']], true),
           cols:['Damaged part', 'Work orders', 'Found by vision', 'Found at inspection', 'Share'], rows:comps.map(function(c, i){ return [c, G[c].length, vis[i], man[i], Math.round(pct(G[c].length, W.length)) + '%']; }) };
       } },
     { k:'repair', cat:'mnt', title:'Repair cost & turnaround', q:'What do repairs cost, and how long do units stay out?', params:['owner'],
@@ -137,7 +139,7 @@
           return [c, L.length, inr(avg), R2.length ? Math.round(R2.reduce(function(s, w){ return s + WSH.ageH(w); }, 0) / R2.length) + ' h' : '—', W.filter(function(w){ return w.comp === c && w.stage !== 'Released' && WSH.sla(w).over; }).length, avg]; }).sort(function(a, b){ return b[5] - a[5]; });
         var all = W.filter(function(w){ return w.parts && w.parts.length; }), tot = all.reduce(function(s, w){ return s + WSH.cost(w).total; }, 0);
         return { fig:[['Estimated spend', inr(tot)], ['Avg per repair', inr(tot / Math.max(1, all.length))], ['Avg turnaround', Math.round(tat) + ' h'], ['Over repair SLA', W.filter(function(w){ return w.stage !== 'Released' && WSH.sla(w).over; }).length]],
-          chart:bars(rows.map(function(r){ return r[0]; }), [['Avg cost (₹)', rows.map(function(r){ return Math.round(r[5]); }), '--accent']]),
+          chart:bars(rows.map(function(r){ return r[0]; }), [['Avg cost (₹)', rows.map(function(r){ return Math.round(r[5]); }), '--info']]),
           cols:['Damaged part', 'Repairs costed', 'Avg cost', 'Avg turnaround', 'Over SLA now'], rows:rows.map(function(r){ return r.slice(0, 5); }) };
       } },
     { k:'util', cat:'ops', title:'Utilisation & cycle time', q:'How much of each owner’s fleet is working?', params:['owner'],
@@ -146,7 +148,7 @@
         var use = function(L){ return L.filter(function(u){ return /Assigned|Built-up|Loaded|In-flight/.test(u.ops); }).length; };
         var rows = Object.keys(G).map(function(k){ var L = G[k]; return [k, L.length, Math.round(pct(use(L), L.length)) + '%', L.filter(function(u){ return u.zone === 'FLT'; }).length, L.filter(function(u){ return INV.IS.available(u) && u.dwellH >= 48; }).length]; }).sort(function(a, b){ return b[1] - a[1]; });
         return { fig:[['Utilisation', Math.round(pct(use(F), F.length)) + '%'], ['In flight', F.filter(function(u){ return u.zone === 'FLT'; }).length], ['Cycle time', '3.4 d'], ['Idle > 48 h', F.filter(function(u){ return INV.IS.available(u) && u.dwellH >= 48; }).length]],
-          chart:line(labels(), [['Utilisation %', trend(pct(use(F), F.length), n, .08, 5, 0), '--accent']]),
+          chart:line(labels(), [['Utilisation %', trend(pct(use(F), F.length), n, .08, 5, 0), '--info']]),
           cols:['Owner', 'Fleet', 'In use', 'In flight', 'Idle > 48 h'], rows:rows };
       } },
     { k:'recon', cat:'vis', title:'Reconciliation history', q:'Does the record match what the cameras see — and is it getting better?', params:[],
@@ -154,7 +156,7 @@
         var r = M.recon, G = ground(), rows = M.zones.map(function(z){ var L = G.filter(function(u){ return u.zone === z.id; }), bad = L.filter(function(u){ return u.recon || u.flags.indexOf('Misplaced') >= 0 || u.flags.indexOf('Custody mismatch') >= 0; }).length;
           return [z.name, L.length, bad, pct(L.length - bad, L.length).toFixed(1) + '%']; }).sort(function(a, b){ return b[2] - a[2]; });
         return { fig:[['Expected', r.expected], ['Observed', r.observed], ['Open differences', r.unresolved], ['Waived 24 h', M.reconWaived.filter(function(w){ return w.h < 24; }).length]],
-          chart:line(r.trendHrs, [['Expected', r.trendExp, '--ink-3', 'dashed'], ['Observed', r.trendObs, '--accent']]),
+          chart:line(r.trendHrs, [['Expected', r.trendExp, '--ink-3', 'dashed'], ['Observed', r.trendObs, '--info']]),
           cols:['Zone', 'On the ground', 'Differences', 'Accuracy'], rows:rows, note:'Hourly checks for the last 24 h, whatever the period.' };
       } },
     { k:'vision', cat:'vis', title:'Vision accuracy by camera & zone', q:'Which cameras and zones read IDs reliably?', params:[],
@@ -163,7 +165,8 @@
           return [zn(z), L.length, avg.toFixed(1) + '%', lo.id + ' · ' + lo.acc.toFixed(1) + '%', L.filter(function(c){ return c.acc < 98; }).length, avg]; }).sort(function(a, b){ return a[5] - b[5]; });
         var T = M.modelTrend;
         return { fig:[['OCR accuracy', T.ocr[T.ocr.length - 1] + '%'], ['Damage precision', T.dmg[T.dmg.length - 1] + '%'], ['Cameras below 98 %', C.filter(function(c){ return c.acc < 98; }).length], ['Auto-accept at', M.models.autoAccept + '%']],
-          chart:bars(rows.map(function(r){ return r[0]; }), [['Avg ID accuracy %', rows.map(function(r){ return +r[5].toFixed(1); }), '--accent', rows.map(function(r){ return r[5] < 98 ? '--p2' : null; })]], false, 94),
+          chart:Object.assign(bars(rows.map(function(r){ return r[0]; }), [['Avg ID accuracy %', rows.map(function(r){ return +r[5].toFixed(1); }), '--ok', rows.map(function(r){ return r[5] < 98 ? '--p2' : null; })]], false, 94),
+            { lg:[['--ok', '98 % or better'], ['--p2', 'Below 98 %']] }),
           cols:['Zone', 'Cameras', 'Avg accuracy', 'Lowest camera', 'Below 98 %'], rows:rows.map(function(r){ return r.slice(0, 5); }) };
       } },
     { k:'alerts', cat:'ops', title:'Alert response performance', q:'Are alerts acknowledged and closed within their targets?', params:[],
@@ -201,43 +204,39 @@
     var hi = Math.max.apply(null, all.concat([1]));
     var nice = function(v){ var m = Math.pow(10, Math.floor(Math.log10(v))), f = v / m; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * m; };
     var top = spec.min != null ? Math.ceil(hi + (hi - spec.min) * .15) : nice(hi * 1.15);   /* room for the value at the end of the longest bar */
+    /* the key under the chart (Dashboard style): the series, or the colour scale the report gives (spec.lg) */
+    var lgEl = el.nextElementSibling && el.nextElementSibling.classList.contains('rp-lg') ? el.nextElementSibling : null;
+    if (!lgEl){ lgEl = document.createElement('div'); lgEl.className = 'lgs rp-lg'; el.parentNode.insertBefore(lgEl, el.nextSibling); }
+    var LG = spec.lg || (one ? [] : S.map(function(s){ return [s[2], s[0], s[3]]; }));
+    lgEl.hidden = !LG.length;
+    lgEl.innerHTML = LG.map(function(x){ return '<span class="lg"><i style="' + (x[2] === 'dashed' ? 'height:0;background:none;border-top:2px dashed var(' + x[0] + ');box-shadow:none;border-radius:0' : 'background:var(' + x[0] + ')') + '"></i>' + window.R.esc(x[1]) + '</span>'; }).join('');
     Charts.mk(el, function(){
-      var c = Charts.cssv, P = Charts.pri(), R = 6;
-      var cat = Object.assign(Charts.axis(), { type:'category', data:spec.cats, axisLabel:Charts.lbl({ interval:0, width:110, overflow:'truncate', margin:12 }) });
-      /* stacked bars: only the two outer ends of each bar are rounded (first and last non-zero segment) */
-      var end = function(si, i){ var f = -1, l = -1; S.forEach(function(x, k){ if (x[1][i]){ if (f < 0) f = k; l = k; } }); return [si === f, si === l]; };
-      var radius = function(si, i){ if (!spec.stack) return horiz ? [0, R, R, 0] : [R, R, 0, 0];
-        var e = end(si, i); return horiz ? [e[0] ? R : 0, e[1] ? R : 0, e[1] ? R : 0, e[0] ? R : 0] : [e[1] ? R : 0, e[1] ? R : 0, e[0] ? R : 0, e[0] ? R : 0]; };
+      var c = Charts.cssv;
+      var cat = Object.assign(Charts.axis(), { type:'category', data:spec.cats, axisLabel:Charts.lbl(bar ? { interval:0, width:110, overflow:'truncate', margin:12 } : { interval:Math.max(0, Math.ceil(spec.cats.length / 6) - 1), margin:12 }), boundaryGap:true   /* lines: about six time labels, never on top of each other; side room so the first value label clears the axis */ });
       /* big numbers as 5k · 10k so the axis labels never run into each other in the narrow panel */
       var val = Object.assign(Charts.axis(), { type:'value', min:spec.min, max:bar ? top : null, splitNumber:4, splitLine:Charts.dash(),
         axisLabel:Charts.lbl({ hideOverlap:true, formatter:function(v){ return Math.abs(v) >= 1000 ? (v / 1000).toLocaleString('en-IN') + 'k' : v; } }) });
-      /* the theme colour (--accent) becomes the theme gradient on bars and the area line on lines; colours with a meaning
-         (ok / overdue / under repair / amber cameras) stay flat */
-      var theme = function(k){ return k === '--accent'; };
-      var key = function(k){ return theme(k) ? P.c : c(k); };
-      var bw = horiz ? 16 : '44%', hov = 'rgba(' + P.rgb + ',.2)';
+      /* 3 Nov 2026, the Dashboard chart look: every colour has a meaning (status base colours, --info for a plain measure);
+         square ends, no outline, no track — the hovered row gets the grey band and the rest steps back */
+      var key = function(k){ return c(k); };
+      var bw = horiz ? 16 : '44%';
       var endLbl = { show:true, position:horiz ? 'right' : 'top', distance:6, color:c('--ink-2'), fontSize:12, fontWeight:700, fontFamily:'Manrope, sans-serif' };
       var series = spec.series.map(function(s, si){
-        if (!bar) return theme(s[2]) ? Object.assign(Charts.area({ fill:one, dots:s[1].length <= 12 }), { name:s[0], data:s[1],
+        if (!bar) return s[3] !== 'dashed' ? Object.assign(Charts.area({ col:c(s[2]), fill:one, dots:s[1].length <= 12 }), { name:s[0], data:s[1],
             label:{ show:one && s[1].length <= 12, position:'top', distance:9, color:c('--ink-2'), fontSize:12, fontWeight:700, fontFamily:'Manrope, sans-serif', formatter:function(p){ return fmt(p.value, s[0]); } } }) :
           { name:s[0], type:'line', data:s[1], smooth:.25, showSymbol:false, symbol:'circle', symbolSize:9, emphasis:{ itemStyle:{ borderColor:c('--panel'), borderWidth:2 } }, lineStyle:{ width:2, color:c(s[2]), type:s[3] || 'solid' }, itemStyle:{ color:c(s[2]) } };
         var last = si === S.length - 1;
-        return { name:s[0], type:'bar', stack:spec.stack ? 't' : null, barWidth:bw, barMaxWidth:40, barGap:'-100%', z:2, cursor:'default',
-          itemStyle:{ color:key(s[2]), borderColor:c('--panel'), borderWidth:spec.stack ? 1.5 : 0 },
-          emphasis:{ itemStyle:{ shadowBlur:10, shadowColor:c('--btn-pri-glow') } },
+        return Object.assign({ name:s[0], type:'bar', stack:spec.stack ? 't' : null, barWidth:bw, barMaxWidth:40, z:2, cursor:'default',
+          itemStyle:{ color:key(s[2]), borderRadius:0, borderWidth:0 },
           /* the value at the end of each bar — the bar's total when it is stacked */
           label:last ? Object.assign({}, endLbl, { formatter:function(p){ return fmt(spec.stack ? tots[p.dataIndex] : p.value, s[0]); } }) : { show:false },
-          data:s[1].map(function(v, i){ var k = (s[3] && s[3][i]) || s[2]; return { value:v, itemStyle:{ color:theme(k) ? Charts.grad(horiz) : c(k), borderRadius:radius(si, i) } }; }) };
+          data:s[1].map(function(v, i){ var k = (s[3] && s[3][i]) || s[2]; return { value:v, itemStyle:{ color:c(k), borderRadius:0 } }; }) }, Charts.lift());
       });
-      /* a light full-length track behind every bar; the hovered one deepens a step */
-      if (bar) series.unshift({ name:'Track', type:'bar', barWidth:bw, barMaxWidth:40, barGap:'-100%', z:1, silent:true, tooltip:{ show:false },
-        itemStyle:{ color:c('--accent-dim'), borderRadius:horiz ? [0, R, R, 0] : [R, R, 0, 0] }, emphasis:{ itemStyle:{ color:hov } },
-        data:spec.cats.map(function(){ return top; }) });
-      var off = bar ? 1 : 0;   /* the track is series 0 */
+      var off = 0;
       return Object.assign(Charts.base(), {
-        grid:{ left:8, right:horiz ? 56 : 16, top:one ? (horiz ? 6 : 24) : 34, bottom:horiz ? 6 : 10, containLabel:true },
-        legend:one ? { show:false } : Object.assign(Charts.legend(), { data:spec.series.map(function(s){ return { name:s[0], itemStyle:{ color:key(s[2]) } }; }) }),
-        tooltip:Object.assign(Charts.base().tooltip, { trigger:'axis', axisPointer:bar ? { type:'none' } : Charts.cross(),
+        grid:{ left:8, right:horiz ? 56 : 16, top:horiz ? 6 : 24, bottom:horiz ? 6 : 10, containLabel:true },
+        legend:{ show:false },   /* the key is drawn under the chart */
+        tooltip:Object.assign(Charts.base().tooltip, { trigger:'axis', axisPointer:bar ? Charts.band() : Charts.cross(),
           formatter:function(ps){ ps = ps.filter(function(p){ return p.seriesName !== 'Track'; }); if (!ps.length) return '';
             var i = ps[0].dataIndex, tot = tots[i], hv = Charts.hovered(el);
             var dot = function(p){ var s = S[p.seriesIndex - off], k = s[3] && s[3][p.dataIndex]; return k ? c(k) : key(s[2]); };
@@ -337,7 +336,7 @@
   function bigKpi(x){
     var el = $('rp-pchart'); if (!el || !Charts.HAS) return;
     Charts.disposeIn(el.parentNode);
-    var L = labels(), d = delta(x), tone = d.cls === 'ok' ? '--ok' : d.cls === 'p1' ? '--p1' : '--p3';
+    var L = labels(), d = delta(x), tone = d.cls === 'ok' ? '--ok' : d.cls === 'p1' ? '--p1' : '--info';   /* no change = neutral */
     Charts.mk(el, function(){
       var c = Charts.cssv(tone), lo = Math.min.apply(null, x.series.concat(x.target != null ? [x.target] : [])), hi = Math.max.apply(null, x.series.concat(x.target != null ? [x.target] : [])), pad = (hi - lo) * .2 || 1;
       return Object.assign(Charts.base(), {
@@ -378,7 +377,7 @@
     var L = labels();
     K.forEach(function(x, i){
       var el = $('kc-' + i); if (!el) return;
-      var d = delta(x), tone = d.cls === 'ok' ? '--ok' : d.cls === 'p1' ? '--p1' : '--p3';
+      var d = delta(x), tone = d.cls === 'ok' ? '--ok' : d.cls === 'p1' ? '--p1' : '--info';   /* no change = neutral */
       Charts.mk(el, function(){
         var c = Charts.cssv(tone), lo = Math.min.apply(null, x.series.concat(x.target != null ? [x.target] : [])), hi = Math.max.apply(null, x.series.concat(x.target != null ? [x.target] : [])), pad = (hi - lo) * .25 || 1;
         var data = x.series.map(function(v, j){ return j === x.series.length - 1 ? { value:v, symbol:'circle', symbolSize:8, itemStyle:{ color:c, borderColor:Charts.cssv('--panel'), borderWidth:2 } } : v; });

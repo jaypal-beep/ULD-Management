@@ -366,7 +366,7 @@ button{font-family:var(--f-ui)}
 .mlist:not(.flat) .mli .pill{background:var(--m-bg)}
 /* kinds */
 .lic.k-ai{background:color-mix(in srgb,var(--gap) 15%,transparent);color:var(--ink-gap)} .eb.k-ai{color:var(--ink-gap)}
-.lic.k-count{background:color-mix(in srgb,var(--p3) 15%,transparent);color:var(--ink-p3)} .eb.k-count{color:var(--ink-p3)}
+.lic.k-count{background:color-mix(in srgb,var(--sc-ocean-chart) 15%,transparent);color:var(--sc-ocean-tx)} .eb.k-count{color:var(--sc-ocean-tx)}
 .lic.k-hand,.lic.k-rts{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ink-ok)} .eb.k-hand,.eb.k-rts{color:var(--ink-ok)}
 .lic.k-warn{background:color-mix(in srgb,var(--p2) 16%,transparent);color:var(--ink-p2)} .eb.k-warn{color:var(--ink-p2)}
 .lic.k-bad{background:color-mix(in srgb,var(--p1) 13%,transparent);color:var(--ink-p1)} .eb.k-bad{color:var(--ink-p1)}
@@ -586,3 +586,14 @@ button{font-family:var(--f-ui)}
 /* count badges: true circles (29 Oct 2026) — width = height for 1–2 digits, number centred */
 .mtab .nb{box-sizing:border-box;display:grid;place-items:center;min-width:19px;height:19px;padding:0 2px;border-radius:999px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:0}
 .mtab .nb.w{min-width:26px;padding:0 3px}
+
+/* status colour families (2 Nov 2026) — ULD status chips: the family's 100 fill + 700 text, as in the console */
+.uchip.sc-charcoal{background:var(--sc-charcoal-bgs);color:var(--sc-charcoal-tx)}
+.uchip.sc-crimson{background:var(--sc-crimson-bgs);color:var(--sc-crimson-tx)}
+.uchip.sc-orange{background:var(--sc-orange-bgs);color:var(--sc-orange-tx)}
+.uchip.sc-forest{background:var(--sc-forest-bgs);color:var(--sc-forest-tx)}
+.uchip.sc-teal{background:var(--sc-teal-bgs);color:var(--sc-teal-tx)}
+.uchip.sc-ocean{background:var(--sc-ocean-bgs);color:var(--sc-ocean-tx)}
+.uchip.sc-amber{background:var(--sc-amber-bgs);color:var(--sc-amber-tx)}
+.uchip.sc-slate{background:var(--sc-slate-bgs);color:var(--sc-slate-tx)}
+.uchip.sc-violet{background:var(--sc-violet-bgs);color:var(--sc-violet-tx)}

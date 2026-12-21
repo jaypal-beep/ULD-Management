@@ -1,0 +1,339 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ULD Status Colors</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column, status ledger first, then scales, roles, components, tokens */
+:root {
+  color-scheme: light;
+  --bg: #F7F8FA; --surface: #FFFFFF; --fg: #1B2229; --muted: #5E6B76; --line: #E1E5EA; --accent: #2E7D26;
+  --brand-50: #F2F9F0;
+  --brand-100: #D4E5D2;
+  --brand-200: #B0CDAC;
+  --brand-300: #89B383;
+  --brand-400: #5F9858;
+  --brand-500: #2E7D26;
+  --brand-600: #1F6518;
+  --brand-700: #13510D;
+  --brand-800: #093E04;
+  --brand-900: #022D00;
+  --brand-950: #011D00;
+  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --status-charcoal-bg: #F5F7F8;
+  --status-charcoal-bg-strong: #D7DADD;
+  --status-charcoal-border: #B3B9BD;
+  --status-charcoal-base: #414F5A;
+  --status-charcoal-solid: #414F5A;
+  --status-charcoal-on-solid: #FFFFFF;
+  --status-charcoal-text: #37434D;
+  --status-crimson-bg: #FEF4F4;
+  --status-crimson-bg-strong: #FEDBDA;
+  --status-crimson-border: #FABEBC;
+  --status-crimson-base: #E44E57;
+  --status-crimson-solid: #BC3942;
+  --status-crimson-on-solid: #FFFFFF;
+  --status-crimson-text: #992831;
+  --status-orange-bg: #FEF5EF;
+  --status-orange-bg-strong: #FDE2D4;
+  --status-orange-border: #FACCB4;
+  --status-orange-base: #EE7A2E;
+  --status-orange-solid: #9B4603;
+  --status-orange-on-solid: #FFFFFF;
+  --status-orange-text: #9B4603;
+  --status-amber-bg: #FCF6EC;
+  --status-amber-bg-strong: #F7ECD6;
+  --status-amber-border: #F3DFB8;
+  --status-amber-base: #E7B12D;
+  --status-amber-solid: #E7B12D;
+  --status-amber-on-solid: #281C01;
+  --status-amber-text: #694D02;
+  --status-forest-bg: #F0FAF3;
+  --status-forest-bg-strong: #D8EDDE;
+  --status-forest-border: #B8DEC5;
+  --status-forest-base: #34AD6D;
+  --status-forest-solid: #076F40;
+  --status-forest-on-solid: #FFFFFF;
+  --status-forest-text: #076F40;
+  --status-teal-bg: #EFF9FB;
+  --status-teal-bg-strong: #D7EBEF;
+  --status-teal-border: #B6DAE2;
+  --status-teal-base: #2AA3B7;
+  --status-teal-solid: #026876;
+  --status-teal-on-solid: #FFFFFF;
+  --status-teal-text: #026876;
+  --status-ocean-bg: #F2F7FE;
+  --status-ocean-bg-strong: #D6E6F8;
+  --status-ocean-border: #B4D2F1;
+  --status-ocean-base: #348AD9;
+  --status-ocean-solid: #226FB3;
+  --status-ocean-on-solid: #FFFFFF;
+  --status-ocean-text: #145893;
+  --status-slate-bg: #F5F7F9;
+  --status-slate-bg-strong: #E2E6E9;
+  --status-slate-border: #CBD1D8;
+  --status-slate-base: #7F8E9E;
+  --status-slate-solid: #65727F;
+  --status-slate-on-solid: #FFFFFF;
+  --status-slate-text: #4F5A66;
+  --status-violet-bg: #F8F5FF;
+  --status-violet-bg-strong: #E7DEF8;
+  --status-violet-border: #D2C3F0;
+  --status-violet-base: #9163D5;
+  --status-violet-solid: #764DB1;
+  --status-violet-on-solid: #FFFFFF;
+  --status-violet-text: #764DB1;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 64px; }
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+header { display: flex; flex-direction: column; gap: 10px; }
+.eyebrow { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: 22px; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+.lede { max-width: 64ch; color: var(--muted); margin: 0; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; }
+.sec-head p { margin: 0; color: var(--muted); max-width: 70ch; }
+code, .mono { font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+/* Status ledger */
+.ledger { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.chip { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.chip i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid rgba(0,0,0,.08); }
+.desc { color: var(--muted); font-size: 14px; }
+.ledger table { min-width: 760px; }
+.ledger td.when { max-width: 48ch; font-size: 14px; }
+.ledger td.ref { white-space: nowrap; }
+.ledger .chip { white-space: nowrap; }
+.cell { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 42ch; }
+.cell p { margin: 0; font-size: 14px; color: var(--fg); }
+.ref { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.ledger td { vertical-align: top; }
+.two { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.two .comp { overflow-x: auto; }
+.two table { min-width: 380px; }
+.two td:first-child { white-space: nowrap; }
+#uld-t td:first-child { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+.tag { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+
+/* Badge */
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; line-height: 1; padding: 6px 10px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+.badge .dot { width: 7px; height: 7px; border-radius: 50%; }
+
+/* Scales */
+.scales { display: flex; flex-direction: column; gap: 22px; }
+.scale { display: flex; flex-direction: column; gap: 8px; }
+.scale-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.scale-head strong { font-size: 15px; }
+.scale-head span { color: var(--muted); font-size: 13px; }
+.row { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
+.sw { appearance: none; border: 0; cursor: pointer; border-radius: 6px; min-height: 76px; padding: 8px 7px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; font: inherit; position: relative; }
+.sw:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.sw .st { font-size: 12px; font-weight: 700; }
+.sw .hx { font-family: var(--font-mono); font-size: 10.5px; }
+.sw.base::after { content: "base"; position: absolute; top: 7px; right: 7px; font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; opacity: .85; }
+.sw.copied .hx { font-family: var(--font-body); font-weight: 700; }
+@media (max-width: 760px) {
+  .row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .sw { min-height: 62px; }
+}
+@media (max-width: 420px) { .row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Roles */
+.roles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.role-card { border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; border: 1px solid; min-width: 0; }
+.role-card .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.role-card .title { font-weight: 700; }
+.role-card p { margin: 0; font-size: 13.5px; }
+.role-tokens { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.role-tokens div { display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; }
+.role-tokens b { height: 22px; border-radius: 4px; border: 1px solid rgba(127,127,127,.25); }
+
+/* Components */
+.comp { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+.comp h3 { margin: 0; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.flow { display: flex; flex-wrap: wrap; gap: 8px; }
+.alert { border-radius: 8px; padding: 12px 14px; border: 1px solid; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.alert .bar { width: 4px; align-self: stretch; border-radius: 2px; flex: none; }
+.alerts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+.ticket { overflow-x: auto; }
+.ticket table { min-width: 560px; }
+.ticket td:first-child { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+
+.bars { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.bars div { border-radius: 6px; padding: 22px 16px; text-align: center; font-size: 20px; font-weight: 700; }
+.brand { display: flex; flex-direction: column; gap: 16px; }
+.brand-demo { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.bd { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.bd h3 { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.appbar { background: var(--brand-500); color: #fff; border-radius: 8px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; gap: 8px; flex-wrap: wrap; }
+.appbar span { font-weight: 500; font-size: 13px; opacity: .9; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { appearance: none; font: inherit; font-size: 14px; font-weight: 600; padding: 9px 14px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.btn-primary { background: var(--brand-500); color: #fff; }
+.btn-primary:hover { background: var(--brand-600); }
+.btn-secondary { background: var(--brand-50); color: var(--brand-700); border-color: var(--brand-200); }
+.btn-ghost { background: transparent; color: var(--brand-600); }
+.btn:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+.lnk { color: var(--brand-600); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.btable { width: 100%; border-collapse: collapse; min-width: 0; font-size: 13.5px; }
+.btable td { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.btable td:last-child { text-align: right; }
+.note { background: var(--brand-50); border: 1px solid var(--brand-200); color: var(--brand-800); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+/* Tokens */
+.tokbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tab { appearance: none; font: inherit; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.tab:focus-visible, .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.copy { margin-left: auto; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow: auto; max-height: 420px; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; }
+.rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+.rule { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-size: 14px; }
+.rule strong { display: block; margin-bottom: 4px; }
+.rule p { margin: 0; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .sw { transition: transform .12s ease; } .sw:hover { transform: translateY(-2px); } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Design system · ULD management · Light theme</div>
+    <h1>ULD Status Colors</h1>
+    <p class="lede">Nine status colors, each mapped to a ULD management status from the ULD Tracking, Inventory &amp; Maintenance FRD, and expanded into an 11-step scale from lightest (50) to darkest (950). Every base colour sits at step 500. Crimson red, Forest green, Burnt orange and Amber brown are your brand colours; the other five were matched to their brightness and saturation. Click any swatch to copy its hex.</p>
+  </header>
+
+  <section class="brand">
+    <div class="sec-head"><h2>Brand colour · #2E7D26</h2><p>The primary brand colour, shown light to dark. Shade 500 is the brand colour itself.</p></div>
+    <div class="scale"><div class="scale-head"><strong>Brand green</strong><span>White text passes at any size on 500 and darker (5.2:1 on 500)</span></div><div class="row" id="brand-row"></div></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>ULD management · status mapping</h2><p>From the ULD Tracking, Inventory &amp; Maintenance FRD (FRD-ULD-CV-001). References point to the section each status comes from.</p></div>
+    <div class="ledger"><table>
+      <thead><tr><th>Colour name</th><th>Status</th><th>When use in ULD management</th><th>Reference</th><th>Base</th></tr></thead>
+      <tbody id="ledger-uld"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Shade scales · light to dark</h2><p>50–100 for backgrounds, 200–300 for borders, 500 is the base colour, 600–800 for readable text and small solid badges. “base” marks the step closest to the original colour.</p></div>
+    <div class="scales" id="scales"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Semantic tokens</h2><p>Each status has seven roles. <b>base</b> is the brand colour for large blocks; <b>solid</b> is the readable fill for small badges.</p></div>
+    <div class="roles-grid" id="roles"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Components</h2><p>The tokens applied to the three most common status patterns.</p></div>
+    <div class="comp">
+      <h3>Badges · subtle</h3><div class="flow" id="b-subtle"></div>
+      <h3>Badges · solid</h3><div class="flow" id="b-solid"></div>
+      <h3>Badges · outline with dot</h3><div class="flow" id="b-outline"></div>
+    </div>
+    <div class="comp"><h3>Status bars · base colours</h3><div class="bars" id="bars"></div></div>
+    <div class="alerts" id="alerts"></div>
+    <div class="two">
+      <div class="comp"><h3>ULD inventory</h3><table><thead><tr><th>ULD ID</th><th>Location</th><th>Status</th></tr></thead><tbody id="uld-t"></tbody></table></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Usage rules</h2></div>
+    <div class="rules">
+      <div class="rule"><strong>White text on base: large only</strong><p>White on most base colours (2.8–3.8:1) passes only for bold text 19px+, like status bars. For small badges use the <b>solid</b> token.</p></div><div class="rule"><strong>Amber brown needs dark text</strong><p>White on #E7B12D is only 2.0:1. Use the 950 shade for text on it, and 700–800 for amber text on white.</p></div>
+      <div class="rule"><strong>Never colour alone</strong><p>Always pair the colour with a label or icon so the status reads for colour-blind users.</p></div>
+      <div class="rule"><strong>Subtle by default</strong><p>Use subtle badges in dense tables. Save solid badges for one key status per screen.</p></div>
+      <div class="rule"><strong>Red means act now</strong><p>Crimson is only for Unserviceable / Quarantine and critical alerts. Don’t use it for decoration.</p></div><div class="rule"><strong>Separate state dimensions</strong><p>Per the ULD FRD §8, show serviceability, location and custody as separate badges, not one overloaded status.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head" id="tokens"><h2>Tokens</h2><p>Copy into your stylesheet or design tool.</p></div>
+    <div class="tokbar" role="tablist">
+      <button class="tab" id="t-css" role="tab" aria-selected="true">CSS variables</button>
+      <button class="tab" id="t-scale" role="tab" aria-selected="false">Full scales</button>
+      <button class="tab" id="t-json" role="tab" aria-selected="false">JSON</button>
+      <button class="tab copy" id="copybtn">Copy</button>
+    </div>
+    <pre id="code"></pre>
+  </section>
+</div>
+
+<script>
+const DATA = [{"key": "charcoal", "name": "Charcoal grey", "base": "#414F5A", "status": "Not Started", "desc": "Activity has not commenced; no start event received or confirmed.", "shades": [{"step": 50, "hex": "#F5F7F8", "onWhite": 1.07, "onBlack": 19.54}, {"step": 100, "hex": "#D7DADD", "onWhite": 1.4, "onBlack": 14.96}, {"step": 200, "hex": "#B3B9BD", "onWhite": 1.98, "onBlack": 10.59}, {"step": 300, "hex": "#8D959C", "onWhite": 3.04, "onBlack": 6.91}, {"step": 400, "hex": "#67727B", "onWhite": 4.92, "onBlack": 4.27}, {"step": 500, "hex": "#414F5A", "onWhite": 8.43, "onBlack": 2.49}, {"step": 600, "hex": "#37434D", "onWhite": 10.13, "onBlack": 2.07}, {"step": 700, "hex": "#2F3941", "onWhite": 11.78, "onBlack": 1.78}, {"step": 800, "hex": "#273037", "onWhite": 13.43, "onBlack": 1.56}, {"step": 900, "hex": "#20272D", "onWhite": 15.11, "onBlack": 1.39}, {"step": 950, "hex": "#191F24", "onWhite": 16.63, "onBlack": 1.26}], "baseStep": 500, "baseOnWhite": 8.43, "roles": {"light": {"bg": "#F5F7F8", "bgStrong": "#D7DADD", "border": "#B3B9BD", "base": "#414F5A", "solid": "#414F5A", "onSolid": "#FFFFFF", "text": "#37434D"}}, "tat": {"status": "Not Started", "when": "Activity has not commenced; no start event received or confirmed.", "ref": "\u00a76.7 Activity Status"}, "uld": {"status": "Retired / Written-off", "when": "ULD beyond economical or approved repair; removed from operational allocation and service.", "ref": "\u00a75 Stage 14"}}, {"key": "crimson", "name": "Crimson red", "base": "#E44E57", "status": "Delayed", "desc": "Activity has exceeded its configured threshold or confirmed target. Also P1 Critical alerts.", "shades": [{"step": 50, "hex": "#FEF4F4", "onWhite": 1.08, "onBlack": 19.46}, {"step": 100, "hex": "#FEDBDA", "onWhite": 1.28, "onBlack": 16.36}, {"step": 200, "hex": "#FABEBC", "onWhite": 1.6, "onBlack": 13.16}, {"step": 300, "hex": "#F59E9C", "onWhite": 2.05, "onBlack": 10.25}, {"step": 400, "hex": "#ED797A", "onWhite": 2.76, "onBlack": 7.62}, {"step": 500, "hex": "#E44E57", "onWhite": 3.8, "onBlack": 5.53}, {"step": 600, "hex": "#BC3942", "onWhite": 5.52, "onBlack": 3.8}, {"step": 700, "hex": "#992831", "onWhite": 7.77, "onBlack": 2.7}, {"step": 800, "hex": "#791923", "onWhite": 10.63, "onBlack": 1.98}, {"step": 900, "hex": "#5B0B15", "onWhite": 13.97, "onBlack": 1.5}, {"step": 950, "hex": "#400109", "onWhite": 17.12, "onBlack": 1.23}], "baseStep": 500, "baseOnWhite": 3.8, "roles": {"light": {"bg": "#FEF4F4", "bgStrong": "#FEDBDA", "border": "#FABEBC", "base": "#E44E57", "solid": "#BC3942", "onSolid": "#FFFFFF", "text": "#992831"}}, "tat": {"status": "Delayed", "when": "Activity has exceeded its configured threshold or confirmed target. Also P1 Critical alerts.", "ref": "\u00a76.7 \u00b7 \u00a76.8 P1"}, "uld": {"status": "Unserviceable / Quarantine", "when": "Confirmed damage beyond allowable limits; excluded from allocation. Also critical alerts such as unserviceable allocation or duplicate identity.", "ref": "FR-ULD-055 \u00b7 BR-004 \u00b7 \u00a713"}}, {"key": "orange", "name": "Burnt orange", "base": "#EE7A2E", "status": "At Risk", "desc": "Activity is forecast to miss its target or affect a downstream dependency, e.g. POBT exceeds TOBT. Also P2 High alerts.", "shades": [{"step": 50, "hex": "#FEF5EF", "onWhite": 1.08, "onBlack": 19.52}, {"step": 100, "hex": "#FDE2D4", "onWhite": 1.23, "onBlack": 17.01}, {"step": 200, "hex": "#FACCB4", "onWhite": 1.46, "onBlack": 14.36}, {"step": 300, "hex": "#F7B38F", "onWhite": 1.78, "onBlack": 11.8}, {"step": 400, "hex": "#F39865", "onWhite": 2.21, "onBlack": 9.49}, {"step": 500, "hex": "#EE7A2E", "onWhite": 2.82, "onBlack": 7.46}, {"step": 600, "hex": "#C25D15", "onWhite": 4.31, "onBlack": 4.87}, {"step": 700, "hex": "#9B4603", "onWhite": 6.42, "onBlack": 3.27}, {"step": 800, "hex": "#763300", "onWhite": 9.36, "onBlack": 2.24}, {"step": 900, "hex": "#532301", "onWhite": 13.05, "onBlack": 1.61}, {"step": 950, "hex": "#351300", "onWhite": 16.87, "onBlack": 1.24}], "baseStep": 500, "baseOnWhite": 2.82, "roles": {"light": {"bg": "#FEF5EF", "bgStrong": "#FDE2D4", "border": "#FACCB4", "base": "#EE7A2E", "solid": "#9B4603", "onSolid": "#FFFFFF", "text": "#9B4603"}}, "tat": {"status": "At Risk", "when": "Activity is forecast to miss its target or affect a downstream dependency, e.g. POBT exceeds TOBT. Also P2 High alerts.", "ref": "\u00a76.7 \u00b7 BR-007 \u00b7 P2"}, "uld": {"status": "Missing / Wrong Location", "when": "Expected return or location threshold breached, or ULD seen outside its authorised zone.", "ref": "FR-ULD-044 \u00b7 FR-ULD-045 \u00b7 \u00a713"}}, {"key": "amber", "name": "Amber brown", "base": "#E7B12D", "status": "Blocked", "desc": "A dependency or operational constraint prevents the activity from continuing. Also P3 Medium warnings.", "shades": [{"step": 50, "hex": "#FCF6EC", "onWhite": 1.08, "onBlack": 19.53}, {"step": 100, "hex": "#F7ECD6", "onWhite": 1.17, "onBlack": 17.92}, {"step": 200, "hex": "#F3DFB8", "onWhite": 1.31, "onBlack": 16.06}, {"step": 300, "hex": "#EFD194", "onWhite": 1.48, "onBlack": 14.22}, {"step": 400, "hex": "#EBC26A", "onWhite": 1.69, "onBlack": 12.46}, {"step": 500, "hex": "#E7B12D", "onWhite": 1.96, "onBlack": 10.72}, {"step": 600, "hex": "#B88A01", "onWhite": 3.15, "onBlack": 6.67}, {"step": 700, "hex": "#8F6A00", "onWhite": 4.97, "onBlack": 4.23}, {"step": 800, "hex": "#694D02", "onWhite": 7.89, "onBlack": 2.66}, {"step": 900, "hex": "#473301", "onWhite": 12.06, "onBlack": 1.74}, {"step": 950, "hex": "#281C01", "onWhite": 16.71, "onBlack": 1.26}], "baseStep": 500, "baseOnWhite": 1.96, "roles": {"light": {"bg": "#FCF6EC", "bgStrong": "#F7ECD6", "border": "#F3DFB8", "base": "#E7B12D", "solid": "#E7B12D", "onSolid": "#281C01", "text": "#694D02"}}, "tat": {"status": "Blocked", "when": "A dependency or operational constraint prevents the activity from continuing. Also P3 Medium warnings.", "ref": "\u00a76.7 \u00b7 P3"}, "uld": {"status": "Damage Detected \u00b7 Pending Inspection", "when": "Vision engine flagged a damage candidate; status changes only after inspector confirmation.", "ref": "FR-ULD-050 \u00b7 FR-ULD-054 \u00b7 BR-005"}}, {"key": "forest", "name": "Forest green", "base": "#34AD6D", "status": "Completed", "desc": "Activity completion has been detected and confirmed.", "shades": [{"step": 50, "hex": "#F0FAF3", "onWhite": 1.07, "onBlack": 19.67}, {"step": 100, "hex": "#D8EDDE", "onWhite": 1.23, "onBlack": 17.09}, {"step": 200, "hex": "#B8DEC5", "onWhite": 1.47, "onBlack": 14.29}, {"step": 300, "hex": "#95CFA9", "onWhite": 1.78, "onBlack": 11.78}, {"step": 400, "hex": "#6BBE8C", "onWhite": 2.24, "onBlack": 9.37}, {"step": 500, "hex": "#34AD6D", "onWhite": 2.86, "onBlack": 7.34}, {"step": 600, "hex": "#1C8B54", "onWhite": 4.31, "onBlack": 4.87}, {"step": 700, "hex": "#076F40", "onWhite": 6.26, "onBlack": 3.36}, {"step": 800, "hex": "#01552F", "onWhite": 8.97, "onBlack": 2.34}, {"step": 900, "hex": "#013C20", "onWhite": 12.59, "onBlack": 1.67}, {"step": 950, "hex": "#002612", "onWhite": 16.33, "onBlack": 1.29}], "baseStep": 500, "baseOnWhite": 2.86, "roles": {"light": {"bg": "#F0FAF3", "bgStrong": "#D8EDDE", "border": "#B8DEC5", "base": "#34AD6D", "solid": "#076F40", "onSolid": "#FFFFFF", "text": "#076F40"}}, "tat": {"status": "Completed", "when": "Activity completion has been detected and confirmed.", "ref": "\u00a76.7 Activity Status"}, "uld": {"status": "Serviceable / Available", "when": "Passed serviceability; free to allocate for build-up and operations.", "ref": "\u00a78 State Model \u00b7 BR-003"}}, {"key": "teal", "name": "Teal blue", "base": "#2AA3B7", "status": "In Progress", "desc": "Activity start detected or confirmed; completion has not occurred yet.", "shades": [{"step": 50, "hex": "#EFF9FB", "onWhite": 1.07, "onBlack": 19.61}, {"step": 100, "hex": "#D7EBEF", "onWhite": 1.23, "onBlack": 17.02}, {"step": 200, "hex": "#B6DAE2", "onWhite": 1.49, "onBlack": 14.12}, {"step": 300, "hex": "#91C9D4", "onWhite": 1.82, "onBlack": 11.51}, {"step": 400, "hex": "#67B6C5", "onWhite": 2.31, "onBlack": 9.07}, {"step": 500, "hex": "#2AA3B7", "onWhite": 2.99, "onBlack": 7.02}, {"step": 600, "hex": "#108394", "onWhite": 4.47, "onBlack": 4.7}, {"step": 700, "hex": "#026876", "onWhite": 6.47, "onBlack": 3.24}, {"step": 800, "hex": "#024F5A", "onWhite": 9.26, "onBlack": 2.27}, {"step": 900, "hex": "#023840", "onWhite": 12.79, "onBlack": 1.64}, {"step": 950, "hex": "#002329", "onWhite": 16.5, "onBlack": 1.27}], "baseStep": 500, "baseOnWhite": 2.99, "roles": {"light": {"bg": "#EFF9FB", "bgStrong": "#D7EBEF", "border": "#B6DAE2", "base": "#2AA3B7", "solid": "#026876", "onSolid": "#FFFFFF", "text": "#026876"}}, "tat": {"status": "In Progress", "when": "Activity start detected or confirmed; completion has not occurred yet.", "ref": "\u00a76.7 Activity Status"}, "uld": {"status": "In Use / Assigned", "when": "Allocated to build-up, linked to a flight, or loaded on the aircraft.", "ref": "\u00a75 Stages 4\u20137 \u00b7 FR-ULD-033"}}, {"key": "ocean", "name": "Ocean blue", "base": "#348AD9", "status": "Planned", "desc": "Activity is expected to start according to the turnaround plan. Also P4 informational alerts.", "shades": [{"step": 50, "hex": "#F2F7FE", "onWhite": 1.08, "onBlack": 19.51}, {"step": 100, "hex": "#D6E6F8", "onWhite": 1.27, "onBlack": 16.53}, {"step": 200, "hex": "#B4D2F1", "onWhite": 1.56, "onBlack": 13.43}, {"step": 300, "hex": "#8FBBE9", "onWhite": 2.01, "onBlack": 10.45}, {"step": 400, "hex": "#66A3E1", "onWhite": 2.66, "onBlack": 7.89}, {"step": 500, "hex": "#348AD9", "onWhite": 3.63, "onBlack": 5.78}, {"step": 600, "hex": "#226FB3", "onWhite": 5.26, "onBlack": 3.99}, {"step": 700, "hex": "#145893", "onWhite": 7.38, "onBlack": 2.85}, {"step": 800, "hex": "#074374", "onWhite": 10.17, "onBlack": 2.06}, {"step": 900, "hex": "#013057", "onWhite": 13.45, "onBlack": 1.56}, {"step": 950, "hex": "#001F3C", "onWhite": 16.65, "onBlack": 1.26}], "baseStep": 500, "baseOnWhite": 3.63, "roles": {"light": {"bg": "#F2F7FE", "bgStrong": "#D6E6F8", "border": "#B4D2F1", "base": "#348AD9", "solid": "#226FB3", "onSolid": "#FFFFFF", "text": "#145893"}}, "tat": {"status": "Planned", "when": "Activity is expected to start according to the turnaround plan. Also P4 informational alerts.", "ref": "\u00a76.7 \u00b7 P4"}, "uld": {"status": "In Transit / In Flight", "when": "Moving airside or flying to the destination station.", "ref": "\u00a75 Stages 6\u20138 \u00b7 FR-ULD-070"}}, {"key": "slate", "name": "Slate grey", "base": "#7F8E9E", "status": "Unknown / Data Gap", "desc": "Required data is unavailable or unreliable, e.g. a delayed interface; needs attention.", "shades": [{"step": 50, "hex": "#F5F7F9", "onWhite": 1.07, "onBlack": 19.55}, {"step": 100, "hex": "#E2E6E9", "onWhite": 1.26, "onBlack": 16.73}, {"step": 200, "hex": "#CBD1D8", "onWhite": 1.54, "onBlack": 13.65}, {"step": 300, "hex": "#B2BBC5", "onWhite": 1.94, "onBlack": 10.81}, {"step": 400, "hex": "#99A5B2", "onWhite": 2.51, "onBlack": 8.38}, {"step": 500, "hex": "#7F8E9E", "onWhite": 3.35, "onBlack": 6.27}, {"step": 600, "hex": "#65727F", "onWhite": 4.92, "onBlack": 4.27}, {"step": 700, "hex": "#4F5A66", "onWhite": 7.03, "onBlack": 2.99}, {"step": 800, "hex": "#3B454E", "onWhite": 9.78, "onBlack": 2.15}, {"step": 900, "hex": "#293139", "onWhite": 13.19, "onBlack": 1.59}, {"step": 950, "hex": "#191F25", "onWhite": 16.61, "onBlack": 1.26}], "baseStep": 500, "baseOnWhite": 3.35, "roles": {"light": {"bg": "#F5F7F9", "bgStrong": "#E2E6E9", "border": "#CBD1D8", "base": "#7F8E9E", "solid": "#65727F", "onSolid": "#FFFFFF", "text": "#4F5A66"}}, "tat": {"status": "Unknown / Data Gap", "when": "Required data is unavailable or unreliable, e.g. a delayed interface; needs attention.", "ref": "\u00a76.7 \u00b7 Data freshness"}, "uld": {"status": "Unverified / No Detection", "when": "Low-confidence camera read or camera outage; location needs mobile or human confirmation.", "ref": "FR-ULD-024 \u00b7 FR-ULD-027 \u00b7 FR-ULD-065"}}, {"key": "violet", "name": "Violet", "base": "#9163D5", "status": "Awaiting ATC", "desc": "Ready for departure; waiting on ATC milestones (TSAT, start-up, pushback, CTOT) that are monitored, not generated.", "shades": [{"step": 50, "hex": "#F8F5FF", "onWhite": 1.08, "onBlack": 19.5}, {"step": 100, "hex": "#E7DEF8", "onWhite": 1.3, "onBlack": 16.2}, {"step": 200, "hex": "#D2C3F0", "onWhite": 1.64, "onBlack": 12.8}, {"step": 300, "hex": "#BCA5E8", "onWhite": 2.17, "onBlack": 9.69}, {"step": 400, "hex": "#A686DF", "onWhite": 2.96, "onBlack": 7.1}, {"step": 500, "hex": "#9163D5", "onWhite": 4.24, "onBlack": 4.95}, {"step": 600, "hex": "#764DB1", "onWhite": 6.06, "onBlack": 3.47}, {"step": 700, "hex": "#5F3C91", "onWhite": 8.26, "onBlack": 2.54}, {"step": 800, "hex": "#4A2C74", "onWhite": 11.03, "onBlack": 1.9}, {"step": 900, "hex": "#371E59", "onWhite": 14.07, "onBlack": 1.49}, {"step": 950, "hex": "#25113F", "onWhite": 17.06, "onBlack": 1.23}], "baseStep": 500, "baseOnWhite": 4.24, "roles": {"light": {"bg": "#F8F5FF", "bgStrong": "#E7DEF8", "border": "#D2C3F0", "base": "#9163D5", "solid": "#764DB1", "onSolid": "#FFFFFF", "text": "#764DB1"}}, "tat": {"status": "Awaiting ATC", "when": "Ready for departure; waiting on ATC milestones (TSAT, start-up, pushback, CTOT) that are monitored, not generated.", "ref": "Part 1A \u00a76 State Model"}, "uld": {"status": "Under Maintenance", "when": "Open work order in the workshop; awaiting repair and return-to-service approval.", "ref": "\u00a76.5 \u00b7 BR-010 \u00b7 FR-ULD-070"}}];
+const $ = id => document.getElementById(id);
+const v = (k, r) => `var(--status-${k}-${r})`;
+const TATROWS = [["Catering","Caterer","charcoal"],["Fueling","Fuel supplier","crimson"],["Baggage loading","GHA","orange"],["Cabin cleaning","GHA","amber"],["Deboarding","Airline","forest"],["Boarding","Airline DCS","teal"],["Water / toilet service","GHA","ocean"],["Engineering check","Engineering","slate"],["Pushback","ATC / GHA","violet"]];
+const ULDROWS = [["AKE 10423 EK","Write-off store","charcoal"],["AKE 23817 EK","Quarantine area","crimson"],["PMC 55102 EK","Last seen: Cargo Gate 3","orange"],["AKE 31290 EK","Inspection bay","amber"],["AKE 40876 EK","Staging · Zone B2","forest"],["PMC 61204 EK","Bay 14 · EK 501","teal"],["AKE 72015 EK","In flight · DXB","ocean"],["AKH 80331 EK","BMA · camera C-21 offline","slate"],["PMC 90518 EK","ULD workshop","violet"]];
+const pill = (k, s) => `<span class="badge" style="background:${v(k,'bg-strong')};color:${v(k,'text')}"><span class="dot" style="background:${v(k,'solid')}"></span>${s}</span>`;
+
+const cell = (d, s) => `<div class="cell"><span class="badge" style="background:${v(d.key,'bg-strong')};color:${v(d.key,'text')}"><span class="dot" style="background:${v(d.key,'solid')}"></span>${s.status}</span><p>${s.when}</p><span class="ref">${s.ref}</span></div>`;
+DATA.forEach((d, i) => {
+  const short = d.uld.status;
+  ["uld"].forEach(m => { const s = d[m]; $("ledger-"+m).insertAdjacentHTML("beforeend", `<tr>
+    <td><span class="chip"><i style="background:${d.base}"></i>${d.name}</span></td>
+    <td>${pill(d.key, s.status)}</td>
+    <td class="when">${s.when}</td>
+    <td class="ref">${s.ref}</td>
+    <td><code>${d.base}</code></td></tr>`); });
+
+  const sw = d.shades.map(s => {
+    const light = s.onBlack > s.onWhite;
+    return `<button class="sw${s.step===d.baseStep?' base':''}" data-hex="${s.hex}" style="background:${s.hex};color:${light?'#111':'#fff'}" aria-label="${d.name} ${s.step} ${s.hex}, copy">
+      <span class="st">${s.step}</span><span class="hx">${s.hex}</span></button>`;
+  }).join("");
+  $("scales").insertAdjacentHTML("beforeend", `<div class="scale"><div class="scale-head"><strong>${d.name}</strong><span>${d.uld.status}</span></div><div class="row">${sw}</div></div>`);
+
+  const roles = ["bg","bg-strong","border","base","solid","text"];
+  $("roles").insertAdjacentHTML("beforeend", `<div class="role-card" style="background:${v(d.key,'bg')};border-color:${v(d.key,'border')};color:${v(d.key,'text')}">
+    <div class="top"><span class="title">${d.uld.status}</span><span class="badge" style="background:${v(d.key,'solid')};color:${v(d.key,'on-solid')}">${d.name}</span></div>
+    <div class="role-tokens">${roles.map(r=>`<div><b style="background:${v(d.key,r)}"></b><span class="mono">${r}</span></div>`).join("")}</div></div>`);
+
+  $("b-subtle").insertAdjacentHTML("beforeend", `<span class="badge" style="background:${v(d.key,'bg-strong')};color:${v(d.key,'text')}">${short}</span>`);
+  $("b-solid").insertAdjacentHTML("beforeend", `<span class="badge" style="background:${v(d.key,'solid')};color:${v(d.key,'on-solid')}">${short}</span>`);
+  $("b-outline").insertAdjacentHTML("beforeend", `<span class="badge" style="border-color:${v(d.key,'border')};color:${v(d.key,'text')}"><span class="dot" style="background:${v(d.key,'solid')}"></span>${d.uld.status}</span>`);
+});
+DATA.forEach(d => { const c = v(d.key,"on-solid") && d.key === "amber" ? v("amber","on-solid") : "#FFFFFF"; $("bars").insertAdjacentHTML("beforeend", `<div style="background:${v(d.key,'base')};color:${c}">${d.name}</div>`); });
+ULDROWS.forEach(([a,o,k]) => $("uld-t").insertAdjacentHTML("beforeend", `<tr><td>${a}</td><td>${o}</td><td>${pill(k, DATA.find(x=>x.key===k).uld.status)}</td></tr>`));
+[["crimson","Critical · Unserviceable allocation","AKE 23817 EK is in quarantine but was assigned to EK 501 build-up. Stop allocation."],
+ ["orange","High · Missing ULD","PMC 55102 EK not seen for 6 h since Cargo Gate 3. Investigate last known custodian."],
+ ["amber","High · Damage detected","Base panel damage candidate on AKE 31290 EK, confidence 0.82. Awaiting inspector confirmation."],
+ ["forest","Returned to service","PMC 40876 EK passed inspection and is available in Staging Zone B2."]].forEach(([k,h,m]) =>
+  $("alerts").insertAdjacentHTML("beforeend", `<div class="alert" style="background:${v(k,'bg')};border-color:${v(k,'border')};color:${v(k,'text')}"><span class="bar" style="background:${v(k,'solid')}"></span><div><strong>${h}</strong><br>${m}</div></div>`));
+
+const BRAND = {"name": "Brand green", "base": "#2E7D26", "shades": [{"step": 50, "hex": "#F2F9F0", "onWhite": 1.07, "onBlack": 19.58}, {"step": 100, "hex": "#D4E5D2", "onWhite": 1.32, "onBlack": 15.94}, {"step": 200, "hex": "#B0CDAC", "onWhite": 1.72, "onBlack": 12.17}, {"step": 300, "hex": "#89B383", "onWhite": 2.38, "onBlack": 8.84}, {"step": 400, "hex": "#5F9858", "onWhite": 3.43, "onBlack": 6.12}, {"step": 500, "hex": "#2E7D26", "onWhite": 5.15, "onBlack": 4.08}, {"step": 600, "hex": "#1F6518", "onWhite": 7.16, "onBlack": 2.93}, {"step": 700, "hex": "#13510D", "onWhite": 9.5, "onBlack": 2.21}, {"step": 800, "hex": "#093E04", "onWhite": 12.34, "onBlack": 1.7}, {"step": 900, "hex": "#022D00", "onWhite": 15.24, "onBlack": 1.38}, {"step": 950, "hex": "#011D00", "onWhite": 17.84, "onBlack": 1.18}]};
+$("brand-row").innerHTML = BRAND.shades.map(s => `<button class="sw${s.step===500?' base':''}" data-hex="${s.hex}" style="background:${s.hex};color:${s.onBlack > s.onWhite?'#111':'#fff'}" aria-label="Brand ${s.step} ${s.hex}, copy"><span class="st">${s.step}</span><span class="hx">${s.hex}</span></button>`).join("");
+const brandCss = BRAND.shades.map(s => `  --brand-${s.step}: ${s.hex};`).join("\n");
+document.querySelectorAll(".sw").forEach(b => b.addEventListener("click", async () => {
+  const hx = b.dataset.hex, t = b.querySelector(".hx");
+  try { await navigator.clipboard.writeText(hx); t.textContent = "Copied"; b.classList.add("copied"); }
+  catch { t.textContent = hx; const r = document.createRange(); r.selectNodeContents(t); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return; }
+  setTimeout(() => { t.textContent = hx; b.classList.remove("copied"); }, 1100);
+}));
+
+const ROLES = ["bg","bgStrong","border","base","solid","onSolid","text"], kebab = r => r.replace(/[A-Z]/g, m => "-" + m.toLowerCase());
+const cssBlock = th => DATA.map(d => ROLES.map(r => `  --status-${d.key}-${kebab(r)}: ${d.roles[th][r]};`).join("\n")).join("\n\n");
+const CODE = {
+  css: `/* Brand colour */\n:root {\n${brandCss}\n\n/* Semantic status tokens · light theme */\n${cssBlock("light")}\n}`,
+  scale: `:root {\n${brandCss}\n\n${DATA.map(d => d.shades.map(s => `  --${d.key}-${s.step}: ${s.hex};`).join("\n")).join("\n\n")}\n}`,
+  json: JSON.stringify(Object.assign({brand: {name: "Brand green", base: BRAND.base, scale: Object.fromEntries(BRAND.shades.map(s => [s.step, s.hex]))}}, Object.fromEntries(DATA.map(d => [d.key, {name: d.name, status: d.uld.status, useWhen: d.uld.when, reference: d.uld.ref, base: d.base, scale: Object.fromEntries(d.shades.map(s => [s.step, s.hex])), tokens: d.roles.light}]))), null, 2)
+};
+let cur = "css";
+const show = k => { cur = k; $("code").textContent = CODE[k]; ["css","scale","json"].forEach(x => $("t-"+x).setAttribute("aria-selected", x===k)); };
+["css","scale","json"].forEach(k => $("t-"+k).addEventListener("click", () => show(k)));
+$("copybtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(CODE[cur]); $("copybtn").textContent = "Copied"; setTimeout(() => $("copybtn").textContent = "Copy", 1200); }
+  catch { const r = document.createRange(); r.selectNodeContents($("code")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+});
+show("css");
+</script>
+
+</body></html>

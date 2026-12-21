@@ -197,7 +197,7 @@
   function aic(k, cls){ return '<span class="' + (cls || 'auc-ic') + '" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + AIC[k] + '</svg></span>'; }
   function schip(s){
     var late = s.status === 'Planned' && due(s) < 0;
-    return '<span class="sb ' + (s.status === 'Completed' ? 'ok' : s.status === 'In progress' ? 'p3' : late ? 'p1' : '') + '">' + (late ? 'Overdue' : s.status) + '</span>';
+    return '<span class="sb ' + (s.status === 'Completed' ? 'ok' : s.status === 'In progress' ? 'prog' : late ? 'p1' : '') + '">' + (late ? 'Overdue' : s.status) + '</span>';
   }
   function card(s){
     var x = stats(s), done = s.status === 'Completed', pct = x.n ? Math.round(x.c / x.n * 100) : 0, air = isAir(s);

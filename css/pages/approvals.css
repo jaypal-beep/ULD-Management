@@ -54,7 +54,7 @@
 .aunit{display:grid;gap:10px}
 .ichips{display:flex;flex-wrap:wrap;gap:5px}
 .averd{font-size:12px;font-weight:700}
-.averd.ok{color:var(--ink-ok)} .averd.no{color:var(--ink-p1)} .averd.busy{color:var(--ink-p3)}
+.averd.ok{color:var(--ink-ok)} .averd.no{color:var(--ink-p1)} .averd.busy{color:var(--sc-teal-tx)}
 .p1{color:var(--ink-p1)}
 
 /* decision */

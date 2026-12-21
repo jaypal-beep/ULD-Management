@@ -27,7 +27,7 @@
   --sh-card:0 1px 2px rgba(0,0,0,.25);
   --smooth:antialiased; --ls-lbl:.04em;
   --f-ui:'Manrope','Segoe UI',system-ui,sans-serif;
-  --f-mono:'Roboto Mono','Consolas',monospace;
+  --f-mono:'Manrope','Segoe UI',system-ui,sans-serif;   /* 3 Nov 2026 (user): IDs and codes in Manrope too, not Roboto Mono — the name is kept so every rule follows */
   --nav-w:56px;
   --gauge-track:#232838;
 }
@@ -60,6 +60,48 @@
        --r-p1:#F04452; --r-p2:#FF810E; --r-p3:#00B4F8; --r-ok:#7DD590;
        --f-asg:#6B93FF; }                       /* Assigned = brand blue (fixed, so a colour theme never turns it green) */
 :root[data-view="day"]{ --f-na:#E2E5EB; --f-asg:#3068FC; }
+/* ══ status colours v4 (3 Nov 2026) — "Status Colors Light.html" (updated): nine families, one ULD meaning each, used everywhere.
+   Per family: bg (50) · bgs (100, subtle badge fill) · bd (200) · tx (badge text) · solid (small solid fills) · on (text on solid) ·
+   chart (the base colour, step 500 — graphs, chart bars, dots, edges). Night has no roles in the file, so they come from the same
+   scales: bg 950 · bgs 900 · bd 800 · tx 200 · solid 400 · chart = base (charcoal 300: its base would vanish on the dark panel).
+   Meanings (file): forest Serviceable / Available · teal In use / Assigned · ocean In transit / In flight · crimson Unserviceable /
+   Quarantine / Under repair / critical · orange Missing / Wrong location · amber Damage pending inspection, Medium · violet Under maintenance (WO open, Awaiting RTS) ·
+   slate Unverified / no detection / data gap · charcoal Retired / written-off.
+   Tone classes: ok→forest · p1→crimson · p2→orange · p3→amber · p4/info→ocean · prog→teal · idle→slate · gap→slate · risk→amber. ══ */
+:root{
+  --sc-charcoal-bg:#191F24; --sc-charcoal-bgs:#20272D; --sc-charcoal-bd:#273037; --sc-charcoal-tx:#B3B9BD; --sc-charcoal-solid:#67727B; --sc-charcoal-on:#191F24; --sc-charcoal-chart:#8D959C;
+  --sc-crimson-bg:#400109; --sc-crimson-bgs:#5B0B15; --sc-crimson-bd:#791923; --sc-crimson-tx:#FABEBC; --sc-crimson-solid:#ED797A; --sc-crimson-on:#400109; --sc-crimson-chart:#E44E57;
+  --sc-orange-bg:#351300; --sc-orange-bgs:#532301; --sc-orange-bd:#763300; --sc-orange-tx:#FACCB4; --sc-orange-solid:#F39865; --sc-orange-on:#351300; --sc-orange-chart:#EE7A2E;
+  --sc-forest-bg:#002612; --sc-forest-bgs:#013C20; --sc-forest-bd:#01552F; --sc-forest-tx:#B8DEC5; --sc-forest-solid:#6BBE8C; --sc-forest-on:#002612; --sc-forest-chart:#34AD6D;
+  --sc-teal-bg:#002329; --sc-teal-bgs:#023840; --sc-teal-bd:#024F5A; --sc-teal-tx:#B6DAE2; --sc-teal-solid:#67B6C5; --sc-teal-on:#002329; --sc-teal-chart:#2AA3B7;
+  --sc-ocean-bg:#001F3C; --sc-ocean-bgs:#013057; --sc-ocean-bd:#074374; --sc-ocean-tx:#B4D2F1; --sc-ocean-solid:#66A3E1; --sc-ocean-on:#001F3C; --sc-ocean-chart:#348AD9;
+  --sc-amber-bg:#281C01; --sc-amber-bgs:#473301; --sc-amber-bd:#694D02; --sc-amber-tx:#F3DFB8; --sc-amber-solid:#EBC26A; --sc-amber-on:#281C01; --sc-amber-chart:#E7B12D;
+  --sc-slate-bg:#191F25; --sc-slate-bgs:#293139; --sc-slate-bd:#3B454E; --sc-slate-tx:#CBD1D8; --sc-slate-solid:#99A5B2; --sc-slate-on:#191F25; --sc-slate-chart:#7F8E9E;
+  --sc-violet-bg:#25113F; --sc-violet-bgs:#371E59; --sc-violet-bd:#4A2C74; --sc-violet-tx:#D2C3F0; --sc-violet-solid:#A686DF; --sc-violet-on:#25113F; --sc-violet-chart:#9163D5;
+}
+:root[data-view="day"]{
+  --sc-charcoal-bg:#F5F7F8; --sc-charcoal-bgs:#D7DADD; --sc-charcoal-bd:#B3B9BD; --sc-charcoal-tx:#37434D; --sc-charcoal-solid:#414F5A; --sc-charcoal-on:#FFFFFF; --sc-charcoal-chart:#414F5A;
+  --sc-crimson-bg:#FEF4F4; --sc-crimson-bgs:#FEDBDA; --sc-crimson-bd:#FABEBC; --sc-crimson-tx:#992831; --sc-crimson-solid:#BC3942; --sc-crimson-on:#FFFFFF; --sc-crimson-chart:#E44E57;
+  --sc-orange-bg:#FEF5EF; --sc-orange-bgs:#FDE2D4; --sc-orange-bd:#FACCB4; --sc-orange-tx:#9B4603; --sc-orange-solid:#9B4603; --sc-orange-on:#FFFFFF; --sc-orange-chart:#EE7A2E;
+  --sc-forest-bg:#F0FAF3; --sc-forest-bgs:#D8EDDE; --sc-forest-bd:#B8DEC5; --sc-forest-tx:#076F40; --sc-forest-solid:#076F40; --sc-forest-on:#FFFFFF; --sc-forest-chart:#34AD6D;
+  --sc-teal-bg:#EFF9FB; --sc-teal-bgs:#D7EBEF; --sc-teal-bd:#B6DAE2; --sc-teal-tx:#026876; --sc-teal-solid:#026876; --sc-teal-on:#FFFFFF; --sc-teal-chart:#2AA3B7;
+  --sc-ocean-bg:#F2F7FE; --sc-ocean-bgs:#D6E6F8; --sc-ocean-bd:#B4D2F1; --sc-ocean-tx:#145893; --sc-ocean-solid:#226FB3; --sc-ocean-on:#FFFFFF; --sc-ocean-chart:#348AD9;
+  --sc-amber-bg:#FCF6EC; --sc-amber-bgs:#F7ECD6; --sc-amber-bd:#F3DFB8; --sc-amber-tx:#694D02; --sc-amber-solid:#E7B12D; --sc-amber-on:#281C01; --sc-amber-chart:#E7B12D;
+  --sc-slate-bg:#F5F7F9; --sc-slate-bgs:#E2E6E9; --sc-slate-bd:#CBD1D8; --sc-slate-tx:#4F5A66; --sc-slate-solid:#65727F; --sc-slate-on:#FFFFFF; --sc-slate-chart:#7F8E9E;
+  --sc-violet-bg:#F8F5FF; --sc-violet-bgs:#E7DEF8; --sc-violet-bd:#D2C3F0; --sc-violet-tx:#764DB1; --sc-violet-solid:#764DB1; --sc-violet-on:#FFFFFF; --sc-violet-chart:#9163D5;
+}
+:root,:root[data-view="day"]{
+  --p1:var(--sc-crimson-chart); --p2:var(--sc-orange-chart); --p3:var(--sc-amber-chart); --ok:var(--sc-forest-chart); --idle:var(--sc-slate-chart); --gap:var(--sc-slate-chart); --risk:var(--sc-amber-chart);
+  --ink-p1:var(--sc-crimson-tx); --ink-p2:var(--sc-orange-tx); --ink-p3:var(--sc-amber-tx); --ink-ok:var(--sc-forest-tx); --ink-gap:var(--sc-slate-tx); --ink-idle:var(--sc-slate-tx); --ink-risk:var(--sc-amber-tx);
+  --tint-p1:var(--sc-crimson-bgs); --tint-p2:var(--sc-orange-bgs); --tint-p3:var(--sc-amber-bgs); --tint-ok:var(--sc-forest-bgs); --tint-gap:var(--sc-slate-bgs); --tint-idle:var(--sc-slate-bgs); --tint-risk:var(--sc-amber-bgs);
+  --f-done:var(--sc-forest-chart); --f-prog:var(--sc-teal-chart); --f-warn:var(--sc-orange-chart); --f-late:var(--sc-crimson-chart);
+  --f-wait:var(--sc-charcoal-chart); --f-gap:var(--sc-slate-chart); --f-asg:var(--sc-teal-chart); --f-risk:var(--sc-amber-chart);
+  --r-p1:var(--sc-crimson-chart); --r-p2:var(--sc-orange-chart); --r-p3:var(--sc-amber-chart); --r-ok:var(--sc-forest-chart);
+  /* info = P4 informational / reference tags (ocean) · prog = in progress (teal) */
+  --info:var(--sc-ocean-chart); --ink-info:var(--sc-ocean-tx); --tint-info:var(--sc-ocean-bgs); --prog:var(--sc-teal-chart); --ink-prog:var(--sc-teal-tx); --tint-prog:var(--sc-teal-bgs);
+  /* the five Live inventory groups */
+  --st-flight:var(--sc-ocean-chart); --st-repair:var(--sc-crimson-chart); --st-missing:var(--sc-orange-chart); --st-unasg:var(--sc-forest-chart); --st-asg:var(--sc-teal-chart);
+}
 
 /* ── map field palette — from the reference's FIELD / texture colours
    (light concrete apron, grey taxiways with a yellow centreline, mown grass,
@@ -85,7 +127,9 @@
   --on-solid:#FFFFFF; --on-bright:#08210A; --on-bright-rgb:8 33 10;
   /* status fills that carry white text or a white icon (ticks, numbers, badges, map markers) — each ≥4.5:1 with white;
      the bright --ok/--p1/--p2/--p3/--idle/--gap stay for bars, dots, edges and charts (28 Oct 2026) */
-  --ok-s:#23863F; --p1-s:#D63343; --p2-s:#C2410C; --p3-s:#0077B6; --idle-s:#6B7080; --gap-s:#6550E0;
+  /* 3 Nov 2026: the status palette's solid shades (white text ≥4.5:1, same in day and night); amber's solid is a light yellow
+     that needs dark text, so white-carrying amber uses its 700 (#8F6A00) */
+  --ok-s:#076F40; --p1-s:#BC3942; --p2-s:#9B4603; --p3-s:#8F6A00; --idle-s:#65727F; --gap-s:#65727F; --prog-s:#026876; --info-s:#226FB3;
   --shade:0 0 0; --on-dark:255 255 255; --ai-rgb:138 124 251;
   --cam-bg:#05090D; --cam-floor:#0E151C; --cam-line:#3A4553; --cam-unit:#2C3A48; --cam-edge:#6E7F93; --cam-text:#E8F2FF; --cam-sub:#BFD2E4;
   --cat-red:#E03131; --cat-violet:#7C3AED; --cat-pink:#D6336C; --cat-orange:#E8590C; --cat-cyan:#1098AD; --cat-amber:#F08C00; --cat-indigo:#4263EB;

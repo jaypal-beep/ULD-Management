@@ -582,7 +582,7 @@
       '<path d="M40 180L120 122M160 180L170 121M280 180L240 120" stroke="#2C3B4B" stroke-width="1"/>' + body +
       '<rect x="88" y="48" width="144" height="74" fill="none" stroke="var(--accent)" stroke-width="2"/>' +
       '<rect x="88" y="34" width="' + (u.id.length * 7.4 + 44) + '" height="14" style="fill:var(--accent)"/>' +
-      '<text x="93" y="44.5" font-family="Roboto Mono, monospace" font-size="9.5" font-weight="700" fill="#fff">' + R.uldId(u.id) + ' · ' + conf + '</text></svg>' +
+      '<text x="93" y="44.5" font-family="Manrope, sans-serif" font-size="9.5" font-weight="700" fill="#fff">' + R.uldId(u.id) + ' · ' + conf + '</text></svg>' +
       '<b>' + (cam ? cam.id : 'MOBILE SCAN') + ' · ' + hhmm(u.lastSeenMin) + '</b><em>' + (u.src === 'CAM' ? 'OCR read · bounding box from the vision engine' : 'Captured by ' + u.src + ' — no camera frame') + '</em></div>';
   }
   function events(u){
@@ -668,7 +668,7 @@
         excSection(excByUld[id], 'Exceptions · why this priority') +
         '<div class="insp-sec"><span class="lbl">Latest evidence</span>' + evidence(u) + '</div>' +
         '<div class="insp-sec"><span class="lbl">Custody</span><div class="acts">' + R.chip('Owner ' + u.owner) + '<span class="mute mono">→</span>' +
-          R.chip('Operator ' + u.operator) + '<span class="mute mono">→</span>' + R.chip('Custodian ' + u.custodian, 'p3') + '</div></div>' +
+          R.chip('Operator ' + u.operator) + '<span class="mute mono">→</span>' + R.chip('Custodian ' + u.custodian, 'info') + '</div></div>' +
         '<div class="insp-sec"><span class="lbl">Recent events</span>' + events(u) + '</div>' +
       '</div>' +
       '<div class="insp-act"><button class="abtn prim wide" type="button" data-a="360">Open ULD 360°</button>' +

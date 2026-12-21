@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en" data-view="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Design System · ULD Control Console</title>
+  <!-- Living design system (3 Nov 2026): every example below is the app's real component, drawn by the app's own
+       stylesheets, and every colour value is read from css/tokens.css at run time — so this page cannot drift from the app. -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/worklist.css">
+  <link rel="stylesheet" href="../css/pages/workshop.css">
+  <link rel="stylesheet" href="../css/pages/alerts.css">
+  <link rel="stylesheet" href="../css/pages/dashboard.css">
+  <link rel="stylesheet" href="../css/pages/reports.css">
+  <link rel="stylesheet" href="../css/pages/admin-overview.css">
+  <link rel="stylesheet" href="../css/pages/uld-list.css">
+  <link rel="stylesheet" href="../css/pages/users.css">
+  <link rel="stylesheet" href="../css/pages/flights.css">
+  <link rel="stylesheet" href="../css/pages/inspection.css">
+  <link rel="stylesheet" href="../css/v2.css">
+  <link rel="stylesheet" href="../css/pages/design-system.css">
+  <script>
+    try { if (localStorage.getItem('uld.skin') === 'night') document.documentElement.removeAttribute('data-view'); } catch (e){}
+  </script>
+</head>
+<body>
+<div id="app" data-page="design-system" data-root="">
+  <main class="stage" id="stage">
+  <div class="ds">
+    <nav class="ds-toc" id="ds-toc" aria-label="Design system contents"></nav>
+    <div class="ds-main" id="ds-main">
+
+<!-- ═══════════════════════════════ OVERVIEW ═══════════════════════════════ -->
+<section class="ds-sec" id="overview" data-t="Overview">
+  <h2>Design system</h2>
+  <p class="lead">The one place that shows how the ULD Control Console looks and behaves: foundations (colour, type, space,
+    motion, icons), the layout shell, every component with its states, and the patterns built from them. Every example is
+    the real component drawn by the app's own CSS, and every colour value is read live from <code>css/tokens.css</code> —
+    change a token and this page changes with it. Switch Day / Night from the profile menu to see both skins.</p>
+
+  <div class="ds-sub" id="principles" data-t="Principles">
+    <h3>Principles</h3>
+    <table class="ds-tbl">
+      <thead><tr><th>Principle</th><th>What it means on screen</th></tr></thead>
+      <tbody>
+        <tr><td><b>Calm white cards on a soft ground</b></td><td>White panels (<code>--panel</code>) on a pale page (<code>--void</code>), 16–20px apart, a very soft shadow. No heavy borders.</td></tr>
+        <tr><td><b>Colour is for status, and nothing else</b></td><td>The frame is neutral. Colour appears only where it means something: a status badge, a dot, a chart series, the one primary button.</td></tr>
+        <tr><td><b>One primary colour for "you can click this"</b></td><td>The primary (<code>--btn-pri</code>, green by default) marks the primary button, the selected tab, the table header band, links and the focus ring. It is never a status.</td></tr>
+        <tr><td><b>Sentence case, no subtitles</b></td><td>One title per page, no sub-line under it. No UPPERCASE anywhere. Labels are 12px grey sentence case.</td></tr>
+        <tr><td><b>States on the left edge</b></td><td>A problem row or card shows its state with a 3px left edge in the state colour — not a coloured background.</td></tr>
+        <tr><td><b>Numbers line up</b></td><td>Everything is Manrope with tabular digits, IDs and codes included (ULD, flight, WO, CAM-) — set semibold, never underlined.</td></tr>
+        <tr><td><b>Never colour alone</b></td><td>Every colour comes with a word or an icon, so the state reads for colour-blind users and in print.</td></tr>
+        <tr><td><b>Short forms are popups</b></td><td>Short tasks (reason, confirm, new audit) open as a popup over the page, not a separate page.</td></tr>
+        <tr><td><b>Blocked, not hidden</b></td><td>An unusable choice stays visible, disabled, with a lock and the reason (BR-003).</td></tr>
+        <tr><td><b>Every change leaves a trace</b></td><td>Overrides and waivers go through the reason popup and end in a toast; the audit trail records who, when, old → new, why.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ds-sub" id="how" data-t="How to use this page">
+    <h3>How to use this page</h3>
+    <ul class="ds-list">
+      <li><span class="ds-pin">1</span><span><b>Building a screen:</b> start from the layout shell, pick components from section 4, check the status colour in section 2.</span></li>
+      <li><span class="ds-pin">2</span><span><b>Copying a component:</b> open "HTML" under any example — it is the exact markup, taken from the live example.</span></li>
+      <li><span class="ds-pin">3</span><span><b>Changing a colour:</b> edit the token in <code>css/tokens.css</code>; every page and this one follow. Log it in <code>Design.md</code>.</span></li>
+      <li><span class="ds-pin">4</span><span><b>Load order:</b> <code>tokens → base → layout → components → worklist → page CSS → v2.css</code>. <code>v2.css</code> is always last and is the current look.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ FOUNDATIONS ═══════════════════════════════ -->
+<section class="ds-sec" id="colour" data-t="Colour" data-g="Foundations">
+  <h2>Colour</h2>
+  <p class="lead">Four groups: surfaces and lines (the neutral frame), text, the primary colour (interaction), and the nine
+    status families. Click any swatch to copy its token. Values shown are the current skin's.</p>
+
+  <div class="ds-sub" id="c-surface" data-t="Surfaces & lines">
+    <h3>Surfaces and lines</h3>
+    <div class="ds-sws" data-sw="--void:Page ground|--panel:Cards, header, menus|--card:Wells inside a card|--track:Bar and meter tracks|--seg-track:Tab track|--sheet:Drawer|--edge:Hairlines, grid|--edge-2:Control edges|--rule:Table row lines|--hover:Hover wash|--sel:Selected row"></div>
+  </div>
+  <div class="ds-sub" id="c-text" data-t="Text">
+    <h3>Text</h3>
+    <div class="ds-sws" data-sw="--ink:Titles, figures|--ink-2:Body, table cells|--ink-3:Labels, meta, placeholders|--btn-pri-ink:Text on primary"></div>
+  </div>
+  <div class="ds-sub" id="c-brand" data-t="Primary colour">
+    <h3>Primary colour (interaction)</h3>
+    <p>Green <code>#2E7D26</code> by default; users can pick another theme in the profile menu, which recomputes these tokens.
+      Used for the primary button, selected tab, table header band, links, focus ring — never for a status.</p>
+    <div class="ds-sws" data-sw="--btn-pri:Primary button, selected tab|--btn-pri-h:Hover|--btn-pri-a:Pressed|--accent:Links, focus ring|--accent-dim:Active menu, selected chip|--accent-bg:Focus halo"></div>
+  </div>
+  <div class="ds-sub" id="c-status" data-t="Status colours">
+    <h3>Status colours — nine families</h3>
+    <p>From "Status Colors Light.html". Each family has one meaning. Badges use <b>bgs + tx</b>; charts, dots and edges use
+      <b>chart</b> (the base, step 500); white text sits only on <b>solid</b>. Night values come from the same scales.</p>
+    <div class="ds-famhead"><span>Family</span><span>bg</span><span>bgs · badge</span><span>bd</span><span>tx · text</span><span>solid</span><span>on</span><span>chart · base</span></div>
+    <div id="ds-fams"></div>
+    <table class="ds-tbl">
+      <thead><tr><th>Family</th><th>Meaning</th><th>ULD statuses</th></tr></thead>
+      <tbody id="ds-fam-map"></tbody>
+    </table>
+  </div>
+  <div class="ds-sub" id="c-tone" data-t="Tone tokens">
+    <h3>Tone tokens</h3>
+    <p>Short names used by components. Each points at a family, so changing a family changes every tone that uses it.</p>
+    <table class="ds-tbl">
+      <thead><tr><th>Tone</th><th>Solid · tint · ink</th><th>Family</th><th>Means</th></tr></thead>
+      <tbody id="ds-tones"></tbody>
+    </table>
+  </div>
+  <div class="ds-dd">
+    <div><b>Do</b><ul><li>Use the family that matches the meaning, from the table above.</li><li>Pair every colour with a word or icon.</li><li>Use the base (chart) shade for marks, the tx shade for text.</li></ul></div>
+    <div class="no"><b>Don't</b><ul><li>Use the primary colour for a status, or a status colour for decoration.</li><li>Use crimson for anything but Unserviceable / Quarantine / Under repair / critical.</li><li>Put white text on a base colour below 19px bold.</li></ul></div>
+  </div>
+</section>
+
+<section class="ds-sec" id="type" data-t="Typography">
+  <h2>Typography</h2>
+  <p class="lead"><b>Manrope</b> (400–800) for everything, with tabular digits so columns of numbers line up — IDs and codes too
+    (no monospace face since 3 Nov 2026; <code>--f-mono</code> now points at Manrope, so older rules follow). IDs are semibold and
+    never underlined. Nothing below 11px; no UPPERCASE.</p>
+  <div class="ds-sub" id="t-scale" data-t="Type scale">
+    <h3>Type scale</h3>
+    <div class="ds-type"><span class="k">Page title</span><span style="font:800 20px/1.2 var(--f-ui);color:var(--ink)">ULD Registry</span><span class="m">20 / 800 · --ink</span></div>
+    <div class="ds-type"><span class="k">Section title</span><span style="font:700 15px/1.3 var(--f-ui);color:var(--ink)">Live inventory</span><span class="m">15 / 700 · --ink</span></div>
+    <div class="ds-type"><span class="k">Hero figure</span><span style="font:800 30px/1 var(--f-ui);letter-spacing:-.025em;color:var(--ink)">620</span><span class="m">26–32 / 700–800 · tabular</span></div>
+    <div class="ds-type"><span class="k">Figure</span><span style="font:700 20px/1 var(--f-ui);color:var(--ink)">97.7%</span><span class="m">18–20 / 700</span></div>
+    <div class="ds-type"><span class="k">Strong body</span><span style="font:600 13px/1.5 var(--f-ui);color:var(--ink)">Damage detected on the base rail</span><span class="m">13 / 600 · --ink</span></div>
+    <div class="ds-type"><span class="k">Body</span><span style="font:500 13px/1.5 var(--f-ui);color:var(--ink-2)">Seen outside the zones authorised for it.</span><span class="m">13 / 500 · --ink-2</span></div>
+    <div class="ds-type"><span class="k">Label / meta</span><span style="font:500 12px/1.5 var(--f-ui);color:var(--ink-3)">Last seen 12 min ago</span><span class="m">12 / 500 · --ink-3</span></div>
+    <div class="ds-type"><span class="k">Table header</span><span style="font:700 12px/1.5 var(--f-ui);color:var(--ink)">Owner</span><span class="m">12 / 700 · on the primary band</span></div>
+    <div class="ds-type"><span class="k">Badge</span><span><span class="sb sc-forest">Serviceable</span></span><span class="m">12 / 600 · family tx</span></div>
+    <div class="ds-type"><span class="k">ID / code</span><span style="font:600 13px/1.5 var(--f-mono);color:var(--ink)">AKE 12345 EK · CAM-APR-E-12 · WO-2041</span><span class="m">12.5–13 / 600–700 · --f-mono = Manrope</span></div>
+  </div>
+  <div class="ds-dd">
+    <div><b>Do</b><ul><li>One page title, sentence case, no sub-line.</li><li>IDs, codes and flight numbers semibold; links turn the primary colour on hover.</li><li>Counts, %, durations in Manrope tabular.</li></ul></div>
+    <div class="no"><b>Don't</b><ul><li>Uppercase letter-spaced eyebrows.</li><li>Text under 11px.</li><li>A monospace face, or an underline under an ID.</li></ul></div>
+  </div>
+</section>
+
+<section class="ds-sec" id="space" data-t="Spacing, radius, elevation">
+  <h2>Spacing, radius, elevation</h2>
+  <div class="ds-sub" id="s-space" data-t="Spacing">
+    <h3>Spacing scale</h3>
+    <p>An 8-point scale with 4 for tight spots. Page padding 24 (16 under 1280px), gap between cards 16–20, card padding 20.</p>
+    <div id="ds-spaces"></div>
+  </div>
+  <div class="ds-sub" id="s-radius" data-t="Radius">
+    <h3>Radius</h3>
+    <div class="ds-demo">
+      <div class="ds-rad" style="border-radius:var(--r-chip)">Chip<br>--r-chip</div>
+      <div class="ds-rad" style="border-radius:8px">Small control<br>8px</div>
+      <div class="ds-rad" style="border-radius:var(--r-ctl)">Control<br>--r-ctl</div>
+      <div class="ds-rad" style="border-radius:var(--r-card)">Card / tile<br>--r-card</div>
+      <div class="ds-rad" style="border-radius:var(--r-panel)">Panel<br>--r-panel</div>
+      <div class="ds-rad" style="border-radius:999px">Badge, count<br>999px</div>
+    </div>
+  </div>
+  <div class="ds-sub" id="s-elev" data-t="Elevation">
+    <h3>Elevation</h3>
+    <p>Three steps: resting inner tiles → cards → things that float over the page (popovers, menus, drawers, tooltips).</p>
+    <div class="ds-demo">
+      <div class="ds-elev" style="box-shadow:var(--sh-card)">--sh-card<br>inner tiles</div>
+      <div class="ds-elev" style="box-shadow:var(--sh-1)">--sh-1<br>cards, panels</div>
+      <div class="ds-elev" style="box-shadow:var(--sh-2)">--sh-2<br>popovers, drawers</div>
+      <div class="ds-elev" style="box-shadow:inset 0 0 0 1.5px var(--accent),0 12px 28px -14px var(--btn-pri-glow)">Card hover<br>lift + brand edge</div>
+    </div>
+  </div>
+</section>
+
+<section class="ds-sec" id="motion" data-t="Motion">
+  <h2>Motion</h2>
+  <p class="lead">Short and functional: motion says where something came from or that it can be clicked. Everything that
+    moves stops under <code>prefers-reduced-motion</code> (popups cross-fade instead). Hover the tracks to play each timing.</p>
+  <div class="ds-demo">
+    <div class="ds-mo" style="--ds-d:.15s"><b>Colour, background</b><div class="trk"><i></i></div><span>.15s ease — hover, focus</span></div>
+    <div class="ds-mo" style="--ds-d:.2s;--ds-e:cubic-bezier(.2,.7,.3,1)"><b>Card hover lift</b><div class="trk"><i></i></div><span>.2s cubic-bezier(.2,.7,.3,1)</span></div>
+    <div class="ds-mo" style="--ds-d:.2s"><b>Drawer, menu</b><div class="trk"><i></i></div><span>.2s ease — slide in</span></div>
+    <div class="ds-mo" style="--ds-d:.5s"><b>Charts</b><div class="trk"><i></i></div><span>500ms draw · 160ms hover</span></div>
+  </div>
+</section>
+
+<section class="ds-sec" id="icons" data-t="Icons">
+  <h2>Icons</h2>
+  <p class="lead">Line icons (Lucide style): 24 grid, no fill, <code>currentColor</code> stroke 1.9–2.2, round caps. Sizes: menu
+    18, buttons 14–15, inline 12–13. Drawn with <code>icon(ICONS.name, size)</code> from <code>js/nav-config.js</code>. Click to copy the call.</p>
+  <div class="ds-icons" id="ds-icons"></div>
+  <div class="ds-sub" id="i-small" data-t="Small icons">
+    <h3>Small action icons — <code>R.pico(key, size)</code></h3>
+    <div class="ds-icons" id="ds-picos"></div>
+  </div>
+</section>
+
+<section class="ds-sec" id="a11y" data-t="Accessibility">
+  <h2>Accessibility</h2>
+  <table class="ds-tbl">
+    <thead><tr><th>Rule</th><th>Standard</th></tr></thead>
+    <tbody>
+      <tr><td><b>Text contrast</b></td><td>Every text pair ≥ 4.5 : 1 on its background, in Day and Night. Badge text uses the family's tx shade for this reason.</td></tr>
+      <tr><td><b>Controls stand out</b></td><td>Every input, select, tab track and secondary button stands out from what is behind it by ≥ 1.3 : 1 (white with a 1px <code>--edge-2</code> edge).</td></tr>
+      <tr><td><b>Focus</b></td><td>2px <code>--accent</code> ring on keyboard focus (<code>:focus-visible</code>), never removed.</td></tr>
+      <tr><td><b>Colour never alone</b></td><td>Status = colour + word; severity = colour + word + dot; charts = colour + legend + labels + tooltip.</td></tr>
+      <tr><td><b>Motion</b></td><td>All movement off under <code>prefers-reduced-motion</code>.</td></tr>
+      <tr><td><b>Semantics</b></td><td>Tabs use <code>role="tab"</code> + <code>aria-selected</code>; toggles <code>aria-pressed</code>; popups <code>role="dialog"</code> + <code>aria-modal</code>; icon-only buttons get <code>aria-label</code>.</td></tr>
+      <tr><td><b>Keyboard</b></td><td>Esc closes popovers, drawers and popups; ↑ ↓ Enter move through search results; Ctrl + Enter confirms the reason popup.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════ LAYOUT ═══════════════════════════════ -->
+<section class="ds-sec" id="shell" data-t="App shell" data-g="Layout">
+  <h2>App shell</h2>
+  <p class="lead">Every page is the same frame: a 60px header across the top, a side menu that slides in from the burger, and
+    a scrolling stage holding panels. A page only declares <code>&lt;div id="app" data-page="…" data-root=""&gt;</code> with a
+    <code>&lt;main class="stage"&gt;</code> and sets <code>window.PAGE = { crumb:[…] }</code>; <code>js/shell.js</code> builds the rest.</p>
+  <div class="ds-shell" aria-hidden="true"><div class="hd">Header · .topbar</div><div class="nv">Side menu · .nav</div>
+    <div class="bd"><i>Page header</i><div><i>Panel</i><i>Panel</i><i>Panel</i></div></div></div>
+  <div class="ds-code"><pre>&lt;body&gt;
+&lt;div id="app" data-page="alerts" data-root=""&gt;
+  &lt;main class="stage" id="stage"&gt;
+    &lt;section class="panel" id="ov"&gt; … &lt;/section&gt;
+  &lt;/main&gt;
+&lt;/div&gt;
+&lt;script&gt;window.PAGE = { crumb:['Alerts &amp; Exceptions'] };&lt;/script&gt;
+&lt;script src="../js/persist.js"&gt;&lt;/script&gt;
+&lt;script src="../js/nav-config.js"&gt;&lt;/script&gt;   &lt;!-- ICONS, icon(), NAV --&gt;
+&lt;script src="../js/session.js"&gt;&lt;/script&gt;
+&lt;script src="../js/render.js"&gt;&lt;/script&gt;       &lt;!-- R.* helpers --&gt;
+&lt;script src="../js/ui.js"&gt;&lt;/script&gt;           &lt;!-- UI.pop / drill / reason / toast --&gt;
+&lt;script src="../js/charts.js"&gt;&lt;/script&gt;
+&lt;script src="../js/shell.js"&gt;&lt;/script&gt;        &lt;!-- builds header + side menu --&gt;
+&lt;script src="../js/pages/alerts.js"&gt;&lt;/script&gt;
+&lt;/body&gt;</pre><button class="cp" type="button">Copy</button></div>
+  <div class="ds-sub" id="l-bp" data-t="Breakpoints">
+    <h3>Breakpoints</h3>
+    <table class="ds-tbl"><thead><tr><th>Width</th><th>What changes</th></tr></thead><tbody>
+      <tr><td><b>≥ 1500px</b></td><td>Full header (profile scope line shown).</td></tr>
+      <tr><td><b>1400px</b></td><td>KPI figures step down (30 → 24px), tile padding tightens.</td></tr>
+      <tr><td><b>1280px</b></td><td>Page padding 24 → 16.</td></tr>
+      <tr><td><b>1100px</b></td><td>Multi-column grids fold (dashboard maintenance 5 → 4, chart pairs → one column).</td></tr>
+      <tr><td><b>≤ 760px</b></td><td>Single column; charts turn on their side when names no longer fit; 16px gutters; no sideways scroll.</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section class="ds-sec" id="header" data-t="Header">
+  <h2>Header</h2>
+  <p class="lead">The live header of this page, copied here. Left: burger, brand, breadcrumb. Right: clock with IST / UTC,
+    search (the only boxed field), notifications, profile.</p>
+  <div class="ds-box" id="ds-topbar"></div>
+  <ul class="ds-list">
+    <li><span class="ds-pin">1</span><span><b>Burger</b> <code>.burger</code> opens the side menu; <code>aria-expanded</code> follows it.</span></li>
+    <li><span class="ds-pin">2</span><span><b>Brand</b> <code>.brand</code>: primary tile with the container mark, product name.</span></li>
+    <li><span class="ds-pin">3</span><span><b>Breadcrumb</b> <code>.crumb</code>: Dashboard › page; set by <code>PAGE.crumb</code> or <code>SHELL.crumb(items)</code>.</span></li>
+    <li><span class="ds-pin">4</span><span><b>Clock</b> <code>.htime</code>: airport time, IST / UTC switch.</span></li>
+    <li><span class="ds-pin">5</span><span><b>Search</b> <code>label.search</code>: ULD, flight, WO, alert, owner, zone; suggests the closest match instead of "no result"; press <code>/</code> to focus.</span></li>
+    <li><span class="ds-pin">6</span><span><b>Notifications</b> <code>.hib</code> with a red count <code>.bdg</code> (99+ above 99).</span></li>
+    <li><span class="ds-pin">7</span><span><b>Profile</b> <code>.hprof</code>: initials, name, scope; menu holds Light / Dark, theme colour, text size, view as role.</span></li>
+  </ul>
+</section>
+
+<section class="ds-sec" id="sidemenu" data-t="Side menu">
+  <h2>Side menu</h2>
+  <p class="lead">The live menu, copied here (your role decides which items show). 248px, slides over the page from the burger,
+    closes on outside click or Esc. Sections are grey labels; items are 40px with an 18px icon.</p>
+  <div class="ds-grid c2">
+    <div class="ds-box" id="ds-nav" style="max-height:520px;overflow:auto;width:250px;justify-self:start"></div>
+    <div>
+      <table class="ds-tbl"><thead><tr><th>Part</th><th>Class · rule</th></tr></thead><tbody>
+        <tr><td><b>Section label</b></td><td><code>.nv-sec</code> — grey, sentence case.</td></tr>
+        <tr><td><b>Item</b></td><td><code>.nv-i</code> — icon + label, 40px, radius 10; hover wash.</td></tr>
+        <tr><td><b>Active</b></td><td><code>.nv-i.on</code> + <code>aria-current="page"</code> — primary tint and text.</td></tr>
+        <tr><td><b>Count</b></td><td><code>.nb</code> — red count circle (alerts, approvals, reviews).</td></tr>
+        <tr><td><b>Not built yet</b></td><td>Item stays visible; <code>.navnote</code> says "screen not built yet".</td></tr>
+        <tr><td><b>Who sees what</b></td><td><code>js/nav-config.js</code> NAV + roles; Administration › Menus edits it.</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</section>
+
+<section class="ds-sec" id="pagehead" data-t="Page header & panels">
+  <h2>Page header and panels</h2>
+  <p class="lead">A panel is a white card with a header row: title on the left, controls on the right, one primary button at
+    the far right. Page titles are 20 / 800 with nothing under them.</p>
+  <div class="ds-demo col">
+    <section class="panel" style="min-height:0">
+      <header><h2>ULD Registry</h2><span class="sp"></span><button class="abtn" type="button">Export CSV</button><button class="abtn prim" type="button">+ Register ULD</button></header>
+      <div class="pbody" style="padding:16px 20px;color:var(--ink-3);font-size:13px">Panel body · <code>.pbody</code> (add <code>.scroll</code> to scroll inside)</div>
+    </section>
+  </div>
+  <div class="ds-sub" id="p-step" data-t="Item header">
+    <h3>Item header — one record open</h3>
+    <div class="ds-demo col"><section class="panel" style="min-height:0">
+      <header class="ihd">
+        <button type="button" class="iback" aria-label="All alerts"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div class="ihd-m"><div class="ihd-1"><h2 class="ihd-id">AKE 12345 EK</h2><span class="sb qsev p1"><i></i>Critical</span></div><div class="ihd-2">Zone <b>T1 BMA</b></div></div>
+        <div class="ihd-a"><a class="abtn" href="#">Open ULD 360° →</a><span class="ipager"><button type="button" aria-label="Previous" disabled>‹</button><span>3 <i>of</i> 12</span><button type="button" aria-label="Next">›</button></span></div>
+      </header></section></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ COMPONENTS ═══════════════════════════════ -->
+<section class="ds-sec" id="buttons" data-t="Buttons" data-g="Components">
+  <h2>Buttons</h2>
+  <p class="lead"><code>.abtn</code> is the button. One primary per area; everything else secondary (white, grey edge, ink text).
+    Size comes from context (34px in headers and toolbars, 36px in popups) — there are no size classes.</p>
+  <div class="ds-demo" data-code>
+    <button class="abtn prim" type="button">Acknowledge</button>
+    <button class="abtn" type="button">Details</button>
+    <button class="abtn danger" type="button">Reject…</button>
+    <button class="abtn danger solid" type="button">Waive</button>
+    <button class="abtn prim" type="button" disabled>Confirm</button>
+    <button class="abtn" type="button" disabled>Disabled</button>
+  </div>
+  <div class="ds-sub" id="b-icon" data-t="Icon & control buttons">
+    <h3>Icon, control and link buttons</h3>
+    <div class="ds-demo" data-code>
+      <button class="xbtn" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      <button type="button" class="iback" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="cbtn" type="button" aria-pressed="false">Queue</button>
+      <button class="cbtn" type="button" aria-pressed="true">Queue<span class="bdg">3</span></button>
+      <button class="rbtn" type="button"><span class="g">↻</span>Reset</button>
+      <button class="lnk" type="button">Show all categories</button>
+    </div>
+  </div>
+  <div class="ds-sub" id="b-row" data-t="Action row">
+    <h3>Next-step action row — <code>R.prow(key, title, sub, {rec})</code></h3>
+    <div class="ds-demo col" data-code style="max-width:460px">
+      <button type="button" class="afr"><span class="fi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><path d="M9 14l2 2 4-4"/></svg></span><span class="ft"><b>Raise inspection<em>Recommended</em></b><span>Opens a work order</span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+  </div>
+  <table class="ds-tbl"><thead><tr><th>Class</th><th>Use</th></tr></thead><tbody>
+    <tr><td><code>.abtn.prim</code></td><td>The one main action of an area. Primary fill, white text.</td></tr>
+    <tr><td><code>.abtn</code></td><td>Every other action. White, <code>--edge-2</code> edge, ink text.</td></tr>
+    <tr><td><code>.abtn.danger</code> · <code>.danger.solid</code></td><td>Destructive (reject, waive, write off) — always through the reason popup.</td></tr>
+    <tr><td><code>[disabled]</code></td><td>45% opacity, no pointer. Say why next to it (e.g. "Needs RTS inspection").</td></tr>
+    <tr><td><code>.xbtn</code> · <code>.iback</code></td><td>Close (Esc) and back — icon only, always with <code>aria-label</code>.</td></tr>
+    <tr><td><code>.cbtn</code> · <code>.rbtn</code> · <code>.lnk</code></td><td>Toggle pill, small reset, text link.</td></tr>
+  </tbody></table>
+  <div class="ds-dd">
+    <div><b>Do</b><ul><li>Label with the verb: "Acknowledge", "Move to quarantine".</li><li>One primary button per area.</li></ul></div>
+    <div class="no"><b>Don't</b><ul><li>Two primary buttons side by side.</li><li>Gradients, glows or icons-only for text actions.</li></ul></div>
+  </div>
+</section>
+
+<section class="ds-sec" id="tabs" data-t="Tabs">
+  <h2>Tabs and segmented controls</h2>
+  <p class="lead">All three share one look: a <code>--seg-track</code> trough (#F4F6F9, no border); the selected item is a solid
+    primary fill with white text, no border or shadow; counts are small badges.</p>
+  <div class="ds-sub" id="t-tabs" data-t="Tabs (.tabs)">
+    <h3>Tabs — <code>.tabs</code> / <code>.tab</code> (drawers, ULD 360°)</h3>
+    <div class="ds-demo" data-code>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" type="button" aria-selected="true">Overview <span class="n">12</span></button>
+        <button class="tab" role="tab" type="button" aria-selected="false">Timeline</button>
+        <button class="tab" role="tab" type="button" aria-selected="false">Alerts <span class="n">3</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="ds-sub" id="t-rtabs" data-t="View tabs (.rtabs)">
+    <h3>View tabs — <code>.rtabs</code> / <code>.rtab</code> (Registry, setup lists)</h3>
+    <div class="ds-demo" data-code>
+      <div class="rtabs" role="tablist">
+        <button type="button" role="tab" class="rtab on" aria-selected="true">All<span class="n">620</span></button>
+        <button type="button" role="tab" class="rtab" aria-selected="false">Assigned<span class="n">131</span></button>
+        <button type="button" role="tab" class="rtab p2" aria-selected="false">Missing<span class="n">2</span></button>
+        <button type="button" role="tab" class="rtab p1" aria-selected="false">Under repair<span class="n">45</span></button>
+      </div>
+    </div>
+    <p style="margin-top:8px;font-size:12.5px;color:var(--ink-3)"><code>.p1</code> / <code>.p2</code> colour the count when it is an alarm, only when it is above 0.</p>
+  </div>
+  <div class="ds-sub" id="t-seg" data-t="Segmented (.seg)">
+    <h3>Segmented filter — <code>.seg</code> + <code>.fbtn</code> (<code>aria-pressed</code>) · <code>UI.seg(host, items, current, onChange)</code></h3>
+    <div class="ds-demo" data-code>
+      <span class="seg sm" role="group" aria-label="Status">
+        <button type="button" class="fbtn" aria-pressed="true">Open <span class="n">24</span></button>
+        <button type="button" class="fbtn" aria-pressed="false">To acknowledge <span class="n">9</span></button>
+        <button type="button" class="fbtn" aria-pressed="false">Closed</button>
+      </span>
+    </div>
+  </div>
+</section>
+
+<section class="ds-sec" id="inputs" data-t="Inputs">
+  <h2>Inputs and forms</h2>
+  <p class="lead">Fields are white with a 1px <code>--edge-2</code> edge, radius 10; focus = primary edge + soft halo. Forms 36px,
+    toolbars 32–34px. Label above, "required" in red, hint below, error as text under the field.</p>
+  <div class="ds-sub" id="f-field" data-t="Text field">
+    <h3>Text field, select, textarea</h3>
+    <div class="ds-demo white col no-cs" data-code style="max-width:520px">
+      <label class="fld"><span class="lbl">Serial number <i>required</i></span><input type="text" autocomplete="off" placeholder="e.g. 12345"></label>
+      <label class="fld"><span class="lbl">Reason</span><select><option value="">Choose…</option><option>Correction</option><option>New information</option></select></label>
+      <label class="fld"><span class="lbl">Note <i>required</i></span><textarea rows="3" placeholder="What did you check, and why is this right?"></textarea></label>
+      <label class="fld"><span class="lbl">Owner <i>can’t change</i></span><input type="text" value="EK" disabled></label>
+    </div>
+  </div>
+  <div class="ds-sub" id="f-search" data-t="Search & filters">
+    <h3>Search and filter bar</h3>
+    <div class="ds-demo white" data-code>
+      <div class="rbar"><label class="bigsearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" placeholder="Search ULD ID, flight or zone" autocomplete="off" aria-label="Search"><kbd class="rkey">Enter ↵</kbd></label>
+        <div class="rfil">
+          <label class="rf"><span class="sr">Type</span><select aria-label="Type"><option value="">Type: all</option><option>AKE (412)</option><option>PMC (96)</option></select></label>
+          <label class="rf on"><span class="sr">Owner</span><select aria-label="Owner"><option value="">Owner: all</option><option selected>EK (88)</option></select></label>
+          <button class="rmore" type="button" aria-expanded="false">+ More filters</button>
+          <button class="rclear" type="button">Clear all</button>
+        </div></div>
+    </div>
+    <div class="ds-demo white" data-code style="margin-top:10px">
+      <span class="fchip">Owner: EK<button type="button" aria-label="Remove">×</button></span>
+      <span class="fchip from">From: Dashboard<button type="button" aria-label="Remove">×</button></span>
+    </div>
+    <p style="margin-top:8px;font-size:12.5px;color:var(--ink-3)">Every single-choice <code>&lt;select&gt;</code> opens the app's own dropdown list (<code>.cs-pop</code>, from <code>js/ui.js</code>); add <code>.no-cs</code> to an ancestor to keep the native one. An active filter turns its select green (<code>.rf.on</code>).</p>
+  </div>
+  <div class="ds-sub" id="f-check" data-t="Checkbox & radio">
+    <h3>Checkbox, radio, option card</h3>
+    <div class="ds-demo white" data-code>
+      <input type="checkbox" aria-label="Select"> <input type="checkbox" checked aria-label="Selected"> <input type="checkbox" disabled aria-label="Disabled">
+      <div class="tchks"><label class="tchk on"><input type="checkbox" checked><span>Damage</span></label><label class="tchk"><input type="checkbox"><span>Missing</span></label></div>
+      <div class="rd-rs" role="radiogroup" aria-label="Reason"><label class="rd-r"><input type="radio" name="ds-r" checked><span>Correction</span></label><label class="rd-r"><input type="radio" name="ds-r"><span>New information</span></label></div>
+    </div>
+    <div class="ds-demo white" data-code style="margin-top:10px;max-width:520px">
+      <button type="button" class="obtn on"><span class="ro"></span><span class="ot"><b>Serviceable</b><em class="spill">Suggested</em></span><span class="od">No damage found</span></button>
+      <button type="button" class="obtn"><span class="ro"></span><span class="ot"><b>Unserviceable</b></span><span class="od">Damage beyond limits</span></button>
+    </div>
+  </div>
+  <div class="ds-sub" id="f-toggle" data-t="Toggle">
+    <h3>Toggle</h3>
+    <div class="ds-demo white" data-code>
+      <div class="mltog"><button type="button" class="mlt" aria-pressed="true"><span class="sw"></span>Show alerts<small>12</small></button></div>
+      <div class="mltog"><button type="button" class="mlt" aria-pressed="false"><span class="sw"></span>Show cameras<small>218</small></button></div>
+    </div>
+  </div>
+  <div class="ds-dd">
+    <div><b>Do</b><ul><li>Label every field; mark required ones.</li><li>Say what is wrong in words under the field.</li><li>Keep a locked field visible with "can’t change".</li></ul></div>
+    <div class="no"><b>Don't</b><ul><li>Placeholder as the only label.</li><li>Grey-filled fields (they disappear on white).</li></ul></div>
+  </div>
+  <p style="margin-top:12px;font-size:12.5px;color:var(--ink-3)"><b>Gap:</b> there is no red error border yet — errors are text only (<code>.ferr</code>, <code>.fwhy</code>).</p>
+</section>
+
+<section class="ds-sec" id="badges" data-t="Badges & chips">
+  <h2>Badges and chips</h2>
+  <p class="lead">Subtle badges: a light family fill with the family's text shade, 999px radius, no border, no dot. One badge per
+    state dimension (serviceability, operational, maintenance, flags). Severity chips keep a dot.</p>
+  <div class="ds-sub" id="bd-status" data-t="Status badges">
+    <h3>Status badges — <code>.sb.sc-&lt;family&gt;</code> · <code>R.sb</code>, <code>R.serv</code>, <code>R.flag</code></h3>
+    <div class="ds-demo white" id="ds-badges" data-code></div>
+  </div>
+  <div class="ds-sub" id="bd-sev" data-t="Severity">
+    <h3>Severity — <code>.sb.qsev</code> / <code>.sb.asev</code></h3>
+    <div class="ds-demo white" data-code>
+      <span class="sb qsev p1"><i></i>Critical</span><span class="sb qsev p2"><i></i>High</span><span class="sb qsev p3"><i></i>Medium</span>
+      <span class="sb qsev ok"><i></i>Resolved</span>
+    </div>
+  </div>
+  <div class="ds-sub" id="bd-tone" data-t="Tone chips & dots">
+    <h3>Tone chips and dots</h3>
+    <div class="ds-demo white" data-code>
+      <span class="chip ok">ok</span><span class="chip p1">p1</span><span class="chip p2">p2</span><span class="chip p3">p3</span><span class="chip info">info</span><span class="chip prog">prog</span><span class="chip gap">gap</span><span class="chip ghost">ghost</span>
+      <span class="dot ok"></span><span class="dot p1"></span><span class="dot p2"></span><span class="dot p3"></span><span class="dot info"></span><span class="dot prog"></span><span class="dot idle"></span>
+    </div>
+  </div>
+  <div class="ds-sub" id="bd-other" data-t="Source & links">
+    <h3>Source, links, quarantine lock</h3>
+    <div class="ds-demo white" data-code>
+      <a class="ulink" href="uld-detail.html?id=AKE12345EK">AKE 12345 EK</a>
+      <span class="sb sc-crimson"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Quarantine</span>
+      <span class="sb sc-amber">✦ AI damage suspected</span>
+    </div>
+  </div>
+</section>
+
+<section class="ds-sec" id="tables" data-t="Tables">
+  <h2>Tables</h2>
+  <p class="lead">White rows, a primary-colour header band with bold white text, sortable headers, a checkbox column, a second
+    line in grey. A problem row shows a 3px left edge in its state colour, never a background.</p>
+  <div class="ds-demo white col" data-code>
+    <div class="tblwrap">
+    <table class="tbl reg-tbl">
+      <thead><tr>
+        <th class="ck"><input type="checkbox" aria-label="Select this page"></th>
+        <th aria-sort="ascending"><button type="button" class="sortb on">ULD<i>↑</i></button></th>
+        <th aria-sort="none"><button type="button" class="sortb">Owner<i>↕</i></button></th>
+        <th>Status</th>
+        <th class="r" aria-sort="none"><button type="button" class="sortb">Dwell<i>↕</i></button></th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="ck"><input type="checkbox" aria-label="Select AKE 10228 6E"></td><td class="m"><a class="ulink" href="#">AKE 10228 6E</a><span class="sub">AKE · LD3 container</span></td><td><b class="ow">6E</b><span class="sub">held by ACH</span></td><td><span class="ust"><span class="sb sc-forest">Available</span></span></td><td class="m r">30h</td></tr>
+        <tr class="sel"><td class="ck"><input type="checkbox" checked aria-label="Select AKE 13321 6E"></td><td class="m"><a class="ulink" href="#">AKE 13321 6E</a><span class="sub">AKE · LD3 container</span></td><td><b class="ow">6E</b><span class="sub">held by SGS</span></td><td><span class="ust"><span class="sb sc-teal">Assigned</span></span></td><td class="m r">2h</td></tr>
+        <tr><td class="ck"><input type="checkbox" aria-label="Select AKE 13529 EK"></td><td class="m"><a class="ulink" href="#">AKE 13529 EK</a><span class="sub">AKE · LD3 container</span></td><td><b class="ow">EK</b><span class="sub">held by SGS</span></td><td><span class="ust"><span class="sb sc-slate">Empty</span> <span class="sb sc-crimson">Unserviceable</span></span><span class="sub">Under repair</span></td><td class="m r">3d</td></tr>
+      </tbody>
+    </table></div>
+    <div class="pager"><span>1–50 of 620</span><span class="sp"></span><button class="qnav" type="button" aria-label="Previous page" disabled>‹</button><span class="mono">1 / 13</span><button class="qnav" type="button" aria-label="Next page">›</button></div>
+  </div>
+  <table class="ds-tbl"><thead><tr><th>Part</th><th>Class</th></tr></thead><tbody>
+    <tr><td><b>Sortable header</b></td><td><code>th[aria-sort] &gt; button.sortb</code> (<code>.on</code> = sorted, ↑ ↓ ↕)</td></tr>
+    <tr><td><b>Selected row</b></td><td><code>tr.sel</code> — primary tint</td></tr>
+    <tr><td><b>Cells</b></td><td><code>td.m</code> ID column · <code>td.r</code> right-aligned numbers · <code>.sub</code> second line · <code>td.mute</code></td></tr>
+    <tr><td><b>Group row</b></td><td><code>tr.grp</code></td></tr>
+    <tr><td><b>Pagination</b></td><td><code>.pager</code> — "1–50 of 620", ‹ page › ; one page = count only</td></tr>
+    <tr><td><b>Bulk bar</b></td><td><code>.bulk</code> — "3 selected", actions, Clear selection</td></tr>
+  </tbody></table>
+</section>
+
+<section class="ds-sec" id="tiles" data-t="KPI tiles">
+  <h2>KPI tiles</h2>
+  <p class="lead">Number first (26–30 / 800), name under it with a category dot. A tile is a filter or a door to a list, so it
+    hovers like every card: white, lift 3px, 1.5px primary edge, soft glow. Selected = white + primary edge. A tile with
+    nothing to open (<code>.none</code>) stays still. Hover shows a breakdown tooltip.</p>
+  <div class="ds-sub" id="k-itile" data-t="Filter tiles (.itile)">
+    <h3>Filter tiles — <code>.itile</code> (Alerts, Workshop, Reconciliation…)</h3>
+    <div class="ds-demo" data-code>
+      <div class="iov-k" style="flex:1">
+        <button type="button" class="itile all on" aria-pressed="true"><span class="tl">Open alerts</span><b>24</b><span class="ts p1">5 overdue</span></button>
+        <button type="button" class="itile c-damage" aria-pressed="false"><span class="tl">Unserviceable / Damage</span><b>7</b><span class="ts p2">2 to acknowledge</span></button>
+        <button type="button" class="itile c-missing" aria-pressed="false"><span class="tl">Missing</span><b>2</b><span class="ts">—</span></button>
+        <button type="button" class="itile c-cam none" aria-pressed="false"><span class="tl">Camera silence</span><b>0</b><span class="ts">All clear</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="ds-sub" id="k-kp" data-t="Inventory KPIs (.kp)">
+    <h3>Inventory KPIs — <code>.kp</code> · <code>INV.render(host, ulds)</code> (live, with hover breakdown)</h3>
+    <div class="ds-demo col"><div class="dash" style="display:block"><section class="panel a-kpi" style="min-height:0"><div class="pbody"><div class="comp" id="ds-kpis"></div></div></section></div></div>
+  </div>
+</section>
+
+<section class="ds-sec" id="cards" data-t="Cards">
+  <h2>Cards</h2>
+  <p class="lead">Cards share one hover (lift + primary edge + glow), a 3px left edge for state, an icon tile, and a footer that
+    says what a click does.</p>
+  <div class="ds-sub" id="cd-alert" data-t="Alert card">
+    <h3>Alert card — <code>.iqc.alc</code> (Alerts page)</h3>
+    <div class="ds-demo" data-code>
+      <div class="icards" role="list" style="max-width:380px;width:100%">
+      <button type="button" class="iqc alc c-damage" role="listitem">
+        <span class="ac-top"><span class="ac-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 16.5h-19z"/><path d="M12 10v4M12 17.2v.3"/></svg></span><b class="ac-ty">Damage detected</b><span class="sb qsev p1"><i></i>Critical</span></span>
+        <span class="ac-u"><span class="qid">AKE 12345 EK</span><span class="ac-z">T1 BMA</span></span>
+        <span class="ac-st"><span class="p1"><b>12 min</b><em>Overdue</em></span><span><b>15 min</b><em>Target</em></span><span><b>27 min</b><em>Raised</em></span></span>
+        <span class="ac-foot"><span class="ff-na">Not acknowledged</span><span class="go">Open <i>→</i></span></span>
+      </button></div>
+    </div>
+  </div>
+  <div class="ds-sub" id="cd-dash" data-t="Dashboard alert card">
+    <h3>Dashboard alert card — <code>.alertcard.dac</code></h3>
+    <div class="ds-demo" data-code>
+      <div id="alerts" style="max-width:380px;width:100%">
+      <article class="alertcard dac p1 c-damage">
+        <div class="dac-top"><span class="dac-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 16.5h-19z"/><path d="M12 10v4M12 17.2v.3"/></svg></span><b class="dac-t">Damage detected</b><span class="sb asev p1"><i></i>Critical</span></div>
+        <div class="dac-u"><span class="dac-id"><a class="ulink" href="#">AKE 12345 EK</a></span><span class="dac-z">T1 BMA</span><span class="dac-w">27 min ago</span></div>
+        <div class="dac-f u"><span>Vision flagged a dent on the base rail.</span><em>⏱ Breaches in 4 min</em></div>
+        <div class="acts"><button class="abtn prim" type="button">Acknowledge</button><button class="abtn" type="button">Details</button><span class="who sla soon">Ack in 4 min</span></div>
+      </article></div>
+    </div>
+  </div>
+  <div class="ds-sub" id="cd-report" data-t="Report & admin cards">
+    <h3>Report figure — <code>.kfig</code> · Admin card — <code>.adc</code></h3>
+    <div class="ds-demo" data-code>
+      <div class="kgrid" style="max-width:300px;width:100%">
+        <button type="button" class="kfig t-up" aria-pressed="false"><span class="kt"><span class="kl">Serviceable rate</span><span class="kpill">+2.1 pts</span></span><span class="kv"><b>91.4%</b><span class="kvs">vs last week · target 90 %</span></span><span class="kfoot"><span>540 of 620 units</span><span class="go">Report →</span></span></button>
+      </div>
+      <div class="pbody ad-body" style="padding:0;background:none;max-width:300px;width:100%"><div class="adg" style="grid-template-columns:1fr">
+        <a class="adc c-cam" href="#"><span class="adh"><i class="adi" id="ds-adi"></i><b>Cameras &amp; Coverage</b></span><span class="adv">42 cameras</span><span class="ads">2 offline</span><span class="adf"><span class="go">Open →</span></span></a>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section class="ds-sec" id="overlays" data-t="Popups & overlays">
+  <h2>Popups and overlays</h2>
+  <p class="lead">Everything that floats uses <code>--sh-2</code> and closes with Esc. Short tasks are popups, not pages. Try the
+    real ones:</p>
+  <div class="ds-demo">
+    <button class="abtn" type="button" id="ds-pop">Popover menu · UI.pop</button>
+    <button class="abtn" type="button" id="ds-drill">Side drawer · UI.drill</button>
+    <button class="abtn prim" type="button" id="ds-reason">Reason popup · UI.reason</button>
+    <button class="abtn danger" type="button" id="ds-reason-d">Danger popup</button>
+    <button class="abtn" type="button" id="ds-toast">Toast · UI.toast</button>
+  </div>
+  <table class="ds-tbl"><thead><tr><th>Overlay</th><th>Call</th><th>When</th></tr></thead><tbody>
+    <tr><td><b>Popover menu</b></td><td><code>UI.pop(anchor, html, onClick)</code></td><td>Sort, more actions, small pickers. Under its anchor; closes on outside click.</td></tr>
+    <tr><td><b>Side drawer</b></td><td><code>UI.drill({title, action, tabs, body})</code></td><td>Detail without leaving the list. Title only (no sub-line); the main action sits in the header.</td></tr>
+    <tr><td><b>Reason popup</b></td><td><code>UI.reason({title, from, to, reasons, onConfirm})</code></td><td>Every override, adjustment, waiver (BR-006). Shows Now → After, a reason, a note; recorded in the audit trail.</td></tr>
+    <tr><td><b>Toast</b></td><td><code>UI.toast(title, text)</code></td><td>Confirms a change; goes after 4 s.</td></tr>
+    <tr><td><b>Tooltip</b></td><td><code>Charts.tip(o)</code> · <code>.kp-tip</code></td><td>Chart and KPI hover breakdown (below).</td></tr>
+  </tbody></table>
+  <div class="ds-sub" id="o-tip" data-t="Chart & KPI tooltip">
+    <h3>Chart and KPI tooltip — <code>Charts.tip(o)</code></h3>
+    <p>Title · total · rows (key, name, value, share) · notes · what a click does. The hovered row is marked; zero rows step back.
+      Placed with left / top (no GPU layer) so the text stays sharp.</p>
+    <div class="ds-demo" id="ds-ctip"></div>
+  </div>
+</section>
+
+<section class="ds-sec" id="feedback" data-t="Feedback & states">
+  <h2>Feedback and states</h2>
+  <div class="ds-sub" id="fb-empty" data-t="Empty states">
+    <h3>Empty states</h3>
+    <div class="ds-demo white col" data-code>
+      <div class="ds-grid c2">
+        <div style="display:flex;flex-direction:column;height:180px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--edge)"><div class="iq-empty big"><b>All clear</b><span>No open alerts.</span><span><button type="button" class="lnk">Show all open alerts</button></span></div></div>
+        <div style="display:flex;flex-direction:column;justify-content:center;height:180px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--edge)"><div class="nores"><h3>No ULDs match</h3><p>Try removing a filter or switching the quick view.</p><div class="acts"><button class="abtn" type="button">Clear all filters</button></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="ds-sub" id="fb-notes" data-t="Notes & banners">
+    <h3>Notes, banners, verdicts</h3>
+    <div class="ds-demo white col" data-code>
+      <div class="gapnote"><b>AI suggestion</b> — confirm before acting.</div>
+      <div class="warnbox">You chose differently from the suggestion — you will be asked for a reason.</div>
+      <div class="iverdict ok"><i class="vi">✓</i><div><b>Allocatable</b><span>serviceable, free and nothing holding it</span></div></div>
+      <div class="iverdict warn"><i class="vi">!</i><div><b>Check first</b><span>dwell over the 48 h limit</span></div></div>
+      <div class="iverdict no"><i class="vi">!</i><div><b>Not allocatable</b><span>unserviceable — in the workshop</span></div></div>
+    </div>
+  </div>
+  <div class="ds-sub" id="fb-progress" data-t="Progress & meters">
+    <h3>Progress and meters</h3>
+    <div class="ds-demo white col" data-code style="max-width:520px">
+      <section class="aclk soon"><div class="ac1"><span>Time to resolve</span><b>12 min</b></div><div class="acbar"><i style="width:80%"></i></div><div class="ac2"><span>Raised 48 min ago</span><span>Target 1 h</span></div></section>
+      <div class="brow"><span class="bl">EK</span><span class="tk"><i class="ok" style="width:60%"></i></span><span class="vv">60%</span></div>
+      <div class="brow"><span class="bl">AI</span><span class="tk"><i class="p2" style="width:86%"></i></span><span class="vv">86%</span></div>
+    </div>
+  </div>
+  <div class="ds-sub" id="fb-time" data-t="Timeline">
+    <h3>Timeline — <code>R.timeline(events)</code></h3>
+    <div class="ds-demo white col" data-code>
+      <ol class="tlv compact">
+        <li class="tday"><span>Today · 3 Nov</span></li>
+        <li class="tle k-cam now"><span class="tt"><b>14:20</b><i>12 min ago</i></span><span class="ti" title="Camera"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>
+          <div class="tb"><span class="te">Camera sighting</span><div class="t1">Read at gate E-12<span class="tg ok">Confirmed</span></div><span class="mv"><span>T1 BMA</span><i>→</i><b>T2 STG</b><span class="dir d-in">↘ In</span><span class="tg cur">Current</span></span></div>
+          <div class="tm"><span class="sw">Camera <b class="ok">94%</b></span></div></li>
+      </ol>
+    </div>
+  </div>
+  <div class="ds-sub" id="fb-facts" data-t="Facts strip & legend">
+    <h3>Facts strip, legend, avatar</h3>
+    <div class="ds-demo white col" data-code>
+      <div class="vr-strip vr-facts"><div><span>Request</span><b>AP-104</b><em>Write-off</em></div><div><span>Due</span><b class="p1">Overdue 12 min</b><em>target 2 h</em></div><div><span>Raised by</span><b>J. Rao</b><em>Ramp lead</em></div></div>
+      <div class="lgs"><span class="lg"><i style="background:var(--st-repair)"></i>Under repair</span><span class="lg"><i style="background:var(--st-asg)"></i>Assigned</span><span class="lg"><i style="background:var(--st-unasg)"></i>Unassigned</span><span class="lg"><i style="background:var(--st-flight)"></i>In flight</span><span class="lg"><i style="background:var(--st-missing)"></i>Missing</span></div>
+      <div class="ds-row"><span class="uwho"><i class="uav c-insp">JR</i><span><b>J. Rao</b><span class="sub">j.rao@airport.example</span></span></span></div>
+    </div>
+  </div>
+  <div class="ds-sub" id="fb-skel" data-t="Skeleton (loading)">
+    <h3>Skeleton screen — <code>UI.skeleton(el, {ms, keep})</code></h3>
+    <p class="lead">Drawn from the real layout: each surface keeps its own colour and edge; text, controls, icons and charts become neutral grey shapes with one soft sweep (still under reduced motion). Coloured parts turn grey. Shown when a page opens, when a tab or filter in the page changes (only that panel, its tabs and filters stay live — <code>keep</code>) and when a side sheet opens or changes tab. Not on the Dashboard's 10 s live refresh, the header, the menu or small menus. Add <code>?nosk</code> to the address to turn it off.</p>
+    <div class="ds-row" style="margin-bottom:10px"><button class="abtn prim" type="button" id="ds-sk-go">Replay skeleton</button><button class="abtn" type="button" id="ds-sk-keep">Replay · keep controls</button></div>
+    <div class="ds-demo white col" id="ds-sk-t" style="max-width:620px">
+      <div class="ds-row"><span class="rtabs" role="tablist"><button class="rtab on" type="button" role="tab" aria-selected="true">All <span class="n">620</span></button><button class="rtab" type="button" role="tab" aria-selected="false">Assigned <span class="n">131</span></button></span></div>
+      <div class="vr-strip vr-facts"><div><span>Request</span><b>AP-104</b><em>Write-off</em></div><div><span>Due</span><b class="p1">Overdue 12 min</b><em>target 2 h</em></div><div><span>Raised by</span><b>J. Rao</b><em>Ramp lead</em></div></div>
+      <div class="ds-row"><span class="sb ok"><i></i>Serviceable</span><span class="sb p2"><i></i>Missing</span><a class="ulink" href="#">AKE 12345 EK</a><button class="abtn" type="button">Details</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ DATA VIZ ═══════════════════════════════ -->
+<section class="ds-sec" id="charts" data-t="Charts" data-g="Data visualisation">
+  <h2>Charts</h2>
+  <p class="lead">ECharts 5.4.3, SVG renderer, presets in <code>js/charts.js</code>. Marks use the family <b>base</b> colours;
+    the grid is a quiet solid hairline; bars are square-ended with no outline; every chart has a legend, a count label and the
+    shared tooltip. Hover a bar: its column gets a grey band, the others step back.</p>
+  <div class="ds-grid c2">
+    <div class="ds-demo white col"><span class="cap">Stacked by status (the five Live inventory groups)</span><div id="ds-ch1" style="height:260px"></div><div class="lgs" id="ds-lg1"></div></div>
+    <div class="ds-demo white col"><span class="cap">Ageing scale — green → amber → orange → crimson</span><div id="ds-ch2" style="height:260px"></div><div class="lgs" id="ds-lg2"></div></div>
+  </div>
+  <table class="ds-tbl"><thead><tr><th>Rule</th><th>Spec</th></tr></thead><tbody>
+    <tr><td><b>Colour</b></td><td>Family base (<code>--sc-*-chart</code>, or <code>--st-*</code> for the inventory groups). Order: Under repair · Assigned · Unassigned · In flight · Missing.</td></tr>
+    <tr><td><b>Bars</b></td><td>Square ends, no border; a weightless "Total" series carries the count label on top.</td></tr>
+    <tr><td><b>Hover</b></td><td><code>trigger:'axis'</code> (whole column), <code>Charts.band()</code> grey band, <code>Charts.lift()</code> others to 28%.</td></tr>
+    <tr><td><b>Tooltip</b></td><td><code>Charts.tip()</code>: title, total, rows, hovered row marked, zero rows dimmed, click hint.</td></tr>
+    <tr><td><b>Legend</b></td><td>Under the chart, <code>.lgs &gt; .lg</code>; always shown for 2+ series.</td></tr>
+    <tr><td><b>Scales</b></td><td>Ageing / SLA run green → amber → orange → crimson, never through grey. One value axis — never two.</td></tr>
+  </tbody></table>
+</section>
+
+<!-- ═══════════════════════════════ PATTERNS ═══════════════════════════════ -->
+<section class="ds-sec" id="patterns" data-t="Patterns" data-g="Patterns">
+  <h2>Patterns</h2>
+  <div class="ds-sub" id="pt-states" data-t="One chip per dimension">
+    <h3>One badge per state dimension (FRD §8)</h3>
+    <p>Serviceability, operational, maintenance and flags each get their own badge, in that order. Location and custody are plain text.</p>
+    <div class="ds-demo white" data-code><span class="sb sc-crimson">Unserviceable</span><span class="sb sc-slate">Empty</span><span class="sb sc-crimson">Under repair</span><span class="sb sc-orange">Dwell exceeded</span></div>
+  </div>
+  <div class="ds-sub" id="pt-reason" data-t="Reason for change">
+    <h3>Reason for every change (BR-006)</h3>
+    <p>Overrides, adjustments and waivers open the reason popup: what changes (Now → After), a reason, a note of at least 3
+      characters, and the line "Recorded in the audit trail". Confirm is disabled until both are filled; a toast confirms.</p>
+  </div>
+  <div class="ds-sub" id="pt-ai" data-t="AI suggestion">
+    <h3>AI suggestion (BR-005)</h3>
+    <p>Vision output is amber "✦ AI damage suspected" and never changes serviceability until an inspector confirms. Show the
+      evidence, the camera, the confidence; actions Confirm · Correct · Reject.</p>
+  </div>
+  <div class="ds-sub" id="pt-lock" data-t="Blocked option">
+    <h3>Blocked, not hidden (BR-003)</h3>
+    <p>A unit that cannot be allocated stays in the list with a lock and the reason in its tooltip. Forcing it opens the reason popup.</p>
+  </div>
+  <div class="ds-sub" id="pt-list" data-t="List → item">
+    <h3>List → item</h3>
+    <p>KPI tiles filter the list; a card or row opens the item in place (item header with back, ‹ n of N ›) or in a drawer.
+      Breadcrumb and browser back follow the item.</p>
+  </div>
+  <div class="ds-sub" id="pt-break" data-t="Hover breakdown">
+    <h3>Hover breakdown</h3>
+    <p>Every figure says what it is made of on hover, in rows that add up to it (e.g. Unassigned → by area, In flight → Inbound / Outbound).</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ TOKENS ═══════════════════════════════ -->
+<section class="ds-sec" id="tokens" data-t="All tokens" data-g="Reference">
+  <h2>All tokens</h2>
+  <p class="lead">Every CSS variable defined in <code>css/tokens.css</code>, with its current value in this skin. Click a row to copy the name.</p>
+  <div class="ds-tk-bar"><input type="search" id="ds-tk-q" placeholder="Filter tokens, e.g. sc-forest, ink, r-" aria-label="Filter tokens"><span id="ds-tk-n" style="font-size:12.5px;color:var(--ink-3)"></span></div>
+  <div class="ds-tk-wrap"><table class="ds-tbl"><thead><tr><th>Token</th><th>Value</th><th>Preview</th></tr></thead><tbody id="ds-tk"></tbody></table></div>
+</section>
+
+    </div>
+  </div>
+  </main>
+</div>
+
+<script>window.PAGE = { crumb:['Design system'] };</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+<script src="../data/master.js"></script>
+<script src="../data/ulds.js"></script>
+<script src="../data/flights.js"></script>
+<script src="../data/ops.js"></script>
+<script src="../data/events.js"></script>
+<script src="../data/transfers.js"></script>
+<script src="../data/users.js"></script>
+<script src="../data/roles.js"></script>
+<script src="../data/thresholds.js"></script>
+<script src="../js/persist.js"></script>
+<script src="../js/nav-config.js"></script>
+<script src="../js/session.js"></script>
+<script src="../js/render.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/shell.js"></script>
+<script src="../js/inventory.js"></script>
+<script src="../js/priority.js"></script>
+<script src="../js/pages/design-system.js"></script>
+</body>
+</html>

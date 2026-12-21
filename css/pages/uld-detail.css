@@ -14,7 +14,7 @@
 .uh .ihd-a .abtn{height:36px}
 .uh .ihd-id{margin:0 4px 0 0}
 .uh .verdict{padding-left:14px} .uh .verdict .vi{width:16px;height:16px}
-.uh.v-ok{--vc:var(--ok)} .uh.v-warn{--vc:var(--p2)} .uh.v-no{--vc:var(--p1)} .uh.v-busy{--vc:var(--p3)}
+.uh.v-ok{--vc:var(--ok)} .uh.v-warn{--vc:var(--p2)} .uh.v-no{--vc:var(--p1)} .uh.v-busy{--vc:var(--sc-teal-chart)}
 .sv-back{justify-self:start;font-size:11px;font-weight:700;color:var(--accent);text-decoration:none}
 .sv-back:hover{text-decoration:underline}
 .uh1{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
@@ -30,7 +30,7 @@
 .verdict .vi svg{width:10px;height:10px;stroke:var(--on-solid)}
 .verdict b{font-size:12px}
 .verdict span{color:var(--ink-2)}
-.verdict.ok b{color:var(--ink-ok)} .verdict.warn b{color:var(--ink-p2)} .verdict.no b{color:var(--ink-p1)} .verdict.busy b{color:var(--ink-p3)}
+.verdict.ok b{color:var(--ink-ok)} .verdict.warn b{color:var(--ink-p2)} .verdict.no b{color:var(--ink-p1)} .verdict.busy b{color:var(--sc-teal-tx)}
 
 /* banner: one exceptional state, with its fix */
 .ubanner{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--r-card);font-size:12px;color:var(--ink-2);
@@ -55,7 +55,7 @@
 /* custody chain (reference .cpath) */
 .chain{display:flex;align-items:stretch;gap:8px;margin-top:12px}
 .chain .cn{flex:1;display:grid;gap:2px;padding:8px 12px;border-radius:var(--r-card);box-shadow:inset 0 0 0 1px var(--edge);min-width:0}
-.chain .cn.diff{box-shadow:inset 0 0 0 1px var(--p3);background:color-mix(in srgb,var(--p3) 6%,transparent)}
+.chain .cn.diff{box-shadow:inset 0 0 0 1px var(--sc-ocean-chart);background:color-mix(in srgb,var(--sc-ocean-chart) 6%,transparent)}
 .chain .lbl{font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-3)}
 .chain b{font:700 14px var(--f-mono)}
 .chain i{font-style:normal;font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -142,7 +142,7 @@
 .still .fc3{font:500 11.5px var(--f-mono);color:var(--ink-3)}
 .still em,.sg2 em{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:6px;white-space:nowrap}
 .still em.d-in,.sg2 em.d-in{color:var(--ink-ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
-.still em.d-out,.still em.d-pass,.sg2 em.d-out,.sg2 em.d-pass{color:var(--ink-p3);background:color-mix(in srgb,var(--p3) 12%,transparent)}
+.still em.d-out,.still em.d-pass,.sg2 em.d-out,.sg2 em.d-pass{color:var(--sc-ocean-tx);background:color-mix(in srgb,var(--sc-ocean-chart) 12%,transparent)}
 .sights2{display:grid;gap:6px}
 .sg2{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:9px 12px;border:0;border-radius:10px;background:var(--card);text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .15s,background .15s}
 .sg2:hover{background:var(--hover)} .sg2.on{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -175,7 +175,7 @@
 .u2-sec > h4 b{font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--ink)} .u2-sec > h4 span{font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink-3)}
 .u2-path{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 7px;font-size:13px;color:var(--ink-2)} .u2-path i{font-style:normal;color:var(--ink-3)} .u2-path b{color:var(--ink);font-weight:700}
 .u2-note{margin:6px 0 0;font-size:11.5px;color:var(--ink-3)}
-.u2-geo{display:inline-flex;margin-top:8px;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;color:var(--ink-p3);background:color-mix(in srgb,var(--p3) 11%,transparent)}
+.u2-geo{display:inline-flex;margin-top:8px;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;color:var(--sc-ocean-tx);background:color-mix(in srgb,var(--sc-ocean-chart) 11%,transparent)}
 .u2-geo.bad{color:var(--ink-p2);background:color-mix(in srgb,var(--p2) 13%,transparent)}
 .u2-chain{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
 .u2-chain .cn{display:grid;gap:1px;min-width:0}
@@ -330,7 +330,7 @@
 .ustrip{min-height:60px;padding:12px 14px !important;border-radius:12px !important;gap:10px 14px !important}
 .ustrip .verdict .vi{width:32px !important;height:32px !important;border-radius:8px;font-size:14px;color:var(--vc,var(--ink-3));background:var(--panel)}
 .ustrip .verdict .vi svg{width:14px;height:14px;stroke:currentColor}
-.ustrip .verdict.ok{--vc:var(--ink-ok)} .ustrip .verdict.warn{--vc:var(--ink-p2)} .ustrip .verdict.no{--vc:var(--ink-p1)} .ustrip .verdict.busy{--vc:var(--ink-p3)}
+.ustrip .verdict.ok{--vc:var(--ink-ok)} .ustrip .verdict.warn{--vc:var(--ink-p2)} .ustrip .verdict.no{--vc:var(--ink-p1)} .ustrip .verdict.busy{--vc:var(--sc-teal-tx)}
 .ustrip .verdict b{font-size:14.5px !important}
 /* the five states: a soft strip, hairlines between, label · value · since · source */
 .uh .ust{grid-area:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:0 20px 20px;border-radius:12px;background:var(--card)}

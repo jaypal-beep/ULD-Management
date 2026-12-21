@@ -2,6 +2,10 @@
    Every chart is registered with a builder so it can be rebuilt on skin change. */
 (function(){
   var HAS = typeof echarts !== 'undefined';
+  /* sharp tooltip text: ECharts moves its tooltip with translate3d + will-change, which puts the card on its own GPU
+     layer — the text is then drawn as a scaled bitmap and reads soft at 125 % / 150 % display scaling or with the text
+     size changed. Told the browser has no transforms, it places the card with left / top and draws the text normally */
+  if (HAS && echarts.env){ echarts.env.transform3dSupported = false; echarts.env.transformSupported = false; }
   var REG = [];
   function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 
@@ -28,7 +32,7 @@
     };
   }
   /* the column / row under the pointer: a soft brand band, so the reader sees what the tooltip is about */
-  function band(){ return { type:'shadow', shadowStyle:{ color:cssv('--accent-dim'), opacity:.75 }, z:0 }; }
+  function band(){ return { type:'shadow', shadowStyle:{ color:cssv('--track'), opacity:.75 }, z:0 }; }
   /* hovered mark stays, its neighbours step back */
   function lift(){ return { emphasis:{ focus:'self', blurScope:'coordinateSystem' }, blur:{ itemStyle:{ opacity:.28 }, label:{ opacity:.45 } } }; }
   function legend(){ return { top:0, right:10, icon:'circle', itemWidth:8, itemHeight:8, itemGap:16, textStyle:{ color:cssv('--ink-2'), fontSize:12 } }; }
@@ -69,7 +73,7 @@
     var sub = o.sub ? '<div class="ct-s">' + String(o.sub).split('<br>').map(esc).join('<br>') + '</div>' : '';   /* a sub may hold line breaks */
     var meter = o.meter ? '<div class="ct-m"><span class="ct-mb"><i class="' + (o.meter.cls || '') + '" style="width:' + Math.max(0, Math.min(100, o.meter.pct)) + '%"></i></span><span>' + esc(o.meter.t) + '</span></div>' : '';
     var rows = o.rows && o.rows.length ? '<div class="ct-rs">' + (o.rowsTitle ? '<div class="ct-rt">' + esc(o.rowsTitle) + '</div>' : '') + o.rows.map(function(r){
-      return '<div class="ct-r' + (r.on ? ' on' : '') + '"><i style="background:' + r.c + '"></i><span>' + esc(r.n) + '</span><b>' + esc(r.v) + '</b>' +
+      return '<div class="ct-r' + (r.on ? ' on' : '') + (String(r.v) === '0' ? ' z' : '') + '"><i style="background:' + r.c + '"></i><span>' + esc(r.n) + '</span><b>' + esc(r.v) + '</b>' +
         (r.s != null ? '<em>' + esc(r.s) + '</em>' : '') + '</div>';
     }).join('') + '</div>' : '';
     var h;

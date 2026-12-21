@@ -28,7 +28,7 @@
   .kv b{font-size:24px} .kvs{font-size:11px} .kl{font-size:11px;letter-spacing:.04em} .kpill{font-size:11px;padding:2px 7px}
   .kfoot{font-size:11.5px}
 }
-.kfig{--tc:var(--p3);position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;min-width:0;gap:4px;min-height:196px;padding:14px 16px 12px;border-radius:var(--r-card);text-align:left;overflow:hidden;
+.kfig{--tc:var(--sc-ocean-chart);position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;min-width:0;gap:4px;min-height:196px;padding:14px 16px 12px;border-radius:var(--r-card);text-align:left;overflow:hidden;
   background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--tc) 4%,var(--card)));box-shadow:inset 0 0 0 1px var(--edge);transition:box-shadow .15s,transform .15s}
 .kfig.t-up{--tc:var(--ok)} .kfig.t-down{--tc:var(--p1)}
 .kfig:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 45%,var(--edge-2)),var(--sh-1);transform:translateY(-2px)}

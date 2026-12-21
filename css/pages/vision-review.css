@@ -97,7 +97,7 @@
 .ucard .ur1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .ucard .ur2{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px}
 .ucard .ur3{font-size:11px;font-weight:700}
-.ucard .ur3.ok{color:var(--ink-ok)} .ucard .ur3.no{color:var(--ink-p1)} .ucard .ur3.busy{color:var(--ink-p3)}
+.ucard .ur3.ok{color:var(--ink-ok)} .ucard .ur3.no{color:var(--ink-p1)} .ucard .ur3.busy{color:var(--sc-teal-tx)}
 .ucard .mute{color:var(--ink-3);font-size:11px}
 .dacts{display:grid;gap:7px;padding-top:12px;border-top:1px solid var(--edge)}
 .dbtn{display:grid;grid-template-columns:26px 1fr;gap:1px 10px;align-items:center;padding:10px 12px;border-radius:var(--r-card);text-align:left;

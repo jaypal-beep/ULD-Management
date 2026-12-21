@@ -142,7 +142,7 @@
       title:function(z){ return R.esc(z.name); },
       sub:function(z){ return '<span class="mono">' + z.id + '</span> · ' + R.esc(TN(z.t)) + ' · ' + R.esc(KN[z.kind] || ''); },
       tone:function(z){ var s = state(z); return s[1] === 'p1' ? 'no' : s[1] === 'p2' ? 'warn' : s[1] === 'ok' ? 'ok' : 'busy'; },
-      chips:function(z){ var s = state(z); return '<span class="vtag cchip c-' + (AREA_CK[z.t] || 'other') + '">' + R.esc(TN(z.t)) + '</span>' + R.sb(s[0], s[1]) + (fences(z).length ? R.sb(fenceKind(z) === 'Raises alerts' ? 'Geofence · alerts' : 'Geofence', fenceKind(z) === 'Raises alerts' ? 'p2' : 'p3') : ''); },
+      chips:function(z){ var s = state(z); return '<span class="vtag cchip c-' + (AREA_CK[z.t] || 'other') + '">' + R.esc(TN(z.t)) + '</span>' + R.sb(s[0], s[1]) + (fences(z).length ? R.sb(fenceKind(z) === 'Raises alerts' ? 'Geofence · alerts' : 'Geofence', fenceKind(z) === 'Raises alerts' ? 'p2' : 'info') : ''); },
       verdict:function(z){ var f = fill(z), s = state(z);
         if (z.closed) return ['Closed', 'Units can’t be moved here; it doesn’t count in reconciliation'];
         return [f.n + ' of ' + z.cap + ' places used · ' + Math.round(f.pct * 100) + '%', s[1] === 'p1' ? 'Over capacity — move units out or raise the capacity' : s[1] === 'p2' ? 'Nearly full' : (z.cap - f.n) + ' free']; },

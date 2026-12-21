@@ -37,12 +37,12 @@
      total. Shared by the Live inventory bar and the distribution chart.
      Array order = attention order (used for stacking); DISPLAY = healthy → problem. */
   INV.BUCKETS = [
-    { k:'missing',  n:'Missing',       c:'--r-p2',   fn:IS.missing, d:'Expected but not observed beyond the missing threshold — last seen location kept' },
-    { k:'unserv',   n:'Unserviceable', c:'--f-late', fn:IS.unserv, d:'Unserviceable or in quarantine — never allocatable' },
+    { k:'missing',  n:'Missing',       c:'--st-missing',   fn:IS.missing, d:'Expected but not observed beyond the missing threshold — last seen location kept' },
+    { k:'unserv',   n:'Unserviceable', c:'--st-repair', fn:IS.unserv, d:'Unserviceable or in quarantine — never allocatable' },
     { k:'held',     n:'Held by a flag', c:'--f-risk', fn:function(u){ return u.serv === 'Serviceable' && INV.blocked(u); }, d:'Serviceable but blocked by a Duplicate identity or Custody mismatch flag' },
-    { k:'assigned', n:'Assigned',      c:'--f-asg', fn:IS.assigned, d:'Linked to a flight or operation: assigned, built up or loaded' },
-    { k:'transit',  n:'In-transit',    c:'--f-wait', fn:IS.transit, d:'In flight or moving off-airport' },
-    { k:'available', n:'Available',    c:'--f-done', fn:IS.available, d:'Serviceable, free, not held by a flag — can be allocated' }
+    { k:'assigned', n:'Assigned',      c:'--st-asg', fn:IS.assigned, d:'Linked to a flight or operation: assigned, built up or loaded' },
+    { k:'transit',  n:'In-transit',    c:'--st-flight', fn:IS.transit, d:'In flight or moving off-airport' },
+    { k:'available', n:'Available',    c:'--st-unasg', fn:IS.available, d:'Serviceable, free, not held by a flag — can be allocated' }
   ];
   INV.bucketOf = function(u){ for (var i = 0; i < INV.BUCKETS.length; i++) if (INV.BUCKETS[i].fn(u)) return i; return INV.BUCKETS.length - 1; };
   var DISPLAY = ['available', 'assigned', 'transit', 'held', 'unserv', 'missing'];
@@ -90,11 +90,11 @@
      Each tile: count, share, change since shift start, what it means.
      Colour only when a norm is breached. Every tile opens its list. */
   INV.LIVE = [
-    { k:'missing', t:'Missing', c:'--r-p2', fn:IS.missing, d:'Expected but not observed beyond the missing threshold — last seen location kept' },
-    { k:'repair', t:'Under repair', c:'--f-late', fn:IS.unserv, d:'Unserviceable or in quarantine: defect confirmed, in the repair pipeline until the RTS inspection passes' },
-    { k:'flight', t:'In flight', c:'--f-wait', fn:function(u){ return u.ops === 'In-flight'; }, d:'Airborne on a flight' },
-    { k:'assigned', t:'Assigned', c:'--f-asg', fn:IS.assigned, d:'On the ground, linked to a flight or operation: assigned, built up or loaded' },
-    { k:'unassigned', t:'Unassigned', c:'--f-done', fn:function(){ return true; }, d:'On the ground, serviceable and not linked to a flight (available, moving between zones, or held by a flag)' }
+    { k:'missing', t:'Missing', c:'--st-missing', fn:IS.missing, d:'Expected but not observed beyond the missing threshold — last seen location kept' },
+    { k:'repair', t:'Under repair', c:'--st-repair', fn:IS.unserv, d:'Unserviceable or in quarantine: defect confirmed, in the repair pipeline until the RTS inspection passes' },
+    { k:'flight', t:'In flight', c:'--st-flight', fn:function(u){ return u.ops === 'In-flight'; }, d:'Airborne on a flight' },
+    { k:'assigned', t:'Assigned', c:'--st-asg', fn:IS.assigned, d:'On the ground, linked to a flight or operation: assigned, built up or loaded' },
+    { k:'unassigned', t:'Unassigned', c:'--st-unasg', fn:function(){ return true; }, d:'On the ground, serviceable and not linked to a flight (available, moving between zones, or held by a flag)' }
   ];
   INV.liveOf = function(u){ for (var i = 0; i < INV.LIVE.length; i++) if (INV.LIVE[i].fn(u)) return i; return INV.LIVE.length - 1; };
   var LIVE_SHOW = ['repair', 'assigned', 'unassigned', 'flight', 'missing'];   /* repair third, right after Serviceable (22 Oct 2026) */
@@ -125,17 +125,28 @@
     };
     var inLive = function(k){ var li = INV.LIVE.map(function(b){ return b.k; }).indexOf(k); return S.filter(function(u){ return INV.liveOf(u) === li; }); };
     var cv = function(c){ return 'var(' + c + ')'; };
+    /* 3 Nov 2026: Assigned and Unassigned break down by area — the four named areas always listed (0 included), any other
+       zone in one "Other areas" row so the rows still add up to the tile */
+    var AREAS = [['MBA', ['T1-BMA', 'T2-BMA']], ['Parking Stand', ['APR-E', 'APR-W']], ['Cargo Buildup Area', ['CT-BU']], ['Staging Area', ['T2-STG']]];
+    /* all:true (Unassigned) lists every other zone holding units by name, most first, instead of one "Other areas" row */
+    var byArea = function(L, c, all){
+      var rows = AREAS.map(function(a){ return [a[0], L.filter(function(u){ return a[1].indexOf(u.zone) >= 0; }).length, c]; });
+      var rest = L.filter(function(u){ return !AREAS.some(function(a){ return a[1].indexOf(u.zone) >= 0; }); });
+      if (all){ var g = {}; rest.forEach(function(u){ g[u.zone] = (g[u.zone] || 0) + 1; });
+        return rows.concat(Object.keys(g).sort(function(a, b){ return g[b] - g[a]; }).map(function(z){ var zo = M.zoneById[z]; return [zo ? zo.name : R.zoneName(z), g[z], c]; })); }
+      return rest.length ? rows.concat([['Other areas', rest.length, '--ink-3']]) : rows;
+    };
     var BREAK = {
-      total:function(){ return [['On the ground', ground, '--f-done'], ['In flight', S.length - ground, '--f-wait']]; },
+      total:function(){ return [['On the ground', ground, '--st-unasg'], ['In flight', S.length - ground, '--st-flight']]; },
       serviceable:function(){ return grp(S.filter(IS.serviceable), function(u){ return INV.LIVE[INV.liveOf(u)].k; },
-        [['unassigned', 'Unassigned', '--f-done'], ['assigned', 'Assigned', '--f-asg'], ['flight', 'In flight', '--f-wait'], ['missing', 'Missing', '--r-p2']]); },
-      repair:function(){ return grp(inLive('repair'), function(u){ return u.serv; }, [['Unserviceable', 'Unserviceable', '--f-late'], ['Quarantine', 'In quarantine', '--r-p2']]); },
-      assigned:function(){ return grp(inLive('assigned'), function(u){ return u.ops; }, [['Assigned', 'Assigned', '--f-asg'], ['Built-up', 'Built-up', '--f-asg'], ['Loaded', 'Loaded', '--f-asg']]); },
-      unassigned:function(){ return grp(inLive('unassigned'), function(u){ return IS.available(u) ? 'av' : u.serv === 'Serviceable' && INV.blocked(u) ? 'held' : u.ops === 'In-transit' ? 'In transit' : u.ops; },
-        [['av', 'Ready to allocate', '--f-done'], ['In transit', 'In transit', '--f-wait'], ['held', 'Held by a flag', '--f-risk']]); },
-      flight:function(){ return grp(inLive('flight'), function(u){ var f = u.flight && M.flightByNo[u.flight]; return f ? f.dir : 'away'; },
-        [['A', 'Inbound to BOM', '--f-wait'], ['D', 'Outbound from BOM', '--f-wait'], ['away', 'Away from BOM', '--ink-3']]); },
-      missing:function(){ return grp(inLive('missing'), function(u){ return 'Last seen in ' + R.zoneName(u.zone); }, []).map(function(r){ r[2] = '--r-p2'; return r; }); }
+        [['unassigned', 'Unassigned', '--st-unasg'], ['assigned', 'Assigned', '--st-asg'], ['flight', 'In flight', '--st-flight'], ['missing', 'Missing', '--st-missing']]); },
+      repair:function(){ return grp(inLive('repair'), function(u){ return u.serv; }, [['Unserviceable', 'Unserviceable', '--st-repair'], ['Quarantine', 'In quarantine', '--r-p2']]); },
+      assigned:function(){ return byArea(inLive('assigned'), '--st-asg'); },
+      unassigned:function(){ return byArea(inLive('unassigned'), '--st-unasg', true); },
+      /* inbound = on a flight arriving at BOM; outbound = left BOM (on a departure, or last seen at departure) */
+      flight:function(){ var L = inLive('flight'), inb = L.filter(function(u){ var f = u.flight && M.flightByNo[u.flight]; return f && f.dir === 'A'; }).length;
+        return [['Inbound', inb, '--st-flight'], ['Outbound', L.length - inb, '--st-flight']]; },
+      missing:function(){ return grp(inLive('missing'), function(u){ return 'Last seen in ' + R.zoneName(u.zone); }, []).map(function(r){ r[2] = '--st-missing'; return r; }); }
     };
     var TIPS = [];
     var tile = function(o){

@@ -10,7 +10,8 @@
 (function(){
   var M = window.MOCK;
   var DN = {}, DW = {}, DORD = {}; M.STATUS_DIMS.forEach(function(d, i){ DN[d[0]] = d[1]; DW[d[0]] = d[2]; DORD[d[0]] = i; });
-  var COL = [['ok', 'Green — good'], ['p3', 'Blue — in progress'], ['p2', 'Amber — needs attention'], ['p1', 'Red — blocked or critical'], ['gap', 'Purple — AI suggestion'], ['idle', 'Grey — neutral']];
+  var COL = [['sc-forest', 'Forest green — serviceable, available, done'], ['sc-teal', 'Teal blue — in use, assigned, in progress'], ['sc-ocean', 'Ocean blue — in transit, in flight, info'], ['sc-violet', 'Violet — under maintenance'],
+    ['sc-amber', 'Amber brown — damage pending inspection, a warning'], ['sc-orange', 'Burnt orange — missing, wrong location'], ['sc-crimson', 'Crimson red — unserviceable, quarantine, critical'], ['sc-slate', 'Slate grey — unverified, no detection, neutral'], ['sc-charcoal', 'Charcoal grey — retired, written off']];   /* the nine status colour families (css/tokens.css "status colours v4") */
   var CN = {}; COL.forEach(function(c){ CN[c[0]] = c[1].split(' — ')[0]; });
   /* units carrying the value now */
   function units(s){
@@ -49,13 +50,13 @@
       { h:'Dimension', cell:function(s){ return R.esc(DN[s.dim]) + '<span class="sub">' + R.esc(CN[s.cls] || '') + '</span>'; } },
       { h:'Meaning', cls:'hide-sm', cell:function(s){ return '<span class="lr">' + R.esc(s.desc) + '</span>'; } },
       { h:'Units now', cls:'r', cell:function(s){ var n = units(s).length; return n ? '<b class="mono">' + R.num(n) + '</b>' : '<span class="mute">—</span>'; } },
-      { h:'Status', cell:function(s){ return s.off ? R.sb('Retired', 'idle') : s.sys ? R.sb('Used by the rules', 'p3') : R.sb('Added here', 'ok'); } }
+      { h:'Status', cell:function(s){ return s.off ? R.sb('Retired', 'idle') : s.sys ? R.sb('Used by the rules', 'info') : R.sb('Added here', 'ok'); } }
     ],
     view:{
       title:function(s){ return R.esc(s.label); },
       sub:function(s){ return R.esc(DN[s.dim]) + ' · stored as ' + R.esc(s.v); },
       tone:function(s){ return s.off ? 'busy' : 'ok'; },
-      chips:function(s){ return sample(s) + (s.off ? R.sb('Retired', 'idle') : s.sys ? R.sb('Used by the rules', 'p3') : R.sb('Added here', 'ok')); },
+      chips:function(s){ return sample(s) + (s.off ? R.sb('Retired', 'idle') : s.sys ? R.sb('Used by the rules', 'info') : R.sb('Added here', 'ok')); },
       verdict:function(s){ var n = units(s).length;
         return s.off ? ['Retired', 'Not offered any more — no unit carries it'] : [n ? R.num(n) + ' unit' + (n === 1 ? '' : 's') + ' now' : 'No unit has it now', s.sys ? 'The product’s rules depend on it — rename or recolour it, it can’t be retired' : 'Added here — the product’s rules don’t depend on it']; },
       sections:function(s){
@@ -80,10 +81,10 @@
       { k:'dim', label:'Dimension', type:'select', req:true, fixed:true, opts:function(){ return M.STATUS_DIMS.map(function(d){ return [d[0], d[1]]; }); } },
       { k:'v', label:'Value', req:true, fixed:true, ph:'e.g. Awaiting parts', hint:'Stored on the unit and in its history — can’t be changed later' },
       { k:'label', label:'Shown as', req:true, ph:'e.g. Awaiting parts', hint:'The name people see on every screen' },
-      { k:'cls', label:'Colour', type:'select', req:true, opts:function(){ return COL; }, hint:'Red and amber are for states that need someone to act' },
+      { k:'cls', label:'Colour', type:'select', req:true, opts:function(){ return COL; }, hint:'Crimson, orange and amber are for states that need someone to act' },
       { k:'desc', label:'Meaning', req:true, ph:'One line, in plain words' }
     ],
-    blank:function(){ return { dim:'maint', v:'', label:'', cls:'p2', desc:'' }; },
+    blank:function(){ return { dim:'maint', v:'', label:'', cls:'sc-orange', desc:'' }; },
     values:function(s){ return { dim:s.dim, v:s.v, label:s.label, cls:s.cls, desc:s.desc }; },
     check:function(v, s){
       var e = {}, val = String(v.v || '').trim(), lab = String(v.label || '').trim().toLowerCase();

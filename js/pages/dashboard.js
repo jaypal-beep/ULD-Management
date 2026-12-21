@@ -167,6 +167,18 @@
         itemStyle:{ color:cssv(bk.c), borderColor:cssv('--panel'), borderWidth:1.5 }, data:R6[bi] }, Charts.lift());
     });
   }
+  /* bars split by status (2 Nov 2026): one stacked series per Live inventory group, square ends, no outline (a card-coloured
+     border showed as a white rim round the bar); a weightless "Total" series on top carries the count label */
+  function statusBars(split, show, total, bw, hz){
+    return show.map(function(bi){
+      return Object.assign({ name:BUCKETS[bi].n, type:'bar', stack:'st', barWidth:bw, barMaxWidth:40, cursor:'pointer',
+        itemStyle:{ color:cssv(BUCKETS[bi].c), borderRadius:0, borderWidth:0 }, data:split[bi] }, Charts.lift());
+    }).concat([{ name:'Total', type:'bar', stack:'st', barWidth:bw, barMaxWidth:40, silent:true, tooltip:{ show:false }, itemStyle:{ color:'transparent' },
+      label:{ show:true, position:hz ? 'right' : 'top', distance:6, color:cssv('--ink-2'), fontSize:12, fontWeight:700, fontFamily:'Manrope, sans-serif',
+        formatter:function(p){ return total[p.dataIndex]; } },
+      data:total.map(function(){ return 0; }) }]);
+  }
+  var bucketByName = function(n){ for (var i = 0; i < BUCKETS.length; i++) if (BUCKETS[i].n === n) return i; return -1; };
   var CAT_LABEL = function(){ return { color:cssv('--ink-2'), fontSize:12, fontWeight:600, fontFamily:'Manrope, sans-serif' }; };
   function manualZones(){
     var z = {}; M.alerts.forEach(function(a){ if (a.type === 'Camera / sensor outage') z[a.zone] = 1; }); return z;
@@ -207,12 +219,11 @@
     var two = !hz && C.some(function(c){ var v = nm(c); return /^Bay /.test(v) || v.indexOf(' · ') > 0 || fit(v).indexOf('\n') > 0; });
     var hi = Math.max.apply(null, C.map(val).concat([1]));
     var stp = hi > 100 ? 25 : hi > 40 ? 10 : 5, top = Math.max(stp, Math.ceil(hi * 1.12 / stp) * stp);   /* room for the count above the tallest bar */
-    $('loc-lg').innerHTML = '';   /* one series, named by the card title — no legend */
     $('loc-key').innerHTML = '';
+    /* 2 Nov 2026: each bar is split by status (the Live inventory groups) with the legend under the chart; In flight only on a bay */
+    var show = BUCKETS.map(function(bk, bi){ return bi; }).filter(function(bi){ return BUCKETS[bi].k !== 'flight' || stand; });
     Charts.mk(el, function(){
-      var b = Charts.base(), g1 = cssv('--pri-g1') || cssv('--btn-pri'), g2 = cssv('--pri-g2') || cssv('--btn-pri');
-      /* hovered column: its track deepens a step (no band behind it — that was the same tint as the track) */
-      var pm = /^#([0-9a-f]{6})$/i.exec(String(cssv('--btn-pri')).trim()), hov = pm ? 'rgba(' + [0, 2, 4].map(function(k){ return parseInt(pm[1].substr(k, 2), 16); }).join(',') + ',.2)' : cssv('--accent-bg');
+      var b = Charts.base();
       var lbl = { color:cssv('--ink-2'), fontSize:12, fontWeight:600, fontFamily:'Manrope, sans-serif' };   /* value axis in the same face as the category names */
       var cat = Object.assign({ type:'category', triggerEvent:stand, data:C.map(nm), inverse:hz }, Charts.axis(), {
           splitLine:{ show:false }, axisTick:{ show:false },
@@ -225,37 +236,28 @@
       var num = Object.assign({ type:'value', min:0, max:top, interval:stp * (top / stp > 6 ? 2 : 1), name:'', nameLocation:'end', nameGap:12,
             nameTextStyle:{ color:cssv('--ink-2'), fontSize:12, fontWeight:600, fontFamily:'Manrope, sans-serif', align:'right' } }, Charts.axis(), { axisLine:{ show:false },
             splitLine:{ lineStyle:{ color:cssv('--edge'), type:'dashed' } }, axisLabel:lbl });
-      var rad = hz ? [0, 6, 6, 0] : [6, 6, 0, 0], bw = hz ? 16 : '44%';
+      var bw = hz ? 16 : '44%';
       return Object.assign(b, {
-        tooltip:Object.assign({}, b.tooltip, { trigger:'axis', axisPointer:{ type:'none' }, formatter:function(ps){
-          var i = ps[0].dataIndex, c = C[i], o = occ(c);
+        tooltip:Object.assign({}, b.tooltip, { trigger:'axis', axisPointer:Charts.band(), formatter:function(ps){
+          var i = ps[0].dataIndex, c = C[i], o = occ(c), hv = Charts.hovered(el);   /* the segment under the pointer is marked in the list */
           return Charts.tip({ t:c.name, total:R.num(c.n), sub:c.sub, rowsTitle:'By status',
             /* how full: the ULDs counted here ÷ the place's positions (zone master capacity) */
             meter:c.cap ? { pct:o * 100, cls:occCls(o), t:R.num(c.n) + ' of ' + R.num(c.cap) + ' positions used · ' + Math.round(o * 100) + '%' } : null,
             /* the four ground states always listed (0 included); In flight only on a bay, as inbound units */
             rows:BUCKETS.map(function(bk, bi){ var v = data[bi][i];
               if (bk.k === 'flight' && !(stand && v)) return null;
-              return { c:cssv(bk.c), n:bk.k === 'flight' ? 'Inbound on the arriving aircraft' : bk.n, v:v, s:c.n ? Math.round(v / c.n * 100) + '%' : '0%' }; }).filter(Boolean),
+              return { c:cssv(bk.c), n:bk.k === 'flight' ? 'Inbound on the arriving aircraft' : bk.n, v:v, s:c.n ? Math.round(v / c.n * 100) + '%' : '0%', on:hv >= 0 && show[hv] === bi }; }).filter(Boolean),
             notes:(o > 1 ? [{ t:'Over capacity by ' + (c.n - c.cap) + ' ULDs', warn:true }] : o === 1 ? [{ t:'Full · no free positions', warn:true }] : o > .9 ? [{ t:'Over 90 % full', warn:true }] : []).concat(c.man ? [{ t:'◐ Part of this place is on manual capture (camera out)', warn:true }] : []),
-            foot:c.flight ? 'Click the bar for its ULDs · click the bay name to open the flight' : 'Click to open its ULDs' }); } }),
+            foot:c.flight ? 'Click a segment for its ULDs · click the bay name to open the flight' : 'Click a segment to open its ULDs' }); } }),
         grid:hz ? { left:4, right:30, top:4, bottom:26, containLabel:true } : { left:40, right:16, top:16, bottom:two ? 50 : 34, containLabel:false },
         xAxis:hz ? num : cat,
         yAxis:[hz ? cat : num],
-        series:[
-          { name:'Track', type:'bar', barWidth:bw, barGap:'-100%', z:1, silent:true, tooltip:{ show:false },
-            itemStyle:{ color:cssv('--accent-dim'), borderRadius:rad }, blur:{ itemStyle:{ opacity:1 } },
-            emphasis:{ itemStyle:{ color:hov } }, data:C.map(function(){ return top; }) },
-          { name:'ULDs', type:'bar', barWidth:bw, z:2, cursor:'pointer',
-            itemStyle:{ borderRadius:rad, color:new echarts.graphic.LinearGradient(0, 0, hz ? 1 : 0, hz ? 0 : 1, [{ offset:0, color:hz ? g2 : g1 }, { offset:1, color:hz ? g1 : g2 }]) },
-            emphasis:{ itemStyle:{ shadowBlur:10, shadowColor:cssv('--btn-pri-glow') } },
-            label:{ show:true, position:hz ? 'right' : 'top', distance:6, color:cssv('--ink-2'), fontSize:12, fontWeight:700, fontFamily:'Manrope, sans-serif', formatter:function(p){ return C[p.dataIndex].n; } },
-            data:C.map(function(c){ return { value:val(c) }; }) }
-        ]
+        series:statusBars(data, show, C.map(val), bw, hz)
       });
     }, function(p){
       if (p.componentType === 'xAxis' || p.componentType === 'yAxis'){ var y = C.filter(function(c){ return nm(c) === p.value; })[0]; if (y && y.flight) openFlight(y.flight); return; }
-      var c = C[p.dataIndex]; if (!c) return;
-      openList(c.name, S.filter(function(u){ return c.fn(u); }));
+      var c = C[p.dataIndex], bi = bucketByName(p.seriesName); if (!c || bi < 0) return;
+      openList(c.name + ' · ' + BUCKETS[bi].n, S.filter(function(u){ return c.fn(u) && bucketOf(u) === bi; }));
     }, { rows:true });
   }
 
@@ -374,42 +376,34 @@
      full-height track, count on top, a count axis; no legend — hover lists Under repair · Assigned · Unassigned ·
      In flight · Missing (0 included); a click opens that group's ULDs */
   function ownBars(S, C, groups, name, full, match, el){
-    $('own-lg').innerHTML = '';
+    /* 2 Nov 2026: split by status, legend under the chart */
+    $('own-lg').innerHTML = BUCKETS.map(function(b){ return '<span class="lg" title="' + R.esc(b.d) + '"><i style="background:var(' + b.c + ')"></i>' + b.n + '</span>'; }).join('');
     var split = BUCKETS.map(function(bk, bi){ return C.map(function(g){ var m = match(g); return count(S, function(u){ return m(u) && bucketOf(u) === bi; }); }); });
     var hi = Math.max.apply(null, C.map(function(g){ return groups[g]; }).concat([1]));
     var stp = hi > 100 ? 25 : hi > 40 ? 10 : 5, top = Math.max(stp, Math.ceil(hi * 1.12 / stp) * stp);
     /* the card's height is set by its row (Reconciliation / Maintenance render after it): measure again once laid out */
     setTimeout(function(){ var c = window.echarts && echarts.getInstanceByDom(el); if (c && !c.isDisposed()) c.resize(); }, 80);
     Charts.mk(el, function(){
-      var b = Charts.base(), g1 = cssv('--pri-g1') || cssv('--btn-pri'), g2 = cssv('--pri-g2') || cssv('--btn-pri');
-      var pm = /^#([0-9a-f]{6})$/i.exec(String(cssv('--btn-pri')).trim()), hov = pm ? 'rgba(' + [0, 2, 4].map(function(k){ return parseInt(pm[1].substr(k, 2), 16); }).join(',') + ',.2)' : cssv('--accent-bg');
+      var b = Charts.base();
       var lbl = { color:cssv('--ink-2'), fontSize:12, fontWeight:600, fontFamily:'Manrope, sans-serif' };   /* value axis in the same face as the category names */
       return Object.assign(b, {
-        tooltip:Object.assign({}, b.tooltip, { trigger:'axis', axisPointer:{ type:'none' }, formatter:function(ps){
-          var i = ps[0].dataIndex, g = C[i], n = groups[g];
+        tooltip:Object.assign({}, b.tooltip, { trigger:'axis', axisPointer:Charts.band(), formatter:function(ps){
+          var i = ps[0].dataIndex, g = C[i], n = groups[g], hv = Charts.hovered(el);
           return Charts.tip({ t:full(g), total:R.num(n), rowsTitle:'By status',
-            rows:BUCKETS.map(function(bk, bi){ var v = split[bi][i]; return { c:cssv(bk.c), n:bk.n, v:v, s:n ? Math.round(v / n * 100) + '%' : '0%' }; }),
-            foot:'Click to open its ULDs' }); } }),
+            rows:BUCKETS.map(function(bk, bi){ var v = split[bi][i]; return { c:cssv(bk.c), n:bk.n, v:v, s:n ? Math.round(v / n * 100) + '%' : '0%', on:hv === bi }; }),
+            foot:'Click a segment to open its ULDs' }); } }),
         grid:{ left:40, right:12, top:16, bottom:34, containLabel:false },
         xAxis:Object.assign({ type:'category', data:C.map(function(g){ return name(g).split(' · ')[0]; }) }, Charts.axis(), { splitLine:{ show:false }, axisTick:{ show:false },
           axisLabel:{ interval:0, margin:12, color:cssv('--ink-2'), fontSize:12, fontWeight:600, fontFamily:'Manrope, sans-serif' } }),
         yAxis:Object.assign({ type:'value', min:0, max:top, interval:stp * (top / stp > 6 ? 2 : 1), name:'', nameLocation:'end', nameGap:12,
           nameTextStyle:{ color:cssv('--ink-2'), fontSize:12, fontWeight:600, fontFamily:'Manrope, sans-serif', align:'right' } }, Charts.axis(), { axisLine:{ show:false },
           splitLine:{ lineStyle:{ color:cssv('--edge'), type:'dashed' } }, axisLabel:lbl }),
-        series:[
-          { name:'Track', type:'bar', barWidth:'48%', barMaxWidth:40, barGap:'-100%', z:1, silent:true, tooltip:{ show:false },
-            itemStyle:{ color:cssv('--accent-dim'), borderRadius:[6, 6, 0, 0] }, blur:{ itemStyle:{ opacity:1 } }, emphasis:{ itemStyle:{ color:hov } },
-            data:C.map(function(){ return top; }) },
-          { name:'ULDs', type:'bar', barWidth:'48%', barMaxWidth:40, z:2, cursor:'pointer',
-            itemStyle:{ borderRadius:[6, 6, 0, 0], color:new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset:0, color:g1 }, { offset:1, color:g2 }]) },
-            emphasis:{ itemStyle:{ shadowBlur:10, shadowColor:cssv('--btn-pri-glow') } },
-            label:{ show:true, position:'top', distance:6, color:cssv('--ink-2'), fontSize:12, fontWeight:700, fontFamily:'Manrope, sans-serif' },
-            data:C.map(function(g){ return groups[g]; }) }
-        ]
+        series:statusBars(split, BUCKETS.map(function(bk, bi){ return bi; }), C.map(function(g){ return groups[g]; }), '48%', false)
       });
     }, function(p){
-      var g = C[p.dataIndex]; if (g == null) return;
-      openList(OWN_BY.filter(function(o){ return o.k === ST.own; })[0].label + ' ' + full(g), S.filter(match(g)));
+      var g = C[p.dataIndex], bi = bucketByName(p.seriesName); if (g == null || bi < 0) return;
+      var m = match(g);
+      openList(BUCKETS[bi].n + ' · ' + OWN_BY.filter(function(o){ return o.k === ST.own; })[0].label + ' ' + full(g), S.filter(function(u){ return m(u) && bucketOf(u) === bi; }));
     }, { rows:true });
   }
   $('own-by').innerHTML = OWN_BY.map(function(o){ return '<option value="' + o.k + '">By ' + o.label.toLowerCase() + '</option>'; }).join('');
@@ -480,13 +474,11 @@
        anywhere in the column (not only on the point) to open its ULDs. Data, tooltip and click-through unchanged. */
     var open = function(i){ var k = AGE[i]; if (!k || !V[i]) return;
       openList('Idle ' + k.n + ' · available', idle.filter(function(u){ return u.dwellH >= k.lo && u.dwellH < k.hi; })); };
-    var c = Charts.mk(el, function(){
+    Charts.mk(el, function(){
       var b = Charts.base(), lbl = { color:cssv('--ink-2'), fontSize:el.clientWidth < 360 ? 11 : 12, fontWeight:600, fontFamily:'Manrope, sans-serif' };
-      var pri = String(cssv('--btn-pri')).trim(), g1 = cssv('--pri-g1') || pri, g2 = cssv('--pri-g2') || pri;
-      var m = /^#([0-9a-f]{6})$/i.exec(pri), rgb = m ? [0, 2, 4].map(function(k){ return parseInt(m[1].substr(k, 2), 16); }).join(',') : '37,99,235';
-      var grid = { lineStyle:{ color:cssv('--edge'), type:'dashed' } }, night = document.documentElement.getAttribute('data-view') !== 'day';   /* a stronger fill on the dark card */
+      var grid = { lineStyle:{ color:cssv('--edge'), type:'dashed' } };
       return Object.assign(b, {
-        tooltip:Object.assign({}, b.tooltip, { trigger:'axis', axisPointer:{ type:'line', lineStyle:{ color:'rgba(' + rgb + ',.35)', width:1, type:'dashed' } }, formatter:function(ps){
+        tooltip:Object.assign({}, b.tooltip, { trigger:'axis', axisPointer:Charts.band(), formatter:function(ps){
           var i = ps[0].dataIndex, k = AGE[i], v = V[i];
           /* idle = serviceable, available, not blocked; age = time in the current zone. Breakdown: where they sit
              (largest first, the rest as "Other zones"), each with its share of this bucket */
@@ -503,25 +495,21 @@
             foot:v ? 'Click to open these ULDs' : null }); } }),
         grid:{ left:8, right:16, top:28, bottom:8, containLabel:true },
         xAxis:Object.assign({ type:'category', boundaryGap:true, data:AGE.map(function(k){ return k.n; }) }, Charts.axis(), {
-          axisLine:{ show:true, lineStyle:{ color:cssv('--edge-2') } }, axisTick:{ show:false }, splitLine:{ show:true, lineStyle:grid.lineStyle },
+          axisLine:{ show:true, lineStyle:{ color:cssv('--edge-2') } }, axisTick:{ show:false }, splitLine:{ show:false },
           axisLabel:Object.assign({ interval:0, hideOverlap:false, margin:14 }, lbl) }),
         yAxis:Object.assign({ type:'value', min:0, max:top, splitNumber:5 }, Charts.axis(), { axisLine:{ show:false }, axisTick:{ show:false },
           splitLine:grid, axisLabel:Object.assign({ margin:12 }, lbl) }),
-        series:[{ type:'line', name:'Available ULDs', data:V, smooth:.25, smoothMonotone:'x', z:3, cursor:'pointer',
-          symbol:'circle', symbolSize:10, showAllSymbol:true,
-          lineStyle:{ width:2.5, cap:'round', join:'round', color:new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset:0, color:g1 }, { offset:1, color:g2 }]) },
-          itemStyle:{ color:cssv('--panel'), borderColor:pri, borderWidth:2 },
-          emphasis:{ scale:1.4, itemStyle:{ color:pri, borderColor:cssv('--panel'), borderWidth:2.5, shadowBlur:8, shadowColor:'rgba(' + rgb + ',.45)' } },
-          areaStyle:{ color:new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset:0, color:'rgba(' + rgb + ',' + (night ? .42 : .30) + ')' }, { offset:1, color:'rgba(' + rgb + ',.02)' }]) },
-          label:{ show:true, position:'top', distance:9, color:cssv('--ink-2'), fontSize:12, fontWeight:700, fontFamily:'Manrope, sans-serif' } }]
+        /* 2 Nov 2026: bars like the other two charts, each coloured by its ageing state (every idle ULD has the same
+           ULD status — serviceable and available — so the age is the status that matters here); legend under the chart */
+        series:[Object.assign({ type:'bar', name:'Available ULDs', barWidth:'48%', barMaxWidth:40, cursor:'pointer',
+          data:V.map(function(v, i){ return { value:v, itemStyle:{ color:cssv(AGE[i].c), borderRadius:0 } }; }),
+          label:{ show:true, position:'top', distance:6, color:cssv('--ink-2'), fontSize:12, fontWeight:700, fontFamily:'Manrope, sans-serif' } }, Charts.lift())]
       });
-    }, null, { rows:true });
-    if (c){
-      var at = function(e){ var p = [e.offsetX, e.offsetY]; return c.containPixel({ gridIndex:0 }, p) ? Math.round(c.convertFromPixel({ gridIndex:0 }, p)[0]) : -1; };
-      c.getZr().on('click', function(e){ var i = at(e); if (i >= 0) open(i); });
-      c.getZr().on('mousemove', function(e){ var i = at(e); c.getZr().setCursorStyle(i >= 0 && V[i] ? 'pointer' : 'default'); });
-    }
+    }, function(p){ if (p.componentType === 'series') open(p.dataIndex); }, { rows:true });
+    if ($('dw-lg')) $('dw-lg').innerHTML = AGE_LG.map(function(x){ return '<span class="lg" title="' + R.esc(x[2]) + '"><i style="background:var(' + x[0] + ')"></i>' + x[1] + '</span>'; }).join('');
   }
+  var AGE_LG = [['--f-done', 'Under 24 h', 'Idle less than a day'], ['--f-risk', '1–2 days', 'Getting close to the 48 h dwell limit'],
+    ['--f-warn', 'Over 48 h limit', 'Past the 48 h dwell limit'], ['--f-late', 'Over 3 days', 'Idle more than 3 days']];
 
   /* ── maintenance (FR-73, BR-005, BR-010) ──────────────────────────
      Where is every damaged ULD in the repair flow, and what is late? The
@@ -632,7 +620,7 @@
   function dac(o){
     return '<article class="alertcard dac' + (o.cls ? ' ' + o.cls : '') + '" title="' + R.esc(o.tip) + '">' +
       '<div class="dac-top"><span class="dac-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (CIC[o.ic] || CIC.other) + '</svg></span>' +
-        '<b class="dac-t">' + o.title + '</b>' + o.chip + '</div>' +
+        '<span class="dac-tt">' + (o.aid ? '<span class="dac-aid">' + R.esc(o.aid) + '</span>' : '') + '<b class="dac-t">' + o.title + '</b></span>' + o.chip + '</div>' +
       '<div class="dac-u"><span class="dac-id">' + o.unit + '</span>' + (o.where ? '<span class="dac-z">' + PIN + o.where + '</span>' : '') + (o.when ? '<span class="dac-w">' + o.when + '</span>' : '') + '</div>' +
       '<div class="dac-f' + (o.urg ? ' u' : '') + '"><span>' + o.body + '</span>' + (o.urg ? '<em>⏱ ' + o.urg + '</em>' : '') + '</div>' +
       '<div class="acts">' + o.acts + '</div></article>';
@@ -640,7 +628,7 @@
   function card(it){
     if (it.kind === 'alert'){
       var a = it.a, ev = it.ev, by = a.ackBy || null, c = catOf(a);
-      return dac({ cls:ev.p + ' c-' + c.k, ic:c.k, title:R.esc(a.type), tip:c.label + ' · ' + ev.sev + ' · ' + ev.why + ' · routed to ' + a.to,
+      return dac({ cls:ev.p + ' c-' + c.k, ic:c.k, aid:a.id, title:R.esc(a.type), tip:c.label + ' · ' + ev.sev + ' · ' + ev.why + ' · routed to ' + a.to,
         chip:'<span class="sb asev ' + ev.p + '" title="' + R.esc(ev.sev + ' · ' + ev.why) + '"><i></i>' + ev.sev + '</span>',
         unit:a.uld ? R.uldLink(a.uld) : '<b>' + R.esc(R.zoneName(a.zone)) + '</b>', where:a.uld ? R.esc(R.zoneName(a.zone)) : '', when:R.ago(a.min),
         body:a.body, urg:ev.urgent ? R.esc(ev.urgency) : '',

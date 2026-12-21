@@ -167,7 +167,7 @@
   };
   function icon(k){ return '<span class="ac-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (CIC[k] || CIC.other) + '</svg></span>'; }
   function top(a, c, chip, fact){
-    return '<span class="ac-top">' + icon(c.k) + '<b class="ac-ty">' + R.esc(a.type) + '</b>' + chip + '</span>' +
+    return '<span class="ac-top">' + icon(c.k) + '<span class="ac-tt"><span class="ac-aid">' + R.esc(a.id) + '</span><b class="ac-ty">' + R.esc(a.type) + '</b></span>' + chip + '</span>' +
       '<span class="ac-u"><span class="qid' + (a.uld ? '' : ' zn') + '">' + (a.uld ? R.uldId(a.uld) : R.esc(R.zoneName(a.zone))) + '</span>' +
         (a.uld ? '<span class="ac-z">' + FI.pin + R.esc(R.zoneName(a.zone)) + '</span>' : '') + '</span>' + fact;
   }
