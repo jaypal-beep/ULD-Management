@@ -97,8 +97,8 @@
     '<span id="zones" class="seg" hidden></span>' +
     '<div class="sp"></div>' +
     '<div class="tcount" id="tcount"></div>' +
-    '<label class="search" title="Search ULD, flight, work order · /">' + icon(ICONS.search, 13) +
-      '<input id="q" type="search" placeholder="Search ULD, flight, WO, alert…" autocomplete="off" aria-label="Search"><kbd>/</kbd></label>' +
+    '<label class="search" title="Search ULD, flight, alert · /">' + icon(ICONS.search, 13) +
+      '<input id="q" type="search" placeholder="Search ULD, flight, alert…" autocomplete="off" aria-label="Search"><kbd>/</kbd></label>' +
     /* right side, one height (32px): page controls · alerts + day/night · time · you */
     (P.ctl ? '<div class="ctl">' + P.ctl + '</div>' : '') +
     '<div class="hico">' +
@@ -120,7 +120,7 @@
   var SEE = SESSION.viewAs && window.menuFor ? menuFor(SESSION.viewAs) : null;
   nav.innerHTML = NAV.map(function(s){
     if (s.off) return '';   /* inactive section (nav-config.js) */
-    var its = s.items.filter(function(it){ return !SEE || SEE.indexOf(it.k) >= 0; });
+    var its = s.items.filter(function(it){ return !it.off && (!SEE || SEE.indexOf(it.k) >= 0); });   /* off: hidden item */
     if (!its.length) return '';
     return '<div class="nv-sec">' + s.sec + '</div>' + its.map(function(it){
       var b = it.badge && BADGE[it.badge] ? '<span class="nb ' + (it.bcls || '') + '">' + BADGE[it.badge] + '</span>' : '';
@@ -292,7 +292,7 @@
     (M.approvals || []).forEach(function(a){ out.push(['ap', a.id, 'admin/approvals.html?id=' + a.id, a.kind + (a.uld ? ' · ' + R.uldId(a.uld) : ''), 'Approval']); });
     (M.transfers || []).forEach(function(t){ out.push(['tr', t.id, 'transfers.html?id=' + t.id, t.from + ' → ' + t.to + ' · ' + t.status, 'Transfer', t.luc]); });
     (M.auditSessions || []).forEach(function(a){ out.push(['au', a.id, 'audit-session.html?id=' + a.id, R.zoneName(a.zone) + ' · ' + a.status, 'Audit']); });
-    return out;
+    return window.navOff ? out.filter(function(r){ return !navOff(r[2]); }) : out;   /* not records that open a page hidden from the menu */
   }
   var recRow = function(r){ return row(r[0], 'data-go="' + R.esc(r[2]) + '"', r[1], R.esc(r[3]), stag(r[4])); };
   var sec = function(t, n, body){ return '<div class="ph"><span>' + t + '</span>' + (n != null ? '<span>' + n + '</span>' : '') + '</div>' + body; };

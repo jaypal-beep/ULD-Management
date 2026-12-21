@@ -943,3 +943,9 @@ A living design system, opened at `pages/design_system.html` (inside the app she
 - **Not on:** the Dashboard's 10 s live refresh, the header, the side menu, small menus and dialogs, design-system samples, or anything marked `data-nosk`.
 - **Timing:** data is local, so the wait is simulated — `UI.SK_MS` 420 ms on page open (×0.75 for tab/filter, ×0.8 for sheets). `?nosk` in the address turns it off; a timer fallback means a background tab can never stay hidden.
 - **Styles:** css/v2.css (`--sk`, `--sk-hi`, `.skl`, `.skk`, `.skx`, `sk-sweep`, `sk-in`). **Design system:** new "Skeleton (loading)" section with a replay demo (replaces the old "no loading skeleton" gap note).
+
+### 21 Dec 2026 — Side menu shows only the finished-for-now pages
+- The side menu now lists only **Dashboard, Flights, Alerts & Exceptions** (Operations) and **ULD Registry** (ULD). ULD 360° and Register / Edit open from the Registry as before. Every other item (Transfers, Inventory, Serviceability, Vision, Insights, Administration) is hidden; empty sections disappear.
+- Hidden, not removed: the page files stay and still open by direct link or from in-page buttons.
+- js/nav-config.js: one list, `MENU_ON = 'dashboard flights alerts uld-list'` — add a key to bring an item back. Items not in it get `off:true`; `navOff(href)` tells whether a page is hidden.
+- js/shell.js: the menu skips `off` items; the header search leaves out records that open a hidden page (work orders, approvals, transfers, audits) and its placeholder now reads "Search ULD, flight, alert…".
