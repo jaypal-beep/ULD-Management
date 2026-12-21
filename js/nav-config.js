@@ -86,14 +86,15 @@
     ]}
   ];
 
-  /* 21 Dec 2026: only these pages are in the side menu for now; the rest are hidden (off:true) but their
-     files stay and still open by URL. ULD 360° and Register / Edit open from the Registry. Add a key to show it again. */
+  /* 21 Dec 2026: every item stays in the side menu, but only these pages open for now; the rest are built:false —
+     dimmed, and a click shows "not built yet" instead of opening. ULD 360° and Register / Edit open from the Registry.
+     Add a key to open it again. */
   var MENU_ON = 'dashboard flights alerts uld-list'.split(' ');
-  window.NAV.forEach(function(s){ s.items.forEach(function(it){ if (MENU_ON.indexOf(it.k) < 0) it.off = true; }); });
-  /* a page hidden from the menu (by its href, relative to /pages) — the header search leaves out records that open one */
+  window.NAV.forEach(function(s){ s.items.forEach(function(it){ if (MENU_ON.indexOf(it.k) < 0) it.built = false; }); });
+  /* a page that does not open from the menu (by its href, relative to /pages) — the header search leaves out records that open one */
   window.navOff = function(href){
     var f = String(href).split('?')[0], off = false;
-    window.NAV.forEach(function(s){ s.items.forEach(function(it){ if (it.href === f && (it.off || s.off)) off = true; }); });
+    window.NAV.forEach(function(s){ s.items.forEach(function(it){ if (it.href === f && (!it.built || it.off || s.off)) off = true; }); });
     return off;
   };
 

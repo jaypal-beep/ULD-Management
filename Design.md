@@ -949,3 +949,4 @@ A living design system, opened at `pages/design_system.html` (inside the app she
 - Hidden, not removed: the page files stay and still open by direct link or from in-page buttons.
 - js/nav-config.js: one list, `MENU_ON = 'dashboard flights alerts uld-list'` — add a key to bring an item back. Items not in it get `off:true`; `navOff(href)` tells whether a page is hidden.
 - js/shell.js: the menu skips `off` items; the header search leaves out records that open a hidden page (work orders, approvals, transfers, audits) and its placeholder now reads "Search ULD, flight, alert…".
+- **Correction, same day:** the items are no longer hidden — the whole side menu shows again. Only Dashboard, Flights, Alerts & Exceptions and ULD Registry open; every other item is `built:false`: dimmed (css/v2.css `.nv-i[data-built="0"]`) and a click shows "<name> — screen not built yet" instead of opening. The header search still leaves out records that would open one of those pages.

@@ -631,3 +631,8 @@ html.skl-boot #stage > *{visibility:hidden}
 .skin > :not(.skx){animation:sk-in .24s ease-out}
 @keyframes sk-in{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){ .skx i{animation:none !important} .skin > :not(.skx){animation:none} .skx{transition:none} }
+
+/* 21 Dec 2026 — side-menu items whose page does not open yet (nav-config.js MENU_ON, built:false): in the menu, dimmed;
+   a click shows "not built yet" (shell.js) */
+.nv-i[data-built="0"]{opacity:.5;cursor:default}
+.nv-i[data-built="0"]:hover{box-shadow:none;color:inherit}
